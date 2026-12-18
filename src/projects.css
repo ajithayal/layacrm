@@ -221,3 +221,44 @@
     white-space: normal;
   }
 }
+.projectNotice {
+  padding: 12px 16px;
+  border: 1px solid #69bf9a;
+  border-radius: 6px;
+  background: #e6fcf1;
+  color: #075739;
+}
+dialog.deleteProject {
+  width: min(420px, 92vw);
+  padding: 24px;
+  overflow-wrap: anywhere;
+}
+.deleteProject form {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+@media (min-width: 760px) {
+  dialog.projectEditor {
+    width: min(780px, 94vw);
+  }
+  .projectEditor fieldset {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    align-items: end;
+  }
+  .projectEditor
+    fieldset
+    > :is(.hint, label:has(textarea)) {
+    grid-column: 1 / -1;
+  }
+  .projectEditor fieldset > * {
+    min-width: 0;
+    margin: 0;
+  }
+  .projectEditor form :is(select, input) {
+    min-width: 0;
+    width: 100%;
+  }
+}

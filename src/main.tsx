@@ -502,6 +502,7 @@ function Choices({
   )
 }
 function Editor({
+  onSaved,
   origin,
   data,
   kind,
@@ -513,6 +514,7 @@ function Editor({
   kind: string
   item?: Item
   origin?: Item
+  onSaved: () => void
   close: () => void
   refresh: () => Promise<void>
 }) {
@@ -566,6 +568,7 @@ function Editor({
           item ? 'PUT' : 'POST',
         )
       await refresh()
+      onSaved()
       close()
     } catch (e) {
       setError((e as Error).message)
@@ -574,7 +577,9 @@ function Editor({
   }
   return (
     <dialog
-      className={asset ? 'assetDialog' : ''}
+      className={
+        asset ? 'assetDialog' : kind === 'Projects' ? 'projectEditor' : ''
+      }
       ref={dialog}
       onCancel={close}
     >
@@ -589,13 +594,19 @@ function Editor({
                   : item
                     ? 'Edit asset'
                     : 'New asset'
-              : employee
-                ? 'Add employee'
-                : readOnly
-                  ? 'View record'
+              : kind === 'Projects'
+                ? readOnly
+                  ? 'Project details'
                   : item
-                    ? 'Edit record'
-                    : 'New record'}
+                    ? 'Edit project'
+                    : 'Create project'
+                : employee
+                  ? 'Add employee'
+                  : readOnly
+                    ? 'View record'
+                    : item
+                      ? 'Edit record'
+                      : 'New record'}
           </h2>
           <button
             type="button"
@@ -892,6 +903,13 @@ function Home({
   exit: () => void
 }) {
   useBrandIcon(data.company?.logo)
+  const [projectNotice, setProjectNotice] = useState('')
+
+  useEffect(() => {
+    if (!projectNotice) return
+    const timer = window.setTimeout(() => setProjectNotice(''), 6500)
+    return () => window.clearTimeout(timer)
+  }, [projectNotice])
   const companyAdmin = data.user.role === 'Company CRM Administrator'
   const pref = (data.company?.slug || 'legacy') + ':' + data.user.id
   const [layout, setLayout] = useState(
@@ -920,12 +938,29 @@ function Home({
       )
     }
   }
+  const pages = workspacePages(data)
+  const directory = workspaceMenu(data, pages)
+  // Resolve project deep links before mounting a dashboard that would immediately unmount.
+  const [activeMenu, setActiveMenu] = useState<MenuItem | undefined>(() =>
+    directory
+      .flatMap((group) => group.items)
+      .find(
+        (item) =>
+          location.hash === '#menu/' + item.id &&
+          (item.route?.[1] === 'projectBoard' ||
+            item.route?.[0] === 'Projects'),
+      ),
+  )
   const [page, go] = useState(
-      companyAdmin
-        ? 'Company settings'
-        : data.employeePortalOnly
-          ? 'Employee app'
-          : 'Dashboard',
+      (location.hash === '#Projects' ||
+        activeMenu?.route?.[0] === 'Projects') &&
+        pages.includes('Projects')
+        ? 'Projects'
+        : companyAdmin
+          ? 'Company settings'
+          : data.employeePortalOnly
+            ? 'Employee app'
+            : 'Dashboard',
     ),
     [branch, setBranch] = useState(''),
     [search, find] = useState(''),
@@ -938,6 +973,10 @@ function Home({
     resume?: boolean
     balance?: boolean
   }>()
+  useEffect(() => {
+    if (editor) setProjectNotice('')
+  }, [editor])
+  useEffect(() => setProjectNotice(''), [page])
   const fullAsset =
     editor?.kind === 'IT assets' &&
     !editor.balance &&
@@ -1051,9 +1090,6 @@ function Home({
   const showReviews = Object.values(data.permissions).some(
     (v) => v.includes('Submit') || v.includes('Approve'),
   )
-  const pages = workspacePages(data)
-  const directory = workspaceMenu(data, pages)
-  const [activeMenu, setActiveMenu] = useState<MenuItem>()
   const view = activeMenu?.route?.[1]
   function openMenu(item: MenuItem) {
     const [target, preset] = item.route || []
@@ -1728,6 +1764,8 @@ function Home({
               {page === 'Projects' ||
               (data.employeePortalOnly && view === 'projectBoard') ? (
                 <Projects
+                  notice={projectNotice}
+                  notify={setProjectNotice}
                   data={data}
                   records={visible.filter((r) => r.kind === 'Projects')}
                   refresh={refresh}
@@ -2106,6 +2144,12 @@ function Home({
           {...editor}
           data={data}
           refresh={refresh}
+          onSaved={() => {
+            if (editor.kind === 'Projects')
+              setProjectNotice(
+                editor.item ? 'Project updated.' : 'Project created.',
+              )
+          }}
           close={() => edit(undefined)}
         />
       )}

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useRef } from 'react'
 import {
   LayoutGrid,
   List,
@@ -37,6 +37,8 @@ const priority = (r: Project) => r.project?.priority || 'Medium'
 const pipeline = (r: Project) =>
   r.stage === 'Completed' ? 'Completed' : r.project?.pipeline || 'Plan'
 export function Projects({
+  notice,
+  notify,
   data,
   records,
   open,
@@ -44,6 +46,8 @@ export function Projects({
   copy,
   task,
 }: {
+  notice: string
+  notify: (message: string) => void
   data: Workspace
   records: Project[]
   open: (r: Project) => void
@@ -51,6 +55,8 @@ export function Projects({
   copy: (r: Project) => void
   task: (r: Project) => void
 }) {
+  const confirmation = useRef<HTMLDialogElement>(null)
+  const [pending, setPending] = useState<Project>()
   const key = 'projectView:' + data.company?.slug + ':' + data.user.id
   const [grid, layout] = useState(localStorage.getItem(key) !== 'list')
   const [q, search] = useState(''),
@@ -91,11 +97,7 @@ export function Projects({
             : b.id - a.id),
     )
   async function change(r: Project, next?: string) {
-    if (
-      !next &&
-      !confirm('Delete “' + r.title + '”? It can be restored from Archive.')
-    )
-      return
+    notify('')
     lock(true)
     fail('')
     choose(undefined)
@@ -108,6 +110,9 @@ export function Projects({
         )
       else await api('records/' + r.id + '/archive', { version: r.version })
       await refresh()
+      notify(
+        next ? 'Project status updated to ' + next + '.' : 'Project archived.',
+      )
     } catch (e) {
       fail((e as Error).message)
     } finally {
@@ -173,7 +178,14 @@ export function Projects({
               {r.actions.includes('Edit') ? 'Edit' : 'View details'}
             </button>
             {r.actions.includes('Delete') && (
-              <button disabled={busy} onClick={() => change(r)}>
+              <button
+                disabled={busy}
+                onClick={() => {
+                  choose(undefined)
+                  setPending(r)
+                  confirmation.current?.showModal()
+                }}
+              >
                 Delete
               </button>
             )}
@@ -245,6 +257,30 @@ export function Projects({
         if (!(e.target as Element).closest('.projectActions')) choose(undefined)
       }}
     >
+      <dialog
+        ref={confirmation}
+        aria-labelledby="deleteProjectTitle"
+        className="deleteProject"
+      >
+        <h2 id="deleteProjectTitle">Delete project?</h2>
+        <p>
+          {pending?.title} will be moved to Archive. You can restore it later.
+        </p>
+        <form method="dialog">
+          <button autoFocus>Cancel</button>
+          <button
+            className="primary"
+            onClick={() => pending && change(pending)}
+          >
+            Confirm delete
+          </button>
+        </form>
+      </dialog>
+      {notice && (
+        <p className="projectNotice" role="status">
+          {notice}
+        </p>
+      )}
       <div className="projectTools">
         <button aria-expanded={expanded} onClick={() => toggle(!expanded)}>
           <SlidersHorizontal size={15} />

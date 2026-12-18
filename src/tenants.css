@@ -1,0 +1,730 @@
+:root {
+  --red: #e41f07;
+  --ink: #1f2020;
+  --muted: #676969;
+  --border: #e2e8f0;
+  --sheet: white;
+  --base: #f7f8f9;
+  --wash: #fde9e9;
+  --lift: 0 4px 4px rgba(219, 219, 219, 0.25);
+}
+:root[data-mode='dark'] {
+  color-scheme: dark;
+  --base: #0c0c20;
+  --sheet: #030318;
+  --ink: #d9dcff;
+  --muted: #828997;
+  --border: #161641;
+  --wash: #2c0b0e;
+  --lift: none;
+}
+body {
+  margin: 0;
+  font:
+    400 14px/1.5 'Golos Text Variable',
+    sans-serif;
+  background: var(--base);
+  color: var(--ink);
+}
+.portal {
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.portal :is(h1, h2, h3),
+.preadmin :is(h1, h2, h3) {
+  letter-spacing: -0.015em;
+  color: var(--ink);
+  font-weight: 700;
+}
+.portal h1 {
+  font-size: 24px;
+}
+.portal p,
+.portal small,
+.preadmin p,
+.preadmin small,
+.portal label span {
+  color: var(--muted);
+}
+.portal label {
+  display: block;
+  color: var(--ink);
+  font-weight: 500;
+  font-size: 14px;
+}
+.portal label em,
+.portal .entryLinks button {
+  color: var(--red);
+}
+.portal input:not([type='checkbox']),
+.portal select,
+.portal textarea,
+.preadmin
+  form
+  :is(input:not([type='checkbox'], [type='radio']), select, textarea) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 39px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  margin-top: 6px;
+  padding: 8px 12px;
+  background: var(--sheet);
+  color: var(--ink);
+  box-shadow: var(--lift);
+  font-weight: 400;
+}
+.portal input[type='checkbox'] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--red);
+  margin: 0 8px 0 0;
+  vertical-align: middle;
+}
+.portal input:focus,
+.portal select:focus,
+.preadmin form input:focus {
+  outline: 2px solid color-mix(in srgb, var(--red) 28%, transparent);
+}
+.portal button,
+.headerTools,
+.theme,
+.identity,
+.portalbar,
+.titleRow,
+.wizardActions,
+.entryLinks,
+.signTop,
+.signBottom {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.portal button,
+.theme {
+  justify-content: center;
+  font-weight: 500;
+}
+.portal button:hover,
+.theme:hover {
+  color: var(--red);
+}
+.portal .primary,
+.preadmin .primary,
+.portal .subtle {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  background: var(--red);
+  color: white;
+  min-height: 39px;
+  padding: 8px 15px;
+  border-radius: 5px;
+  border: 0;
+  box-shadow: none;
+  font-weight: 500;
+}
+.portal .primary:hover,
+.preadmin .primary:hover {
+  filter: brightness(0.89);
+  color: white;
+}
+.portal .subtle,
+.theme {
+  background: var(--sheet);
+  border: 1px solid var(--border);
+  color: var(--ink);
+}
+.theme {
+  border-radius: 50%;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+}
+.entry {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 100dvh;
+  background: var(--sheet);
+}
+.signColumn {
+  padding: 36px 7%;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 36px;
+}
+.signTop {
+  position: relative;
+  justify-content: center;
+}
+.displayTools {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: inherit;
+}
+.displayTools .theme { padding: 0; }
+.signTop .displayTools {
+  position: absolute;
+  inset-inline-end: 0;
+}
+.signTop { padding-inline: 88px; }
+.signTop > .identity { min-width: 0; }
+.screenMessage {
+  position: fixed;
+  z-index: 1000;
+  inset-block-start: 66px;
+  inset-inline-end: 12px;
+  max-width: min(320px, 90vw);
+  white-space: normal;
+  padding: 12px;
+  background: var(--sheet);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 4px 16px #0002;
+}
+@media (max-width: 520px) {
+  .signTop { padding-inline: 0; justify-content: space-between; }
+  .signTop .displayTools { position: static; }
+}
+@media print { .displayTools { display:none; } }
+.identity {
+  font-size: 22px;
+  font-weight: 750;
+  letter-spacing: -0.04em;
+  line-height: 1.2;
+}
+.identity img {
+  max-height: 50px;
+  max-width: 120px;
+}
+.gem {
+  display: grid;
+  grid-template-columns: 13px 13px;
+  gap: 3px;
+  transform: skew(-10deg);
+  margin-right: 3px;
+}
+.gem i {
+  height: 13px;
+  background: #e41f07;
+  border-radius: 3px;
+}
+.gem i:nth-child(2) {
+  background: #ff8b35;
+  border-radius: 50%;
+}
+.gem i:nth-child(3) {
+  background: #ff5731;
+}
+.cover {
+  margin: 16px 16px 16px 0;
+  border-radius: 10px;
+  background: url('./office.png') center/cover;
+}
+.signin {
+  margin: auto;
+  width: min(468px, 100%);
+}
+.signin h1 {
+  margin-bottom: 4px;
+}
+.signin p {
+  margin-bottom: 22px;
+}
+.signin form {
+  display: grid;
+  gap: 19px;
+  margin: 22px 0 16px;
+}
+.signin .wide {
+  width: 100%;
+  margin-top: 4px;
+}
+.signin input[aria-invalid='true'] {
+  border-color: var(--red);
+}
+.invitationResult {
+  margin-top: 16px;
+  padding: 16px;
+  background: var(--base);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+.invitationResult p {
+  margin: 10px 0 0;
+}
+.pass {
+  position: relative;
+}
+.pass input {
+  padding-right: 40px !important;
+}
+.pass button {
+  position: absolute;
+  right: 12px;
+  top: 0;
+  height: 100%;
+  color: var(--muted);
+}
+.entryLinks,
+.signBottom,
+.titleRow,
+.wizardActions {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.signBottom {
+  font-size: 12px;
+  color: var(--muted);
+  gap: 12px;
+}
+.signBottom span,
+.portalbar .identity {
+  margin-right: auto;
+}
+.signin .platformLink {
+  margin: 24px auto 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.portalbar {
+  background: var(--sheet);
+  padding: 11px 4%;
+  border-bottom: 1px solid var(--border);
+  gap: 18px;
+}
+.wizard {
+  max-width: 1080px;
+  margin: auto;
+  padding: 30px 20px;
+}
+.titleRow small {
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  margin-bottom: 4px;
+}
+.wizard progress {
+  width: 100%;
+  height: 5px;
+  accent-color: var(--red);
+  margin: 20px 0;
+}
+.rail {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  overflow: auto;
+  margin-bottom: 22px;
+}
+.rail span {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  color: var(--muted);
+  font-size: 13px;
+}
+.rail b {
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  width: 24px;
+  height: 24px;
+}
+.rail .reached b {
+  background: var(--red);
+  color: white;
+  border: 0;
+}
+.inputGrid,
+.moduleGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr));
+  gap: 18px;
+  margin: 16px 0;
+}
+.inputGrid > *,
+.moduleGrid > * {
+  min-width: 0;
+}
+.moduleGrid label,
+.unit {
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  margin-bottom: 10px;
+}
+.wizardActions {
+  margin-top: 22px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+.portal .card,
+.preadmin .card {
+  background: var(--sheet);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  box-shadow: var(--lift);
+  padding: 20px;
+  color: var(--ink);
+}
+.portal h3,
+.preadmin .card h3 {
+  border-left: 3px solid var(--red);
+  padding-left: 9px;
+  font-size: 16px;
+}
+@media (max-width: 960px) {
+  .entry {
+    display: block;
+  }
+  .cover {
+    display: none;
+  }
+  .signColumn {
+    min-height: 100dvh;
+    padding: 26px 20px;
+  }
+  .rail span:not(.reached) {
+    display: none;
+  }
+  .rail {
+    justify-content: start;
+  }
+  .rail span.reached:not(:last-child) {
+    font-size: 0;
+    gap: 0;
+  }
+  .rail span.reached:has(+ span:not(.reached)) {
+    font-size: 13px;
+    gap: 6px;
+  }
+  .rail b {
+    font-size: 12px;
+  }
+  .wizard {
+    padding: 20px 12px;
+  }
+  .portal .card {
+    padding: 15px;
+  }
+  .portalbar .identity {
+    font-size: 16px;
+  }
+  .signBottom span {
+    width: 100%;
+  }
+}
+
+.portalbar {
+  flex-wrap: wrap;
+}
+.portal .preview {
+  max-width: none;
+  max-height: none;
+  border-left: 4px solid;
+  padding: 10px 16px;
+  margin: 16px 0;
+}
+.portal .tabs,
+.portal .stats {
+  display: flex;
+  gap: 18px;
+  overflow: auto;
+  margin-bottom: 20px;
+}
+.portal .stats .card {
+  flex: 1;
+}
+.portal .stats strong {
+  display: block;
+  font-size: 24px;
+}
+.portal .wizard > .card {
+  margin-bottom: 18px;
+}
+.portal .line {
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.preadmin nav,
+.preadmin header {
+  background: var(--sheet);
+  color: var(--ink);
+  border-color: var(--border);
+}
+.preadmin nav {
+  width: 240px;
+  border-right: 1px solid var(--border);
+}
+.preadmin nav .identity {
+  min-height: 57px;
+  padding: 10px 20px;
+  overflow-wrap: anywhere;
+  border-bottom: 1px solid var(--border);
+}
+.preadmin nav .identity img {
+  max-width: 42px;
+}
+.preadmin .links small {
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  margin: 18px 10px 10px;
+}
+.preadmin .links button,
+.preadmin summary {
+  border-radius: 6px;
+  color: var(--ink);
+  padding: 7px 10px;
+  min-height: 36px;
+  font-size: 14px;
+  font-weight: 400;
+  cursor: pointer;
+}
+.preadmin .links button:hover,
+.preadmin .links button.active {
+  color: var(--red);
+  background: var(--wash);
+  font-weight: 500;
+}
+.preadmin .account {
+  border-color: var(--border);
+}
+.preadmin .account b,
+.avatar {
+  background: var(--red);
+  color: white;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  padding: 0;
+}
+.preadmin header {
+  height: 57px;
+  padding: 0 20px;
+  gap: 14px;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+.headerTools {
+  margin-left: auto;
+  position: relative;
+}
+.popPanel {
+  position: absolute;
+  top: 44px;
+  right: 0;
+  width: min(300px, 90vw);
+  overflow-wrap: anywhere;
+}
+.popPanel button {
+  color: var(--red);
+  margin-top: 14px;
+}
+.preadmin .search,
+.preadmin input,
+.preadmin select {
+  min-width: 0;
+  background: var(--sheet);
+  color: var(--ink);
+  border-color: var(--border);
+}
+.preadmin .content {
+  padding: 20px;
+}
+.preadmin h1 {
+  font-size: 20px;
+}
+.preadmin th,
+.preadmin td {
+  padding: 10px 8px;
+  border-color: var(--border);
+  font-size: 14px;
+  color: var(--ink);
+}
+.preadmin th {
+  font-size: 13px;
+  font-weight: 600;
+  background: var(--base);
+  color: var(--ink);
+}
+.preadmin form textarea {
+  min-height: 92px;
+}
+[data-mode='dark']
+  :is(.portal, .preadmin)
+  :is(
+    .card,
+    .line,
+    .row,
+    .plain,
+    .modal,
+    .table,
+    .tabs,
+    table,
+    td,
+    dialog,
+    textarea,
+    select,
+    input,
+    .quick,
+    .stat,
+    .drawer,
+    .panel,
+    .metrics > *,
+    .search
+  ) {
+  background: var(--sheet);
+  border-color: var(--border);
+  color: var(--ink);
+}
+[data-mode='dark']
+  :is(.entryLinks button, .links button.active, .popPanel button) {
+  color: #ff9686;
+}
+@media (min-width: 992px) {
+  .app.preadmin main {
+    margin-left: 240px;
+  }
+  .preadmin.compact nav {
+    width: 70px;
+  }
+  .preadmin.compact main {
+    margin-left: 70px;
+  }
+  .compact
+    nav
+    :is(
+      .links span,
+      .identity span:last-child,
+      small,
+      .account div,
+      .account b
+    ) {
+    display: none;
+  }
+  .preadmin.compact nav .links summary {
+    text-align: center;
+    list-style: none;
+    font-size: 0;
+  }
+  .preadmin.compact nav .links summary:after {
+    content: '•••';
+    font-size: 13px;
+  }
+}
+@media (max-width: 991px) {
+  .preadmin .miniSwitch {
+    display: none;
+  }
+  .preadmin header {
+    gap: 8px;
+    padding: 0 10px;
+  }
+  .preadmin .content {
+    padding: 14px;
+  }
+  .preadmin header > strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+@media (max-width: 650px) {
+  .preadmin header {
+    height: auto;
+    min-height: 57px;
+    flex-wrap: wrap;
+    padding: 10px;
+  }
+  .headerTools {
+    gap: 4px;
+  }
+  .preadmin header .search {
+    order: 4;
+    max-width: none;
+  }
+  .preadmin header select {
+    max-width: 37%;
+  }
+  .preadmin header > strong {
+    max-width: 40%;
+  }
+  .portal .stats {
+    gap: 6px;
+  }
+  .portal .stats .card {
+    padding: 8px;
+    font-size: 12px;
+  }
+  .portal .tabs {
+    gap: 12px;
+  }
+  .portalbar {
+    gap: 10px;
+  }
+  .wizardActions {
+    gap: 14px;
+  }
+  .portal .wizardActions .primary {
+    flex-grow: 1;
+  }
+}
+
+.portal label {
+  margin: 0;
+}
+.portal .tabs {
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+.portal .tabs button {
+  flex: none;
+  white-space: nowrap;
+  min-height: 34px;
+}
+.portal .completion {
+  margin: 8vh auto;
+  max-width: 520px;
+  display: grid;
+  gap: 20px;
+  justify-items: start;
+  padding: 32px;
+}
+.completion svg,
+.completion a {
+  color: var(--red);
+}
+.completion button svg {
+  color: white;
+}
+.progressMask {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  z-index: 10;
+  background: #12121266;
+}
+
+.signin .codeStatus {
+  margin: 12px 0 0;
+  padding: 12px 14px;
+  border-left: 3px solid var(--accent);
+  color: var(--ink);
+  background: var(--base);
+  border-radius: 5px;
+}
+.signin #invite-help {
+  overflow-wrap: anywhere;
+}

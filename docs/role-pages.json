@@ -1,0 +1,587 @@
+[
+  {
+    "role": "Platform Super Admin",
+    "pages": [],
+    "widths": [
+      1440,
+      390
+    ],
+    "errors": []
+  },
+  {
+    "role": "Organization Admin",
+    "pages": [
+      "Company settings",
+      "Employee App Management",
+      "Organization",
+      "Employees"
+    ],
+    "widths": [
+      1440,
+      390
+    ],
+    "errors": []
+  },
+  {
+    "role": "Organization Owner",
+    "pages": [
+      "Dashboard",
+      "Employee app",
+      "Coordination",
+      "Commercial cases",
+      "Approvals",
+      "Archive",
+      "Customers",
+      "Leads",
+      "Opportunities",
+      "Quotations",
+      "Sales orders",
+      "Tenders",
+      "Vendors",
+      "Products",
+      "Services",
+      "Purchase requests",
+      "Purchase orders",
+      "Goods receipts",
+      "Stock requests",
+      "Inventory",
+      "Tasks",
+      "Projects",
+      "Tickets",
+      "IT assets",
+      "AMC contracts",
+      "FMS contracts",
+      "Service visits",
+      "Invoices",
+      "Receivables",
+      "Expenses",
+      "Leave requests",
+      "Recruitment",
+      "Payroll",
+      "Offboarding",
+      "Role management",
+      "Organization",
+      "Policies",
+      "Employees",
+      "Audit log"
+    ],
+    "widths": [
+      1440,
+      390
+    ],
+    "errors": []
+  },
+  {
+    "role": "CEO or Managing Director",
+    "pages": [
+      "Dashboard",
+      "Employee app",
+      "Coordination",
+      "Commercial cases",
+      "Approvals",
+      "Customers",
+      "Leads",
+      "Opportunities",
+      "Quotations",
+      "Sales orders",
+      "Tenders",
+      "Vendors",
+      "Products",
+      "Services",
+      "Purchase requests",
+      "Purchase orders",
+      "Goods receipts",
+      "Stock requests",
+      "Inventory",
+      "Tasks",
+      "Projects",
+      "Tickets",
+      "IT assets",
+      "AMC contracts",
+      "FMS contracts",
+      "Service visits",
+      "Invoices",
+      "Receivables",
+      "Expenses",
+      "Leave requests",
+      "Recruitment",
+      "Payroll",
+      "Offboarding"
+    ],
+    "widths": [
+      1440,
+      390
+    ],
+    "errors": []
+  },
+  {
+    "role": "Sales Manager",
+    "pages": [
+      "Dashboard",
+      "Employee app",
+      "Coordination",
+      "Approvals",
+      "Customers",
+      "Leads",
+      "Tasks",
+      "Tenders",
+      "Leave requests",
+      "Opportunities",
+      "Quotations",
+      "Sales orders"
+    ],
+    "widths": [
+      1440,
+      390
+    ],
+    "errors": []
+  },
+  {
+    "role": "Sales Executive",
+    "pages": [
+      "Dashboard",
+      "Employee app",
+      "Coordination",
+      "Approvals",
+      "Customers",
+      "Leads",
+      "Tasks",
+      "Leave requests",
+      "Opportunities",
+      "Quotations",
+      "Sales orders"
+    ],
+    "widths": [
+      1440,
+      390
+    ],
+    "errors": []
+  },
+  {
+    "role": "Pre-Sales Engineer",
+    "pages": [
+      "Dashboard",
+      "Employee app",
+      "Coordination",
+      "Approvals",
+      "Customers",
+      "Leads",
+      "Tasks",
+      "Leave requests",
+      "Opportunities",
+      "Quotations",
+      "Products",
+      "Services"
+    ],
+    "widths": [
+      1440,
+      390
+    ],
+    "errors": []
+  },
+  {
+    "role": "Purchase Manager",
+    "pages": [
+      "Dashboard",
+      "Employee app",
+      "Coordination",
+      "Approvals",
+      "Tasks",
+      "Purchase requests",
+      "Leave requests",
+      "Vendors",
+      "Purchase orders",
+      "Goods receipts"
+    ],
+    "widths": [
+      1440,
+      390
+    ],
+    "errors": []
+  },
+  {
+    "role": "Purchase Executive",
+    "pages": [
+      "Dashboard",
+      "Employee app",
+      "Coordination",
+      "Approvals",
+      "Tasks",
+      "Purchase requests",
+      "Leave requests",
+      "Vendors",
+      "Purchase orders"
+    ],
+    "widths": [
+      1440,
+      390
+    ],
+    "errors": []
+  },
+  {
+    "role": "Inventory Manager",
+    "pages": [
+      "Dashboard",
+      "Employee app",
+      "Coordination",
+      "Approvals",
+      "Tasks",
+      "Stock requests",
+      "Leave requests",
+      "Products",
+      "Goods receipts",
+      "Inventory",
+      "IT assets"
+    ],
+    "widths": [
+      1440,
+      390
+    ],
+    "errors": []
+  },
+  {
+    "role": "Store Executive",
+    "pages": [
+      "Dashboard",
+      "Employee app",
+      "Coordination",
+      "Approvals",
+      "Tasks",
+      "Stock requests",
+      "Leave requests",
+      "Goods receipts",
+      "Inventory"
+    ],
+    "widths": [
+      1440,
+      390
+    ],
+    "errors": []
+  },
+  {
+    "role": "Project Manager",
+    "pages": [
+      "Dashboard",
+      "Employee app",
+      "Coordination",
+      "Approvals",
+      "Customers",
+      "Tasks",
+      "Projects",
+      "Leave requests",
+      "Sales orders",
+      "Expenses",
+      "Service visits"
+    ],
+    "widths": [
+      1440,
+      390
+    ],
+    "errors": []
+  },
+  {
+    "role": "Project Engineer",
+    "pages": [
+      "Dashboard",
+      "Employee app",
+      "Coordination",
+      "Approvals",
+      "Tasks",
+      "Projects",
+      "Leave requests",
+      "Expenses",
+      "Service visits"
+    ],
+    "widths": [
+      1440,
+      390
+    ],
+    "errors": []
+  },
+  {
+    "role": "Service Manager",
+    "pages": [
+      "Dashboard",
+      "Employee app",
+      "Coordination",
+      "Approvals",
+      "Tasks",
+      "Tickets",
+      "Leave requests",
+      "IT assets",
+      "AMC contracts",
+      "FMS contracts",
+      "Service visits"
+    ],
+    "widths": [
+      1440,
+      390
+    ],
+    "errors": []
+  },
+  {
+    "role": "Help Desk Executive",
+    "pages": [
+      "Dashboard",
+      "Employee app",
+      "Coordination",
+      "Approvals",
+      "Customers",
+      "Tasks",
+      "Tickets",
+      "Leave requests",
+      "Service visits"
+    ],
+    "widths": [
+      1440,
+      390
+    ],
+    "errors": []
+  },
+  {
+    "role": "Field Support Engineer",
+    "pages": [
+      "Dashboard",
+      "Employee app",
+      "Coordination",
+      "Approvals",
+      "Tasks",
+      "Tickets",
+      "Leave requests",
+      "Expenses",
+      "IT assets",
+      "Service visits"
+    ],
+    "widths": [
+      1440,
+      390
+    ],
+    "errors": []
+  },
+  {
+    "role": "Remote Support Engineer",
+    "pages": [
+      "Dashboard",
+      "Employee app",
+      "Coordination",
+      "Approvals",
+      "Tasks",
+      "Tickets",
+      "Leave requests",
+      "IT assets"
+    ],
+    "widths": [
+      1440,
+      390
+    ],
+    "errors": []
+  },
+  {
+    "role": "Resident Engineer",
+    "pages": [
+      "Dashboard",
+      "Employee app",
+      "Coordination",
+      "Approvals",
+      "Tasks",
+      "Tickets",
+      "Leave requests",
+      "FMS contracts",
+      "Service visits"
+    ],
+    "widths": [
+      1440,
+      390
+    ],
+    "errors": []
+  },
+  {
+    "role": "Finance Manager",
+    "pages": [
+      "Dashboard",
+      "Employee app",
+      "Coordination",
+      "Approvals",
+      "Tasks",
+      "Receivables",
+      "Leave requests",
+      "Sales orders",
+      "Purchase orders",
+      "Invoices",
+      "Expenses"
+    ],
+    "widths": [
+      1440,
+      390
+    ],
+    "errors": []
+  },
+  {
+    "role": "Accountant",
+    "pages": [
+      "Dashboard",
+      "Employee app",
+      "Coordination",
+      "Approvals",
+      "Tasks",
+      "Receivables",
+      "Leave requests",
+      "Invoices",
+      "Expenses"
+    ],
+    "widths": [
+      1440,
+      390
+    ],
+    "errors": []
+  },
+  {
+    "role": "HR Manager",
+    "pages": [
+      "Dashboard",
+      "Employee app",
+      "Coordination",
+      "Approvals",
+      "Tasks",
+      "Leave requests",
+      "Expenses",
+      "Recruitment",
+      "Offboarding"
+    ],
+    "widths": [
+      1440,
+      390
+    ],
+    "errors": []
+  },
+  {
+    "role": "HR Executive",
+    "pages": [
+      "Dashboard",
+      "Employee app",
+      "Coordination",
+      "Approvals",
+      "Tasks",
+      "Leave requests",
+      "Recruitment",
+      "Offboarding"
+    ],
+    "widths": [
+      1440,
+      390
+    ],
+    "errors": []
+  },
+  {
+    "role": "Payroll Administrator",
+    "pages": [
+      "Dashboard",
+      "Employee app",
+      "Coordination",
+      "Approvals",
+      "Tasks",
+      "Leave requests",
+      "Expenses",
+      "Payroll"
+    ],
+    "widths": [
+      1440,
+      390
+    ],
+    "errors": []
+  },
+  {
+    "role": "Reporting Manager",
+    "pages": [
+      "Dashboard",
+      "Employee app",
+      "Coordination",
+      "Approvals",
+      "Tasks",
+      "Projects",
+      "Leave requests",
+      "Expenses"
+    ],
+    "widths": [
+      1440,
+      390
+    ],
+    "errors": []
+  },
+  {
+    "role": "Employee",
+    "pages": [
+      "Dashboard",
+      "Employee app",
+      "Coordination",
+      "Approvals",
+      "Tasks",
+      "Leave requests",
+      "Expenses"
+    ],
+    "widths": [
+      1440,
+      390
+    ],
+    "errors": []
+  },
+  {
+    "role": "Customer",
+    "pages": [],
+    "widths": [
+      1440,
+      390
+    ],
+    "errors": []
+  },
+  {
+    "role": "Vendor",
+    "pages": [],
+    "widths": [
+      1440,
+      390
+    ],
+    "errors": []
+  },
+  {
+    "role": "Auditor",
+    "pages": [
+      "Dashboard",
+      "Employee app",
+      "Coordination",
+      "Customers",
+      "Leads",
+      "Opportunities",
+      "Quotations",
+      "Sales orders",
+      "Tenders",
+      "Vendors",
+      "Products",
+      "Services",
+      "Purchase requests",
+      "Purchase orders",
+      "Goods receipts",
+      "Stock requests",
+      "Inventory",
+      "Tasks",
+      "Projects",
+      "Tickets",
+      "IT assets",
+      "AMC contracts",
+      "FMS contracts",
+      "Service visits",
+      "Invoices",
+      "Receivables",
+      "Expenses",
+      "Leave requests",
+      "Recruitment",
+      "Payroll",
+      "Offboarding"
+    ],
+    "widths": [
+      1440,
+      390
+    ],
+    "errors": []
+  }
+]

@@ -1,0 +1,319 @@
+.essWorkspace .essDashboard.employeeOverview,
+.essWorkspace .essDashboard.employeeOverview:has(.attendanceWidget) {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: stretch;
+  --ess-accent: #eb270e;
+}
+.essWorkspace .essDashboard.employeeOverview > .attendanceWidget,
+.employeeOverview .growth,
+.overviewCounts {
+  grid-column: 1/-1;
+  grid-row: auto;
+}
+.essWorkspace .essDashboard.employeeOverview > .attendanceWidget .attBody {
+  display: grid;
+  grid-template-columns: minmax(200px, 1fr) minmax(260px, 2fr);
+  align-items: center;
+  gap: 22px;
+}
+.employeeOverview .card {
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  box-shadow: 0 3px 7px #18295308;
+  padding: 20px;
+}
+.employeeOverview .card > h3 svg {
+  color: var(--ess-accent);
+}
+.overviewCounts {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+}
+.overviewCounts a {
+  --tone: #f5a100;
+  position: relative;
+  display: grid;
+  gap: 5px;
+  color: inherit;
+  background: var(--sheet);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  border-left: 7px solid var(--tone);
+  padding: 15px;
+  text-decoration: none;
+  transition: transform 0.2s;
+}
+.overviewCounts a:hover {
+  transform: translateY(-2px);
+}
+.overviewCounts a:nth-child(2) {
+  --tone: #ef2616;
+}
+.overviewCounts a:nth-child(3) {
+  --tone: #0ba565;
+}
+.overviewCounts a:nth-child(4) {
+  --tone: #6256e9;
+}
+.overviewCounts a:nth-child(5) {
+  --tone: #1472de;
+}
+.overviewCounts svg {
+  color: var(--tone);
+  position: absolute;
+  right: 13px;
+  top: 17px;
+}
+.overviewCounts strong {
+  font-size: 24px;
+  overflow-wrap: anywhere;
+}
+.overviewCounts span,
+.employeeOverview small {
+  font-size: 13px;
+  color: var(--muted);
+}
+.employeeOverview .essChartBars {
+  height: 115px;
+  background: repeating-linear-gradient(
+    to top,
+    #8093ae20 0 1px,
+    transparent 1px 28px
+  );
+}
+.employeeOverview .essChartBars span + span {
+  background: #bdb6f6;
+}
+.employeeOverview .essLegend {
+  margin-top: 16px;
+}
+.employeeOverview .monthly > svg {
+  display: block;
+  width: 100%;
+  max-height: 150px;
+  margin: 8px auto;
+}
+.monthly text {
+  fill: currentColor;
+  font-size: 9px;
+}
+.employeeOverview .holidays :is(div, p) {
+  margin: 18px 0;
+  padding: 12px;
+  background: #8794bb10;
+  border-radius: 6px;
+}
+.employeeOverview .holidays b {
+  display: block;
+  color: #ec500e;
+}
+.employeeOverview a:not(.overviewCounts a) {
+  color: var(--ess-accent);
+}
+.growthTable {
+  overflow: auto;
+  margin-top: 18px;
+}
+.growthTable table {
+  width: 100%;
+  min-width: 620px;
+  border: 1px solid var(--border);
+  border-collapse: collapse;
+}
+.growthTable :is(td, th) {
+  text-align: left;
+  padding: 14px;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+.growthTable th {
+  background: #7887a710;
+}
+.growthTable td span,
+.growthTable td b {
+  padding: 4px 7px;
+  border-radius: 5px;
+  background: #448aff1c;
+  color: #4284ed;
+}
+.growthTable td b {
+  background: #15bd621a;
+  color: #0aa15b;
+}
+.empSpace article {
+  padding: 16px 0;
+  border-top: 1px solid var(--border);
+}
+.empSpace article p {
+  white-space: pre-wrap;
+}
+.empSpace .participant {
+  display: flex;
+  align-items: center;
+}
+.empSpace .participant input {
+  width: auto;
+}
+@media (max-width: 1100px) {
+  .essWorkspace .essDashboard.employeeOverview,
+  .essWorkspace .essDashboard.employeeOverview:has(.attendanceWidget) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .employeeOverview .holidays {
+    grid-column: 1/-1;
+  }
+  .overviewCounts {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+@media (max-width: 700px) {
+  .essWorkspace .essDashboard.employeeOverview,
+  .essWorkspace .essDashboard.employeeOverview:has(.attendanceWidget),
+  .essWorkspace .essDashboard.employeeOverview > .attendanceWidget .attBody {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .overviewCounts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .overviewCounts a:last-child {
+    grid-column: 1/-1;
+  }
+  .employeeOverview .card {
+    padding: 14px;
+  }
+}
+
+.teamBoard,
+.workTables {
+  display: grid;
+  gap: 16px;
+  grid-column: 1/-1;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.employeeOverview .teamCard {
+  --tone: #db3971;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow-wrap: anywhere;
+}
+.employeeOverview .teamCard.Anniversary {
+  --tone: #b87900;
+}
+.employeeOverview .teamCard.news {
+  --tone: #396ce3;
+}
+.employeeOverview .teamCard h3 svg {
+  color: var(--tone);
+}
+.teamItems {
+  flex: 1;
+  max-height: 220px;
+  overflow: auto;
+}
+.teamItems > p {
+  padding: 14px;
+  background: #8794bb10;
+  border-radius: 8px;
+}
+.teamItems article,
+.teamEvent {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+.teamEvent,
+.workHeading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.teamEvent > span {
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  background: color-mix(in srgb, var(--tone) 10%, var(--sheet));
+  color: var(--tone);
+  font-weight: 700;
+}
+.teamEvent time {
+  margin-inline-start: auto;
+  font-size: 13px;
+  white-space: nowrap;
+  color: var(--tone);
+}
+.teamItems :is(small, strong),
+.workTables small {
+  display: block;
+  margin-block: 3px;
+}
+.teamItems article p {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.workTables {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 20px;
+}
+.workHeading {
+  justify-content: space-between;
+}
+.workHeading h4 {
+  margin: 0;
+}
+.workTables .growthTable {
+  margin-top: 10px;
+}
+.workTables table {
+  min-width: 0;
+  width: 100%;
+  table-layout: auto;
+}
+.workTables :is(td, th) {
+  padding: 10px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.workTables td:first-child {
+  width: 44%;
+}
+.workTables td b {
+  display: inline-block;
+}
+.workTables a,
+.teamCard a {
+  font-size: 13px;
+}
+.birthFields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+@media (max-width: 1150px) {
+  .workTables {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .teamBoard {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .teamCard.news {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 700px) {
+  .teamBoard {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .workTables :is(td, th) {
+    padding: 7px;
+  }
+}
+
+.employeeOverview .news .teamItems { max-height: none; }

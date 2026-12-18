@@ -1,0 +1,223 @@
+.projectsArea {
+  min-width: 0;
+  color: var(--ink);
+}
+.projectTools,
+.projectTools label,
+.projectTools button,
+.projectGrid article > div,
+.projectName,
+.projectRow,
+.projectName i,
+.projectChoices button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.projectTools {
+  flex-wrap: wrap;
+  margin: 0 0 16px;
+}
+.projectTools small {
+  margin-inline-end: auto;
+}
+.projectTools :is(button, select, summary, label),
+.projectActions > button,
+.projectsArea select {
+  background: var(--sheet);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 9px 12px;
+  cursor: pointer;
+  width: auto;
+  max-width: 100%;
+  font-size: 13px;
+}
+.projectTools label input {
+  width: auto;
+  max-width: 160px;
+  border: 0;
+  background: none;
+  margin: 0;
+  padding: 0;
+  color: inherit;
+  min-height: 0;
+  height: auto;
+}
+.projectTools button[aria-pressed='true'] {
+  color: white;
+  background: #008e87;
+}
+.projectTools details,
+.projectActions {
+  position: relative;
+}
+.projectTools details > div,
+.projectChoices {
+  position: absolute;
+  top: 100%;
+  inset-inline-end: 0;
+  padding: 7px;
+  background: var(--sheet);
+  border: 1px solid var(--border);
+  box-shadow: 0 8px 24px #0c24491a;
+  border-radius: 7px;
+  z-index: 10;
+  width: 165px;
+}
+.projectTools details > div label,
+.projectChoices button {
+  border: 0;
+  padding: 9px;
+  color: inherit;
+  background: none;
+  width: 100%;
+  text-align: start;
+}
+.projectChoices button:hover {
+  color: var(--red);
+  background: #e8392110;
+}
+.projectGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(310px, 100%), 1fr));
+  gap: 18px;
+}
+.projectsArea .projectGrid article.card {
+  margin: 0;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  overflow: visible;
+  font-size: 13px;
+}
+.projectGrid article > div:first-child {
+  flex-wrap: wrap;
+}
+.projectGrid article > div > b,
+.projectStrip .projectName {
+  margin-inline-end: auto;
+}
+.projectName {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.projectName small {
+  display: block;
+  color: var(--muted);
+  margin-top: 4px;
+}
+.projectName i {
+  background: #087dbe12;
+  color: #107abb;
+  justify-content: center;
+  min-width: 36px;
+  height: 36px;
+  border-radius: 50%;
+}
+.projectGrid p {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.projectStrip {
+  padding: 11px;
+  border-radius: 6px;
+  background: #8593ac10;
+}
+.projectsArea .projectStar {
+  margin-inline-start: auto;
+  background: transparent;
+  color: #eda600;
+  border: 0;
+  padding: 5px;
+  display: flex;
+}
+.projectState,
+.projectPriority,
+.projectFoot {
+  padding: 4px 7px;
+  border-radius: 5px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.projectState {
+  background: #e3eaff;
+  color: #2b52b9;
+}
+.projectState[data-state='Completed'] {
+  background: #008947;
+  color: white;
+}
+.projectState[data-state='In progress'] {
+  background: #008b85;
+  color: white;
+}
+.projectPriority {
+  background: #fff1d5;
+  color: #9a5900;
+}
+.projectPriority[data-priority='High'] {
+  background: #ffe6e8;
+  color: #c6242b;
+}
+.projectPriority[data-priority='Low'] {
+  background: #def9ed;
+  color: #09784a;
+}
+.projectFoot {
+  margin-top: auto;
+  background: #518cff19;
+  color: #4279dc;
+  align-self: flex-start;
+}
+.projectList {
+  overflow: auto;
+  background: var(--sheet);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+.projectList table {
+  width: 100%;
+  white-space: nowrap;
+  border-collapse: collapse;
+}
+.projectList :is(th, td) {
+  padding: 14px;
+  text-align: start;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+.projectList th {
+  background: #7186aa0c;
+}
+.projectList:has(.projectChoices) {
+  padding-bottom: 220px;
+}
+.projectList .projectName {
+  max-width: 260px;
+  white-space: normal;
+}
+@media print {
+  body:has(.projectsArea)
+    :is(
+      nav,
+      header,
+      .moduleLinks,
+      .projectTools,
+      .projectActions,
+      .pageActions,
+      .projectStar,
+      footer
+    ) {
+    display: none !important;
+  }
+  .projectList {
+    overflow: visible;
+  }
+  .projectList table {
+    white-space: normal;
+  }
+}

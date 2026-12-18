@@ -1,0 +1,668 @@
+.ap {
+  --soft: color-mix(in srgb, var(--ink) 4%, var(--sheet));
+  --edge: color-mix(in srgb, var(--ink) 13%, var(--sheet));
+  --quiet: color-mix(in srgb, var(--ink) 66%, var(--sheet));
+  --tint: color-mix(in srgb, var(--accent) 8%, var(--sheet));
+  color: var(--ink);
+  max-width: 1520px;
+  margin: auto;
+  min-width: 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.ap * {
+  min-width: 0;
+}
+.apTop,
+.apMeta,
+.apHero,
+.apButtons,
+.apJob,
+.apBack,
+.apActions,
+.apNav,
+.proofCaption,
+.labelParts,
+.labelPick,
+.apNotice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.apTop {
+  font-size: 13px;
+  color: var(--quiet);
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.ap .apBack {
+  font-size: 13px;
+  font-weight: 550;
+  color: var(--quiet);
+  gap: 6px;
+}
+.ap .apBack:hover,
+.ap a,
+.ap .docName {
+  color: var(--accent);
+}
+.ap p,
+.ap small {
+  color: var(--quiet);
+}
+.apHero {
+  gap: 16px;
+  margin: 6px 0 18px;
+}
+.apHero .heroText {
+  flex: 1;
+  min-width: 220px;
+  overflow-wrap: anywhere;
+}
+.apHero .heroText > small {
+  font:
+    600 11px/1.4 'Inter Variable',
+    sans-serif;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.preadmin .ap h1 {
+  font-size: clamp(22px, 2vw, 30px);
+  margin: 4px 0 6px;
+  letter-spacing: -0.025em;
+}
+.ap .apHero p {
+  font-size: 13px;
+}
+.apPhoto {
+  height: 84px;
+  width: 84px;
+  border: 1px solid var(--edge);
+  background: var(--sheet);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 14px;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+.apPhoto img {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+}
+.apHero.viewHero {
+  padding: 23px;
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  background: linear-gradient(115deg, var(--sheet) 60%, var(--tint));
+}
+.viewHero .apPhoto {
+  height: 102px;
+  width: 102px;
+}
+.apMeta {
+  color: var(--quiet);
+  font-size: 13px;
+  gap: 7px;
+}
+.apMeta span {
+  font-weight: 600;
+  font-size: 12px;
+  background: #d9f6e9;
+  color: #126746;
+  border-radius: 30px;
+  padding: 3px 10px;
+  margin-right: 4px;
+}
+.apButtons {
+  gap: 8px;
+}
+.viewHero > .apButtons {
+  flex-basis: 100%;
+  padding-top: 16px;
+  border-top: 1px solid var(--edge);
+}
+.ap :is(.apButtons button, .apActions button, .apButtons a, .apButtons .apBack),
+.preadmin .pageActions button.exportLink {
+  min-height: 37px;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 13px;
+  border: 1px solid var(--edge, var(--border));
+  border-radius: 7px;
+  background: var(--sheet);
+  font-size: 13px;
+  font-weight: 550;
+  line-height: 1.35;
+  text-decoration: none;
+  color: var(--ink);
+  transition:
+    background 0.18s,
+    border-color 0.18s;
+}
+.ap :is(.apButtons, .apActions) button:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--tint);
+}
+.ap :is(.apButtons, .apActions) button.primary {
+  background: var(--red);
+  border-color: var(--red);
+  color: #fff;
+}
+.ap .apNav {
+  position: sticky;
+  top: var(--top);
+  z-index: 6;
+  border: 1px solid var(--edge);
+  border-radius: 9px;
+  overflow-x: auto;
+  background: var(--sheet);
+  flex-wrap: nowrap;
+  gap: 2px;
+  box-shadow: 0 3px 12px #11284c08;
+  margin: 0 0 16px;
+  scrollbar-width: thin;
+  padding: 5px;
+}
+.apNav button {
+  white-space: nowrap;
+  flex: none;
+  border-radius: 5px;
+  padding: 8px 12px;
+  color: var(--quiet);
+  font-weight: 550;
+  font-size: 13px;
+}
+.apNav button:hover,
+.apNav button:focus,
+.apNav button:focus-visible {
+  color: var(--accent);
+  background: var(--tint);
+}
+.apSections,
+.apGrid,
+.labelControls,
+.labelCoords {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 16px;
+}
+.ap .apCard {
+  background: var(--sheet);
+  border: 1px solid var(--edge);
+  border-radius: 11px;
+  padding: 22px;
+  box-shadow: 0 2px 5px #11284c04;
+  grid-column: span 12;
+  scroll-margin-top: calc(var(--top) + 86px);
+  animation: apIn 0.2s ease-out;
+}
+.ap .apHalf {
+  grid-column: span 6;
+}
+.ap .apCard h2 {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font-size: 17px;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  margin: 0 0 18px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--edge);
+}
+.apCard h2 svg {
+  width: 32px;
+  height: 32px;
+  padding: 7px;
+  border-radius: 8px;
+  background: var(--tint);
+  color: var(--accent);
+  flex-shrink: 0;
+}
+.ap .apCard h4 {
+  font-size: 15px;
+  margin: 22px 0 10px;
+}
+.ap .apGrid > *,
+.labelCoords > *,
+.labelControls > * {
+  grid-column: span 4;
+}
+.ap .apHalf .apGrid > *,
+.labelControls > * {
+  grid-column: span 6;
+}
+.ap .apGrid .long {
+  grid-column: span 12;
+}
+.ap label {
+  display: flex;
+  flex-direction: column;
+  font-size: 13px;
+  font-weight: 500;
+  gap: 7px;
+  margin: 0;
+}
+.ap label em {
+  color: var(--accent);
+  font-style: normal;
+}
+.ap label small[role='alert'],
+.ap .badScan {
+  color: var(--accent);
+}
+.ap :is(input:not([type='checkbox']), select, textarea) {
+  display: block;
+  box-shadow: none;
+  height: 40px;
+  max-width: 100%;
+  width: 100%;
+  padding: 8px 11px;
+  font:
+    400 14px 'Golos Text Variable',
+    sans-serif;
+  border-radius: 6px;
+  border: 1px solid var(--edge);
+  background: var(--sheet);
+  color: var(--ink);
+  margin: 0;
+  transition:
+    border-color 0.16s,
+    box-shadow 0.16s;
+}
+.ap :is(input, select, textarea):focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--tint);
+}
+.ap :is(input, select, textarea)[aria-invalid='true'] {
+  border-color: var(--accent);
+}
+.ap :is(input, select, textarea):disabled {
+  background: var(--soft);
+  color: var(--quiet);
+  opacity: 1;
+}
+.ap input[hidden] {
+  display: none;
+}
+.ap textarea {
+  min-height: 74px;
+  height: auto;
+}
+.ap .apGrid + label,
+.ap .apCard > .apButtons,
+.ap .apCard > label + .apGrid,
+.apCard > label + label,
+.apCard .apGrid + .apButtons,
+.labelCoords + p,
+.apCard .apGrid + p,
+.apEvents + .apButtons {
+  margin-top: 16px;
+}
+.ap .apButtons input {
+  flex: 1 1 175px;
+  max-width: 360px;
+}
+.ap .apValue {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.ap .apValue small {
+  font-size: 12px;
+}
+.ap .apValue span {
+  font-size: 14px;
+  font-weight: 550;
+}
+.ap .apActions {
+  position: sticky;
+  bottom: 0;
+  background: var(--sheet);
+  padding: 13px 16px;
+  z-index: 8;
+  border: 1px solid var(--edge);
+  box-shadow: 0 -4px 16px #11284c0a;
+  border-radius: 10px 10px 0 0;
+  margin-top: 16px;
+  justify-content: flex-end;
+}
+.ap .apActions button:first-child {
+  margin-right: auto;
+  border: 0;
+}
+.ap .apNotice {
+  position: fixed;
+  z-index: 20;
+  bottom: 96px;
+  right: 24px;
+  max-width: min(450px, 90vw);
+  padding: 13px 16px;
+  background: #192f50;
+  color: white;
+  box-shadow: 0 10px 28px #0b19252b;
+  border-radius: 9px;
+  justify-content: space-between;
+  flex-wrap: nowrap;
+}
+.apNotice button {
+  color: white;
+}
+.ap .apDrop {
+  width: 100%;
+  text-align: center;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  border: 1px dashed color-mix(in srgb, var(--ink) 32%, var(--sheet));
+  background: var(--soft);
+  padding: 25px 12px;
+  margin-top: 16px;
+  border-radius: 9px;
+}
+.apDrop svg {
+  color: var(--accent);
+}
+.ap .apDrop.over,
+.ap .apDrop:hover {
+  background: var(--tint);
+  border-color: var(--accent);
+}
+.apJob {
+  padding: 11px 0;
+  border-bottom: 1px solid var(--edge);
+  justify-content: space-between;
+}
+.apJob .docName {
+  overflow-wrap: anywhere;
+}
+.apPreview iframe,
+.apPreview img {
+  max-width: 100%;
+  max-height: 560px;
+}
+.apPreview iframe {
+  width: 100%;
+  height: 520px;
+  border: none;
+}
+.apEvents {
+  padding: 0 0 0 9px;
+  list-style: none;
+  margin: 0;
+  max-height: 460px;
+  overflow: auto;
+}
+.apEvents li {
+  border-inline-start: 1px solid var(--edge);
+  position: relative;
+  padding: 2px 8px 16px 18px;
+  overflow-wrap: anywhere;
+}
+.apEvents li:before {
+  content: '';
+  position: absolute;
+  top: 9px;
+  left: -4px;
+  border-radius: 50%;
+  background: var(--accent);
+  width: 7px;
+  height: 7px;
+}
+.apEvents p {
+  font-size: 13px;
+  margin-top: 6px;
+}
+.ap .stickerStage {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+}
+.ap .proof {
+  padding: 34px 22px;
+  display: grid;
+  place-items: center;
+  min-height: 230px;
+  border-radius: 10px;
+  background:
+    radial-gradient(var(--edge) 1px, transparent 1px) 0 0 / 14px 14px,
+    var(--soft);
+  border: 1px solid var(--edge);
+}
+.dragBox {
+  position: relative;
+  width: 100%;
+  box-shadow: 0 8px 26px #071c3824;
+}
+.stickerImg {
+  width: 100%;
+  height: auto;
+  display: block;
+  object-fit: contain;
+}
+.dragHandle {
+  position: absolute;
+  cursor: move;
+  touch-action: none;
+}
+.dragHandle:hover,
+.dragHandle:focus {
+  outline: 2px dashed #347bd8;
+}
+.proofCaption {
+  justify-content: space-between;
+  font-size: 12px;
+  margin: 12px 0;
+}
+.proofCaption span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.ap .okScan {
+  color: #11936f;
+}
+.ap .apToggle,
+.ap .labelParts label,
+.ap .labelPick label {
+  flex-direction: row;
+  align-items: center;
+  gap: 7px;
+}
+.ap input[type='checkbox'] {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+}
+.ap .labelParts,
+.ap .labelPick {
+  gap: 14px;
+  margin: 18px 0;
+  padding: 16px 0;
+  border-block: 1px solid var(--edge);
+}
+.labelPick {
+  max-height: 235px;
+  overflow: auto;
+}
+.labelCoords > * {
+  grid-column: span 3;
+}
+.labelLibrary,
+.labelBatch,
+.labelCounts {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+}
+.labelLibrary button,
+.labelBatch > div,
+.labelCounts > div {
+  border: 1px solid var(--edge);
+  border-radius: 9px;
+  padding: 14px;
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  background: var(--sheet);
+  overflow-wrap: anywhere;
+}
+.labelLibrary .stickerImg,
+.labelBatch .stickerImg {
+  height: 90px;
+  width: 100%;
+  padding: 4px;
+  background: #f3f5f8;
+  border-radius: 5px;
+}
+.labelLibrary button.selected,
+.labelLibrary button:hover {
+  background: var(--tint);
+  border-color: var(--accent);
+}
+.labelCounts {
+  grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
+  margin: 16px 0;
+}
+.labelCounts strong {
+  font-size: 21px;
+}
+.labelBatch {
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+.labelBatch .stickerImg {
+  height: 134px;
+}
+.labelBatch strong {
+  font-size: 13px;
+}
+.ap .a4preview {
+  display: flex;
+  overflow-x: auto;
+  gap: 16px;
+  padding: 12px;
+  background: var(--soft);
+  margin-top: 16px;
+}
+.a4preview img {
+  width: min(100%, 410px);
+  flex: none;
+  box-shadow: 0 2px 12px #1231;
+}
+.centerPage .apCard {
+  margin: 16px 0;
+}
+.ap .stickerStage .apButtons {
+  margin-top: 12px;
+}
+.ap :is(input, select, textarea) {
+  scroll-margin: 160px 0;
+}
+@keyframes apIn {
+  from {
+    opacity: 0.4;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (max-width: 1180px) {
+  .ap .apGrid > *,
+  .labelCoords > * {
+    grid-column: span 6;
+  }
+  .ap .apHalf {
+    grid-column: span 12;
+  }
+  .ap .stickerStage {
+    grid-template-columns: 1fr;
+  }
+  .ap .apActions {
+    gap: 6px;
+  }
+  .ap .apActions button {
+    font-size: 12px;
+    padding: 7px 9px;
+  }
+}
+@media (max-width: 700px) {
+  .ap .apCard {
+    padding: 15px;
+  }
+  .ap .apGrid > *,
+  .ap .apHalf .apGrid > *,
+  .labelCoords > *,
+  .labelControls > * {
+    grid-column: span 12;
+  }
+  .ap .apGrid,
+  .apSections {
+    gap: 13px;
+  }
+  .apHero.viewHero {
+    padding: 14px;
+  }
+  .apHero .heroText {
+    min-width: 153px;
+  }
+  .ap .apPhoto {
+    height: 60px;
+    width: 60px;
+  }
+  .ap .apActions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding: 8px;
+  }
+  .ap .apActions button {
+    margin: 0;
+    width: 100%;
+    min-height: 33px;
+  }
+  .ap .apActions button svg {
+    display: none;
+  }
+  .ap .apNotice {
+    bottom: 155px;
+    right: 5vw;
+  }
+  .ap .apNav {
+    top: 100px;
+  }
+  .ap .apCard {
+    scroll-margin-top: 175px;
+  }
+  .labelLibrary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ap .apGrid .long {
+    grid-column: span 12;
+  }
+  .ap .proof {
+    padding: 24px 14px;
+  }
+  .ap .apButtons button {
+    font-size: 12px;
+    padding: 7px 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ap * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

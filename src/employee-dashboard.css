@@ -1,0 +1,224 @@
+.mobileArea.essWorkspace {
+  max-width: 1240px;
+}
+.essWorkspace [id^='ess-'] {
+  scroll-margin-top: 76px;
+}
+.essDashboard {
+  --ess-accent: #245dcc;
+  display: grid;
+  gap: 16px;
+  scroll-margin-top: 76px;
+}
+.essDashboard :is(h2, h3, p, dl, dd) {
+  margin: 0;
+}
+.essDashboardHero {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  align-items: center;
+  border-radius: 12px;
+  padding: 24px;
+  color: white;
+  background: linear-gradient(110deg, #172549, #254c83);
+}
+.essDashboardHero h2 {
+  font-size: clamp(1.55rem, 3vw, 2.15rem);
+  margin: 5px 0;
+}
+.essDashboardHero p,
+.essDashboardHero span {
+  color: #e4eeff;
+  font-size: 0.84rem;
+}
+.essLiveClock {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.essLiveClock {
+  padding: 10px 14px;
+  background: #ffffff1a;
+  border-radius: 9px;
+  flex-shrink: 0;
+}
+.essLiveClock :is(strong, span) {
+  display: block;
+}
+.essLiveClock strong {
+  font-variant-numeric: tabular-nums;
+}
+.essDashboard .card {
+  min-width: 0;
+  margin: 0;
+  border-radius: 10px;
+  padding: 16px;
+}
+.essDashboard h3,
+.essCardHeading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.essDashboard h3 {
+  font-size: 1rem;
+}
+.essCardHeading {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.essRequestStats {
+  display: grid;
+}
+.essRequestStats > div {
+  padding: 9px;
+  background: color-mix(in srgb, #7891bc 10%, var(--sheet));
+  border-radius: 7px;
+}
+.essRequestStats dt,
+.essSummary span {
+  font-size: 0.83rem;
+}
+.essRequestStats dd {
+  font-size: clamp(1rem, 2vw, 1.3rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  padding-top: 4px;
+}
+.essSummary {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr));
+}
+.essSummary > button.card {
+  display: grid;
+  justify-items: start;
+  text-align: start;
+  gap: 5px;
+  color: var(--ink);
+  background: var(--sheet);
+}
+.essSummary strong {
+  font-size: 1.3rem;
+}
+.essDashboardColumns {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.essDashboardColumns p,
+.essDashboardColumns .essRequestStats {
+  margin: 10px 0;
+}
+.essRequestStats {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+}
+.essDashboardLine {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+.essDashboardLine span {
+  text-align: end;
+  font-size: 0.8rem;
+}
+.essQuick {
+  display: grid;
+  gap: 9px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 14px;
+}
+.essQuick button {
+  min-height: 42px;
+}
+.essChart {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 7px;
+  text-align: center;
+  margin-top: 11px;
+  font-size: 0.76rem;
+}
+.essChartBars {
+  height: 110px;
+  display: flex;
+  justify-content: center;
+  align-items: end;
+  gap: 3px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 4px;
+}
+.essChartBars span {
+  width: min(16px, 40%);
+  background: var(--ess-accent);
+  border-radius: 3px 3px 0 0;
+}
+.essChartBars span + span {
+  background: #91a7c9;
+}
+.essLegend {
+  display: flex;
+  gap: 14px;
+  font-size: 0.8rem;
+}
+.essLegend span::before {
+  content: '';
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  background: var(--ess-accent);
+  border-radius: 2px;
+  margin-inline-end: 4px;
+}
+.essLegend span + span::before {
+  background: #91a7c9;
+}
+@media (max-width: 840px) {
+  .essDashboardColumns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 560px) {
+  .essDashboardHero {
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 16px;
+    gap: 12px;
+  }
+}
+
+.essMonthly dl {
+  margin: 12px 0;
+}
+.essMonthly dl > div {
+  display: grid;
+  grid-template-columns: minmax(100px, 1fr) 2fr;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 7px;
+}
+.essMonthly dd {
+  display: grid;
+  grid-template-columns: 1fr 2ch;
+  gap: 8px;
+  align-items: center;
+}
+.essMonthly meter {
+  width: 100%;
+  height: 12px;
+}
+
+.preadmin .essDashboardHero h2,
+.portal .essDashboardHero h2 {
+  color: #fff;
+}
+.preadmin .essDashboardHero p,
+.portal .essDashboardHero p {
+  color: #e4eeff;
+}

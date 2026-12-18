@@ -1,0 +1,283 @@
+.assetModule {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  min-width: 0;
+}
+.assetGroups,
+.assetTabs,
+.assetFilters,
+.assetPager {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.assetGroups button,
+.assetTabs button,
+.assetPager button {
+  font-weight: 550;
+  font-size: 13px;
+  padding: 8px 14px;
+  border-radius: 6px;
+  color: var(--muted);
+}
+.assetGroups button {
+  border: 1px solid var(--border);
+  background: var(--sheet);
+  color: var(--ink);
+}
+.assetGroups button[aria-pressed="true"] {
+  background: #1c3257;
+  color: #fff;
+  border-color: #1c3257;
+}
+.assetTabs {
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 16px;
+  gap: 4px;
+}
+.assetTabs button {
+  padding: 12px 14px;
+  border-radius: 0;
+  border-bottom: 2px solid transparent;
+}
+.assetTabs button[aria-pressed="true"] {
+  color: var(--accent);
+  border-bottom-color: currentColor;
+}
+.assetGroups button:hover,
+.assetTabs button:hover,
+.assetPager button:enabled:hover {
+  background: var(--wash);
+  color: var(--accent);
+}
+.assetMetrics {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+}
+.preadmin .assetMetrics .card {
+  padding: 16px;
+  min-width: 0;
+}
+.assetMetrics .card > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 550;
+}
+.assetMetrics svg {
+  color: #437ee4;
+  flex-shrink: 0;
+}
+.assetMetrics .card:nth-child(2) svg {
+  color: #159877;
+}
+.assetMetrics .card:nth-child(3) svg {
+  color: #c88b29;
+}
+.assetMetrics .card:nth-child(4) svg {
+  color: #dc5339;
+}
+.assetMetrics .card:nth-child(5) svg {
+  color: #8c69d3;
+}
+.assetMetrics strong {
+  display: block;
+  font-size: 27px;
+  letter-spacing: -0.04em;
+  line-height: 1.3;
+  margin: 9px 0 3px;
+}
+.assetMetrics small {
+  font-size: 12px;
+}
+.assetSheet {
+  min-width: 0;
+}
+.preadmin .assetSheet.card {
+  padding: 6px 18px 18px;
+}
+.assetFilters {
+  margin: 4px 0 14px;
+}
+.preadmin .assetFilters h3 {
+  margin: 0 auto 0 0;
+}
+.preadmin .assetFilters select {
+  width: auto;
+  max-width: 100%;
+  margin: 0;
+  font-size: 13px;
+  min-height: 36px;
+  padding: 6px 12px;
+}
+.assetSheet p,
+.assetFields p {
+  font-size: 13px;
+  margin: 8px 0 14px;
+}
+.assetSheet tr:has(.assetShare) {
+  cursor: default;
+}
+.assetSheet tbody tr:hover {
+  background: color-mix(in srgb, var(--base) 65%, transparent);
+}
+.assetSheet td button {
+  display: inline-flex;
+  align-items: center;
+  color: var(--accent);
+  font-size: 13px;
+  gap: 4px;
+}
+.assetSheet td button + button {
+  margin-left: 12px;
+}
+.assetSheet td small {
+  font-size: 12px;
+  margin-top: 3px;
+}
+.assetSheet .assetRemark {
+  white-space: normal;
+  min-width: 140px;
+  max-width: 300px;
+  overflow-wrap: anywhere;
+}
+.assetShare {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.assetShare span {
+  display: block;
+  width: 74px;
+  background: var(--border);
+  border-radius: 6px;
+  height: 6px;
+}
+.assetShare i {
+  display: block;
+  background: #169979;
+  height: 100%;
+  border-radius: inherit;
+}
+.assetState,
+.assetFault {
+  display: inline-block;
+  border-radius: 5px;
+  background: var(--base);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 8px;
+}
+.assetFault {
+  background: #ffede7;
+  color: #a63213;
+}
+.assetLive {
+  background: #e4f7ef;
+  color: #0b6952;
+}
+.assetPager {
+  justify-content: flex-end;
+  font-size: 13px;
+  margin-top: 14px;
+}
+.preadmin dialog.assetDialog {
+  width: min(760px, 95vw);
+  padding: 22px;
+  color: var(--ink);
+  background: var(--sheet);
+}
+.assetDialog .row {
+  margin-bottom: 14px;
+}
+.assetFields details {
+  border: 1px solid var(--border);
+  padding: 12px 15px;
+  margin: 10px 0;
+  border-radius: 6px;
+}
+.assetFields summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 14px;
+}
+.assetPairs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 14px;
+}
+.assetPairs label,
+.assetDialog fieldset {
+  min-width: 0;
+}
+.assetDialog label {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  margin: 10px 0 4px;
+}
+.preadmin .assetDialog :is(input, select, textarea) {
+  display: block;
+  margin: 6px 0 0;
+  width: 100%;
+  min-height: 38px;
+  background: var(--sheet);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  font-weight: 400;
+  font-size: 14px;
+  padding: 8px 10px;
+}
+.assetDialog input:read-only {
+  color: var(--muted);
+}
+.assetDialog .primary {
+  margin-top: 16px;
+}
+.assetHint {
+  background: var(--base);
+  font-size: 13px;
+  padding: 12px;
+  border-radius: 6px;
+}
+@media (max-width: 1180px) {
+  .assetMetrics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 680px) {
+  .assetMetrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .preadmin .assetMetrics .card {
+    padding: 12px;
+  }
+  .assetMetrics .card:last-child {
+    grid-column: span 2;
+  }
+  .assetGroups button,
+  .assetTabs button {
+    padding: 8px 9px;
+  }
+  .assetPairs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .preadmin .assetFilters h3 {
+    width: 100%;
+    margin-bottom: 6px;
+  }
+  .assetFilters select {
+    flex: 1;
+  }
+  .preadmin .assetSheet.card {
+    padding: 4px 12px 14px;
+  }
+}

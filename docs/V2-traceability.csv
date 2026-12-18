@@ -1,0 +1,393 @@
+﻿Source,ID,Section,Requirement or source context,Status,Frontend view,API under /api/v1,Tables,Permissions,Workflow,Test evidence or coverage limit
+V2,V2-074,4. Dynamic Organization Management,Support multiple branches and more than 250 employees.,In Development,"/ → Organization, Role management","/access/departments, /organization/units, /organization/{uid}","employees, memberships, org_units, custom_departments","MD, directory admin",Team and hierarchy checks,test_delegation and test_03_directory
+V2,V2-078,4. Dynamic Organization Management,Company profiles.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-079,4. Dynamic Organization Management,Legal entities.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-080,4. Dynamic Organization Management,Branches.,In Development,"/ → Organization, Role management","/access/departments, /organization/units, /organization/{uid}","employees, memberships, org_units, custom_departments","MD, directory admin",Team and hierarchy checks,test_delegation and test_03_directory
+V2,V2-081,4. Dynamic Organization Management,Office locations.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-082,4. Dynamic Organization Management,Business units.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-083,4. Dynamic Organization Management,Departments.,In Development,"/ → Organization, Role management","/access/departments, /organization/units, /organization/{uid}","employees, memberships, org_units, custom_departments","MD, directory admin",Team and hierarchy checks,test_delegation and test_03_directory
+V2,V2-084,4. Dynamic Organization Management,Subdepartments.,In Development,"/ → Organization, Role management","/access/departments, /organization/units, /organization/{uid}","employees, memberships, org_units, custom_departments","MD, directory admin",Team and hierarchy checks,test_delegation and test_03_directory
+V2,V2-085,4. Dynamic Organization Management,Teams.,In Development,"/ → Organization, Role management","/access/departments, /organization/units, /organization/{uid}","employees, memberships, org_units, custom_departments","MD, directory admin",Team and hierarchy checks,test_delegation and test_03_directory
+V2,V2-086,4. Dynamic Organization Management,Designations.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-087,4. Dynamic Organization Management,Employee grades.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-088,4. Dynamic Organization Management,Reporting managers.,In Development,"/ → Organization, Role management","/access/departments, /organization/units, /organization/{uid}","employees, memberships, org_units, custom_departments","MD, directory admin",Team and hierarchy checks,test_delegation and test_03_directory
+V2,V2-089,4. Dynamic Organization Management,Organizational hierarchy.,In Development,"/ → Organization, Role management","/access/departments, /organization/units, /organization/{uid}","employees, memberships, org_units, custom_departments","MD, directory admin",Team and hierarchy checks,test_delegation and test_03_directory
+V2,V2-090,4. Dynamic Organization Management,Cost centers.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-091,4. Dynamic Organization Management,Financial approval authorities.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-092,4. Dynamic Organization Management,Employee transfers.,In Development,"/ → Organization, Role management","/access/departments, /organization/units, /organization/{uid}","employees, memberships, org_units, custom_departments","MD, directory admin",Team and hierarchy checks,test_delegation and test_03_directory
+V2,V2-093,4. Dynamic Organization Management,Temporary assignments.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-095,4. Dynamic Organization Management,The MD must be able to create and modify the organization structure from the web administration panel.,In Development,"/ → Organization, Role management","/access/departments, /organization/units, /organization/{uid}","employees, memberships, org_units, custom_departments","MD, directory admin",Team and hierarchy checks,test_delegation and test_03_directory
+V2,V2-097,4. Dynamic Organization Management,"Do not hardcode departments, reporting managers or role names into business logic.",In Development,"/ → Organization, Role management","/access/departments, /organization/units, /organization/{uid}","employees, memberships, org_units, custom_departments","MD, directory admin",Team and hierarchy checks,test_delegation and test_03_directory
+V2,V2-101,4. Dynamic Organization Management,1. HR,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-102,4. Dynamic Organization Management,2. Accounts,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-103,4. Dynamic Organization Management,3. Sales,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-104,4. Dynamic Organization Management,4. Support,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-105,4. Dynamic Organization Management,5. Tender,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-106,4. Dynamic Organization Management,6. Store,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-107,4. Dynamic Organization Management,7. Purchase,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-108,4. Dynamic Organization Management,8. Operations Team,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-110,4. Dynamic Organization Management,Allow authorized administrators to create additional departments and teams without source code changes.,In Development,"/ → Organization, Role management","/access/departments, /organization/units, /organization/{uid}","employees, memberships, org_units, custom_departments","MD, directory admin",Team and hierarchy checks,test_delegation and test_03_directory
+V2,V2-114,5. Advanced Role Management,Implement a centralized Role Management module.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-118,5. Advanced Role Management,Managing Director.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-119,5. Advanced Role Management,CEO.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-120,5. Advanced Role Management,Management.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-121,5. Advanced Role Management,Manager.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-122,5. Advanced Role Management,Team Leader.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-123,5. Advanced Role Management,Team Member.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-124,5. Advanced Role Management,System Administrator.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-125,5. Advanced Role Management,Customer Portal User.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-126,5. Advanced Role Management,Vendor Portal User.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-128,5. Advanced Role Management,"Allow authorized MD, CEO, Management and Managers to create additional roles within their delegated authority.",In Development,/ → Role management,"/access, /access/profiles, /access/users/{uid}","access_profiles, profile_assignments, access_changes","MD assignment, scoped definition","Password confirmation, version check, session revocation",test_delegation / test_fields / browser Ticket reader
+V2,V2-132,5. Advanced Role Management,Sales Manager.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-133,5. Advanced Role Management,Senior Sales Executive.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-134,5. Advanced Role Management,Support Manager.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-135,5. Advanced Role Management,L1 Support Engineer.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-136,5. Advanced Role Management,L2 Support Engineer.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-137,5. Advanced Role Management,L3 Support Engineer.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-138,5. Advanced Role Management,Purchase Manager.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-139,5. Advanced Role Management,Store Executive.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-140,5. Advanced Role Management,Accounts Executive.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-141,5. Advanced Role Management,HR Manager.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-142,5. Advanced Role Management,Tender Coordinator.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-143,5. Advanced Role Management,Project Manager.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-144,5. Advanced Role Management,Branch Manager.,In Development,/ → Role management,"/access, /access/profiles, /access/users/{uid}","access_profiles, profile_assignments, access_changes","MD assignment, scoped definition","Password confirmation, version check, session revocation",test_delegation / test_fields / browser Ticket reader
+V2,V2-145,5. Advanced Role Management,Asset Administrator.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-146,5. Advanced Role Management,Internal Auditor.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-150,5. Advanced Role Management,Role name and unique code.,In Development,/ → Role management,"/access, /access/profiles, /access/users/{uid}","access_profiles, profile_assignments, access_changes","MD assignment, scoped definition","Password confirmation, version check, session revocation",test_delegation / test_fields / browser Ticket reader
+V2,V2-151,5. Advanced Role Management,Description.,In Development,/ → Role management,"/access, /access/profiles, /access/users/{uid}","access_profiles, profile_assignments, access_changes","MD assignment, scoped definition","Password confirmation, version check, session revocation",test_delegation / test_fields / browser Ticket reader
+V2,V2-152,5. Advanced Role Management,Parent role.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-153,5. Advanced Role Management,Reporting hierarchy.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-154,5. Advanced Role Management,Department assignment.,In Development,/ → Role management,"/access, /access/profiles, /access/users/{uid}","access_profiles, profile_assignments, access_changes","MD assignment, scoped definition","Password confirmation, version check, session revocation",test_delegation / test_fields / browser Ticket reader
+V2,V2-155,5. Advanced Role Management,Branch assignment.,In Development,/ → Role management,"/access, /access/profiles, /access/users/{uid}","access_profiles, profile_assignments, access_changes","MD assignment, scoped definition","Password confirmation, version check, session revocation",test_delegation / test_fields / browser Ticket reader
+V2,V2-156,5. Advanced Role Management,Multiple permission sets.,In Development,/ → Role management,"/access, /access/profiles, /access/users/{uid}","access_profiles, profile_assignments, access_changes","MD assignment, scoped definition","Password confirmation, version check, session revocation",test_delegation / test_fields / browser Ticket reader
+V2,V2-157,5. Advanced Role Management,Data access scope.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-158,5. Advanced Role Management,Delegation permissions.,In Development,/ → Role management,"/access, /access/profiles, /access/users/{uid}","access_profiles, profile_assignments, access_changes","MD assignment, scoped definition","Password confirmation, version check, session revocation",test_delegation / test_fields / browser Ticket reader
+V2,V2-159,5. Advanced Role Management,Approval authority.,In Development,/ → Role management,"/access, /access/profiles, /access/users/{uid}","access_profiles, profile_assignments, access_changes","MD assignment, scoped definition","Password confirmation, version check, session revocation",test_delegation / test_fields / browser Ticket reader
+V2,V2-160,5. Advanced Role Management,Effective date.,In Development,/ → Role management,"/access, /access/profiles, /access/users/{uid}","access_profiles, profile_assignments, access_changes","MD assignment, scoped definition","Password confirmation, version check, session revocation",test_delegation / test_fields / browser Ticket reader
+V2,V2-161,5. Advanced Role Management,Expiration date.,In Development,/ → Role management,"/access, /access/profiles, /access/users/{uid}","access_profiles, profile_assignments, access_changes","MD assignment, scoped definition","Password confirmation, version check, session revocation",test_delegation / test_fields / browser Ticket reader
+V2,V2-162,5. Advanced Role Management,Active or inactive status.,In Development,/ → Role management,"/access, /access/profiles, /access/users/{uid}","access_profiles, profile_assignments, access_changes","MD assignment, scoped definition","Password confirmation, version check, session revocation",test_delegation / test_fields / browser Ticket reader
+V2,V2-163,5. Advanced Role Management,Role cloning.,In Development,/ → Role management,"/access, /access/profiles, /access/users/{uid}","access_profiles, profile_assignments, access_changes","MD assignment, scoped definition","Password confirmation, version check, session revocation",test_delegation / test_fields / browser Ticket reader
+V2,V2-164,5. Advanced Role Management,Role version history.,In Development,/ → Role management,"/access, /access/profiles, /access/users/{uid}","access_profiles, profile_assignments, access_changes","MD assignment, scoped definition","Password confirmation, version check, session revocation",test_delegation / test_fields / browser Ticket reader
+V2,V2-165,5. Advanced Role Management,Assigned user list.,In Development,/ → Role management,"/access, /access/profiles, /access/users/{uid}","access_profiles, profile_assignments, access_changes","MD assignment, scoped definition","Password confirmation, version check, session revocation",test_delegation / test_fields / browser Ticket reader
+V2,V2-167,5. Advanced Role Management,Support multiple roles per user and temporary role assignments.,In Development,/ → Role management,"/access, /access/profiles, /access/users/{uid}","access_profiles, profile_assignments, access_changes","MD assignment, scoped definition","Password confirmation, version check, session revocation",test_delegation / test_fields / browser Ticket reader
+V2,V2-169,5. Advanced Role Management,Implement an interactive organization hierarchy and role hierarchy designer.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-173,6. Granular Permission Management,Develop an advanced permission matrix.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-177,6. Granular Permission Management,Application.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-178,6. Granular Permission Management,Module.,In Development,"/ → Dashboard, registers, Archive","/workspace, /records, /export/{kind}, /archive","records, employees, archived_records",Scoped action and owner,"Soft deletion, Value and Notes omission",test_fields / test_reversible_delete / test_01_scope
+V2,V2-179,6. Granular Permission Management,Main menu.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-180,6. Granular Permission Management,Submenu.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-181,6. Granular Permission Management,Page.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-182,6. Granular Permission Management,Tab.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-183,6. Granular Permission Management,Section.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-184,6. Granular Permission Management,Field.,In Development,"/ → Dashboard, registers, Archive","/workspace, /records, /export/{kind}, /archive","records, employees, archived_records",Scoped action and owner,"Soft deletion, Value and Notes omission",test_fields / test_reversible_delete / test_01_scope
+V2,V2-185,6. Granular Permission Management,Record.,In Development,"/ → Dashboard, registers, Archive","/workspace, /records, /export/{kind}, /archive","records, employees, archived_records",Scoped action and owner,"Soft deletion, Value and Notes omission",test_fields / test_reversible_delete / test_01_scope
+V2,V2-186,6. Granular Permission Management,Individual action.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-187,6. Granular Permission Management,API endpoint.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-188,6. Granular Permission Management,Report.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-189,6. Granular Permission Management,Dashboard widget.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-190,6. Granular Permission Management,AI agent tool.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-194,6. Granular Permission Management,View.,In Development,"/ → Dashboard, registers, Archive","/workspace, /records, /export/{kind}, /archive","records, employees, archived_records",Scoped action and owner,"Soft deletion, Value and Notes omission",test_fields / test_reversible_delete / test_01_scope
+V2,V2-195,6. Granular Permission Management,Create.,In Development,"/ → Dashboard, registers, Archive","/workspace, /records, /export/{kind}, /archive","records, employees, archived_records",Scoped action and owner,"Soft deletion, Value and Notes omission",test_fields / test_reversible_delete / test_01_scope
+V2,V2-196,6. Granular Permission Management,Edit.,In Development,"/ → Dashboard, registers, Archive","/workspace, /records, /export/{kind}, /archive","records, employees, archived_records",Scoped action and owner,"Soft deletion, Value and Notes omission",test_fields / test_reversible_delete / test_01_scope
+V2,V2-197,6. Granular Permission Management,Delete.,In Development,"/ → Dashboard, registers, Archive","/workspace, /records, /export/{kind}, /archive","records, employees, archived_records",Scoped action and owner,"Soft deletion, Value and Notes omission",test_fields / test_reversible_delete / test_01_scope
+V2,V2-198,6. Granular Permission Management,Restore.,In Development,"/ → Dashboard, registers, Archive","/workspace, /records, /export/{kind}, /archive","records, employees, archived_records",Scoped action and owner,"Soft deletion, Value and Notes omission",test_fields / test_reversible_delete / test_01_scope
+V2,V2-199,6. Granular Permission Management,Assign.,In Development,"/ → Dashboard, registers, Archive","/workspace, /records, /export/{kind}, /archive","records, employees, archived_records",Scoped action and owner,"Soft deletion, Value and Notes omission",test_fields / test_reversible_delete / test_01_scope
+V2,V2-200,6. Granular Permission Management,Reassign.,In Development,"/ → Dashboard, registers, Archive","/workspace, /records, /export/{kind}, /archive","records, employees, archived_records",Scoped action and owner,"Soft deletion, Value and Notes omission",test_fields / test_reversible_delete / test_01_scope
+V2,V2-201,6. Granular Permission Management,Submit.,In Development,"/ → Dashboard, registers, Archive","/workspace, /records, /export/{kind}, /archive","records, employees, archived_records",Scoped action and owner,"Soft deletion, Value and Notes omission",test_fields / test_reversible_delete / test_01_scope
+V2,V2-202,6. Granular Permission Management,Approve.,In Development,"/ → Dashboard, registers, Archive","/workspace, /records, /export/{kind}, /archive","records, employees, archived_records",Scoped action and owner,"Soft deletion, Value and Notes omission",test_fields / test_reversible_delete / test_01_scope
+V2,V2-203,6. Granular Permission Management,Reject.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-204,6. Granular Permission Management,Return.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-205,6. Granular Permission Management,Cancel.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-206,6. Granular Permission Management,Close.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-207,6. Granular Permission Management,Reopen.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-208,6. Granular Permission Management,Import.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-209,6. Granular Permission Management,Export.,In Development,"/ → Dashboard, registers, Archive","/workspace, /records, /export/{kind}, /archive","records, employees, archived_records",Scoped action and owner,"Soft deletion, Value and Notes omission",test_fields / test_reversible_delete / test_01_scope
+V2,V2-210,6. Granular Permission Management,Print.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-211,6. Granular Permission Management,Download.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-212,6. Granular Permission Management,Share.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-213,6. Granular Permission Management,Publish.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-214,6. Granular Permission Management,Configure.,In Development,"/ → Dashboard, registers, Archive","/workspace, /records, /export/{kind}, /archive","records, employees, archived_records",Scoped action and owner,"Soft deletion, Value and Notes omission",test_fields / test_reversible_delete / test_01_scope
+V2,V2-215,6. Granular Permission Management,Execute.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-219,6. Granular Permission Management,Hidden.,In Development,"/ → Dashboard, registers, Archive","/workspace, /records, /export/{kind}, /archive","records, employees, archived_records",Scoped action and owner,"Soft deletion, Value and Notes omission",test_fields / test_reversible_delete / test_01_scope
+V2,V2-220,6. Granular Permission Management,Read-only.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-221,6. Granular Permission Management,Editable.,In Development,"/ → Dashboard, registers, Archive","/workspace, /records, /export/{kind}, /archive","records, employees, archived_records",Scoped action and owner,"Soft deletion, Value and Notes omission",test_fields / test_reversible_delete / test_01_scope
+V2,V2-222,6. Granular Permission Management,Masked.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-223,6. Granular Permission Management,Restricted.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-224,6. Granular Permission Management,Approval-required changes.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-226,6. Granular Permission Management,"Sensitive fields include salaries, bank details, vendor pricing, purchase costs, profit margins, passwords, employee documents and financial information.",Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-228,6. Granular Permission Management,Enforce permission rules on the backend and API layer. Hiding a frontend menu alone is not security.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-234,7. Data Access and Sharing Rules,Own records.,In Development,/ → Role management,"/access, /access/profiles, /access/users/{uid}","access_profiles, profile_assignments, access_changes","MD assignment, scoped definition","Password confirmation, version check, session revocation",test_delegation / test_fields / browser Ticket reader
+V2,V2-235,7. Data Access and Sharing Rules,Assigned records.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-236,7. Data Access and Sharing Rules,Own team.,In Development,/ → Role management,"/access, /access/profiles, /access/users/{uid}","access_profiles, profile_assignments, access_changes","MD assignment, scoped definition","Password confirmation, version check, session revocation",test_delegation / test_fields / browser Ticket reader
+V2,V2-237,7. Data Access and Sharing Rules,Reporting subordinates.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-238,7. Data Access and Sharing Rules,Own department.,In Development,/ → Role management,"/access, /access/profiles, /access/users/{uid}","access_profiles, profile_assignments, access_changes","MD assignment, scoped definition","Password confirmation, version check, session revocation",test_delegation / test_fields / browser Ticket reader
+V2,V2-239,7. Data Access and Sharing Rules,Selected departments.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-240,7. Data Access and Sharing Rules,Own branch.,In Development,/ → Role management,"/access, /access/profiles, /access/users/{uid}","access_profiles, profile_assignments, access_changes","MD assignment, scoped definition","Password confirmation, version check, session revocation",test_delegation / test_fields / browser Ticket reader
+V2,V2-241,7. Data Access and Sharing Rules,Selected branches.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-242,7. Data Access and Sharing Rules,All branches.,In Development,/ → Role management,"/access, /access/profiles, /access/users/{uid}","access_profiles, profile_assignments, access_changes","MD assignment, scoped definition","Password confirmation, version check, session revocation",test_delegation / test_fields / browser Ticket reader
+V2,V2-243,7. Data Access and Sharing Rules,Organization-wide.,In Development,/ → Role management,"/access, /access/profiles, /access/users/{uid}","access_profiles, profile_assignments, access_changes","MD assignment, scoped definition","Password confirmation, version check, session revocation",test_delegation / test_fields / browser Ticket reader
+V2,V2-244,7. Data Access and Sharing Rules,Explicitly shared records.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-246,7. Data Access and Sharing Rules,Implement record ownership and ownership transfer.,In Development,/ → Role management,"/access, /access/profiles, /access/users/{uid}","access_profiles, profile_assignments, access_changes","MD assignment, scoped definition","Password confirmation, version check, session revocation",test_delegation / test_fields / browser Ticket reader
+V2,V2-248,7. Data Access and Sharing Rules,Support temporary cross-department record sharing.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-250,7. Data Access and Sharing Rules,Create a permission simulator allowing authorized administrators to preview effective permissions for a selected user.,In Development,/ → Role management,"/access, /access/profiles, /access/users/{uid}","access_profiles, profile_assignments, access_changes","MD assignment, scoped definition","Password confirmation, version check, session revocation",test_delegation / test_fields / browser Ticket reader
+V2,V2-252,7. Data Access and Sharing Rules,Prevent privilege escalation.,In Development,/ → Role management,"/access, /access/profiles, /access/users/{uid}","access_profiles, profile_assignments, access_changes","MD assignment, scoped definition","Password confirmation, version check, session revocation",test_delegation / test_fields / browser Ticket reader
+V2,V2-254,7. Data Access and Sharing Rules,"A user must never grant a role, permission, approval limit or data scope beyond their delegated authority.",In Development,/ → Role management,"/access, /access/profiles, /access/users/{uid}","access_profiles, profile_assignments, access_changes","MD assignment, scoped definition","Password confirmation, version check, session revocation",test_delegation / test_fields / browser Ticket reader
+V2,V2-256,7. Data Access and Sharing Rules,Protect the bootstrap MD account and prevent deletion of the last authorized organization administrator.,In Development,/ → Role management,"/access, /access/profiles, /access/users/{uid}","access_profiles, profile_assignments, access_changes","MD assignment, scoped definition","Password confirmation, version check, session revocation",test_delegation / test_fields / browser Ticket reader
+V2,V2-258,7. Data Access and Sharing Rules,Require additional verification and audit logging for critical permission changes.,In Development,/ → Role management,"/access, /access/profiles, /access/users/{uid}","access_profiles, profile_assignments, access_changes","MD assignment, scoped definition","Password confirmation, version check, session revocation",test_delegation / test_fields / browser Ticket reader
+V2,V2-262,8. User and Employee Management,Create a complete user onboarding wizard.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-264,8. User and Employee Management,Step 1: Personal information.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-266,8. User and Employee Management,Step 2: Employment information.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-268,8. User and Employee Management,Step 3: Branch and department.,In Development,"/ → Organization, Role management","/access/departments, /organization/units, /organization/{uid}","employees, memberships, org_units, custom_departments","MD, directory admin",Team and hierarchy checks,test_delegation and test_03_directory
+V2,V2-270,8. User and Employee Management,Step 4: Designation and reporting manager.,In Development,"/ → Organization, Role management","/access/departments, /organization/units, /organization/{uid}","employees, memberships, org_units, custom_departments","MD, directory admin",Team and hierarchy checks,test_delegation and test_03_directory
+V2,V2-272,8. User and Employee Management,Step 5: Role and permission assignment.,In Development,"/ → Organization, Role management","/access/departments, /organization/units, /organization/{uid}","employees, memberships, org_units, custom_departments","MD, directory admin",Team and hierarchy checks,test_delegation and test_03_directory
+V2,V2-274,8. User and Employee Management,Step 6: Microsoft 365 or local authentication.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-276,8. User and Employee Management,Step 7: Approval authority.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-278,8. User and Employee Management,Step 8: Asset allocation.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-280,8. User and Employee Management,Step 9: Employee onboarding approval.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-282,8. User and Employee Management,Step 10: Account activation and welcome notification.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-284,8. User and Employee Management,"Support bulk employee import with validation, account activation, suspension, password reset, session revocation, department transfer, role change and employee offboarding.",In Development,"/ → Organization, Role management","/access/departments, /organization/units, /organization/{uid}","employees, memberships, org_units, custom_departments","MD, directory admin",Team and hierarchy checks,test_delegation and test_03_directory
+V2,V2-286,8. User and Employee Management,"Implement Microsoft Entra ID SSO, local authentication, MFA and configurable session policies.",Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-290,9. Dynamic Module Builder,Provide an enterprise module configuration system.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-294,9. Dynamic Module Builder,Create custom modules.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-295,9. Dynamic Module Builder,Create custom menu groups.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-296,9. Dynamic Module Builder,Add submenus.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-297,9. Dynamic Module Builder,Configure module icons.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-298,9. Dynamic Module Builder,Configure module visibility.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-299,9. Dynamic Module Builder,Create custom fields.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-300,9. Dynamic Module Builder,Add dropdown options.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-301,9. Dynamic Module Builder,Define required fields.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-302,9. Dynamic Module Builder,Create record relationships.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-303,9. Dynamic Module Builder,Configure form layouts.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-304,9. Dynamic Module Builder,Configure validation rules.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-305,9. Dynamic Module Builder,Create custom record numbering.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-306,9. Dynamic Module Builder,Configure list views.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-307,9. Dynamic Module Builder,Configure workflow triggers.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-308,9. Dynamic Module Builder,Configure approval policies.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-310,9. Dynamic Module Builder,"Supported field types must include text, number, currency, date, time, dropdown, multiselect, checkbox, radio, user lookup, department lookup, record lookup, attachment, formula and calculated fields.",Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-312,9. Dynamic Module Builder,Use validated metadata-driven configuration and a restricted formula engine. Never execute arbitrary user-supplied application code.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-314,9. Dynamic Module Builder,"Provide draft, preview, publish and rollback functionality for module configurations.",Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-318,10. Advanced Workflow and Approval Designer,Implement a visual drag-and-drop workflow builder.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-322,10. Advanced Workflow and Approval Designer,Start.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-323,10. Advanced Workflow and Approval Designer,Form submission.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-324,10. Advanced Workflow and Approval Designer,Condition.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-325,10. Advanced Workflow and Approval Designer,Department verification.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-326,10. Advanced Workflow and Approval Designer,Manager approval.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-327,10. Advanced Workflow and Approval Designer,Financial approval.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-328,10. Advanced Workflow and Approval Designer,Parallel approval.,In Development,"/ → Policies, Approvals","/policies, /reviews","review_policies, reviews, review_events","MD, named reviewers",Ordered levels with inclusive limits,test_02_workflow
+V2,V2-329,10. Advanced Workflow and Approval Designer,Sequential approval.,In Development,"/ → Policies, Approvals","/policies, /reviews","review_policies, reviews, review_events","MD, named reviewers",Ordered levels with inclusive limits,test_02_workflow
+V2,V2-330,10. Advanced Workflow and Approval Designer,Any-one approval.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-331,10. Advanced Workflow and Approval Designer,All-required approval.,In Development,"/ → Policies, Approvals","/policies, /reviews","review_policies, reviews, review_events","MD, named reviewers",Ordered levels with inclusive limits,test_02_workflow
+V2,V2-332,10. Advanced Workflow and Approval Designer,Task creation.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-333,10. Advanced Workflow and Approval Designer,Email notification.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-334,10. Advanced Workflow and Approval Designer,Teams notification.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-335,10. Advanced Workflow and Approval Designer,Webhook.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-336,10. Advanced Workflow and Approval Designer,Record update.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-337,10. Advanced Workflow and Approval Designer,SLA timer.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-338,10. Advanced Workflow and Approval Designer,Escalation.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-339,10. Advanced Workflow and Approval Designer,Rejection.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-340,10. Advanced Workflow and Approval Designer,Return for correction.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-341,10. Advanced Workflow and Approval Designer,Completion.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-345,10. Advanced Workflow and Approval Designer,Department.,In Development,"/ → Policies, Approvals","/policies, /reviews","review_policies, reviews, review_events","MD, named reviewers",Ordered levels with inclusive limits,test_02_workflow
+V2,V2-346,10. Advanced Workflow and Approval Designer,Branch.,In Development,"/ → Policies, Approvals","/policies, /reviews","review_policies, reviews, review_events","MD, named reviewers",Ordered levels with inclusive limits,test_02_workflow
+V2,V2-347,10. Advanced Workflow and Approval Designer,Request category.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-348,10. Advanced Workflow and Approval Designer,Transaction value.,In Development,"/ → Policies, Approvals","/policies, /reviews","review_policies, reviews, review_events","MD, named reviewers",Ordered levels with inclusive limits,test_02_workflow
+V2,V2-349,10. Advanced Workflow and Approval Designer,Gross profit margin.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-350,10. Advanced Workflow and Approval Designer,Discount percentage.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-351,10. Advanced Workflow and Approval Designer,Budget availability.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-352,10. Advanced Workflow and Approval Designer,Product category.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-353,10. Advanced Workflow and Approval Designer,Customer category.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-354,10. Advanced Workflow and Approval Designer,Vendor category.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-355,10. Advanced Workflow and Approval Designer,Financial risk.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-356,10. Advanced Workflow and Approval Designer,Contract value.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-357,10. Advanced Workflow and Approval Designer,Project value.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-359,10. Advanced Workflow and Approval Designer,Approval limits must be fully customizable.,In Development,"/ → Policies, Approvals","/policies, /reviews","review_policies, reviews, review_events","MD, named reviewers",Ordered levels with inclusive limits,test_02_workflow
+V2,V2-361,10. Advanced Workflow and Approval Designer,"Do not hardcode any financial amount for Manager, Management, CEO or MD.",In Development,"/ → Policies, Approvals","/policies, /reviews","review_policies, reviews, review_events","MD, named reviewers",Ordered levels with inclusive limits,test_02_workflow
+V2,V2-363,10. Advanced Workflow and Approval Designer,Support workflow versioning and simulation before publication.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-365,10. Advanced Workflow and Approval Designer,Existing requests must retain their applicable workflow version unless an authorized migration is explicitly performed.,In Development,"/ → Policies, Approvals","/policies, /reviews","review_policies, reviews, review_events","MD, named reviewers",Ordered levels with inclusive limits,test_02_workflow
+V2,V2-367,10. Advanced Workflow and Approval Designer,Prevent self-approval and conflicting duties.,In Development,"/ → Policies, Approvals","/policies, /reviews","review_policies, reviews, review_events","MD, named reviewers",Ordered levels with inclusive limits,test_02_workflow
+V2,V2-369,10. Advanced Workflow and Approval Designer,"Provide approval delegation, out-of-office routing, reminders, escalation, SLA monitoring and complete approval history.",Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-373,11. Department-Level Enterprise Modules,"Implement each department as a complete business module with its own dashboard, records, permissions, reports and workflows.",Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-375,11. Department-Level Enterprise Modules,### HR,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-377,11. Department-Level Enterprise Modules,"Employee lifecycle, recruitment, interviews, onboarding, attendance, shift management, leave, holidays, payroll, salary structures, statutory deductions, employee documents, performance management, expenses, employee self-service and offboarding.",Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-379,11. Department-Level Enterprise Modules,### Accounts,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-381,11. Department-Level Enterprise Modules,"Customer invoices, vendor invoices, accounts receivable, accounts payable, payment requests, payment reconciliation, expenses, credit notes, debit notes, taxation, cost centers, budgets, cash flow, project profitability and integration with the existing accounting software.",Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-383,11. Department-Level Enterprise Modules,Do not assume the existing accounting software vendor. Implement an integration adapter.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-385,11. Department-Level Enterprise Modules,### Sales,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-387,11. Department-Level Enterprise Modules,"Lead management, customer accounts, contacts, opportunities, sales pipeline, requirements, site surveys, BOM, product configuration, costing, quotation revisions, discount approvals, customer purchase orders, sales orders, follow-ups, forecasts, sales targets and project handover.",Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-389,11. Department-Level Enterprise Modules,### Support,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-391,11. Department-Level Enterprise Modules,"Ticket management, service requests, incident management, problem management, change management, engineer assignment, SLA policies, AMC, warranty, paid support, remote support, on-site support, field service, knowledge base, service reports, RMA, escalation and customer satisfaction.",Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-393,11. Department-Level Enterprise Modules,### Tender,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-395,11. Department-Level Enterprise Modules,"Tender identification, eligibility assessment, tender documents, EMD, technical bids, commercial bids, compliance checklists, OEM authorization, tender approval, submission tracking, result tracking, contract award and project conversion.",Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-397,11. Department-Level Enterprise Modules,### Store,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-399,11. Department-Level Enterprise Modules,"Multi-warehouse inventory, product serial numbers, stock availability, goods receipt, quality inspection, inward, outward, stock transfer, stock reservation, delivery challans, returns, damaged stock, physical audits and inventory valuation.",Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-401,11. Department-Level Enterprise Modules,### Purchase,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-403,11. Department-Level Enterprise Modules,"Vendor registration, vendor approval, purchase requisitions, RFQs, vendor quotations, price comparison, vendor selection, purchase approval, purchase orders, delivery schedules, purchase returns, vendor performance and invoice matching.",Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-405,11. Department-Level Enterprise Modules,### Operations Team,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-407,11. Department-Level Enterprise Modules,"Project planning, work orders, engineer scheduling, resource allocation, project milestones, implementation tasks, dependencies, material requirements, progress tracking, project expenses, customer sign-off, installation certificates and project closure.",Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-409,11. Department-Level Enterprise Modules,### Internal Asset Management,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-411,11. Department-Level Enterprise Modules,"Asset master, IT and non-IT assets, serial numbers, QR code generation, employee allocation, branch transfers, asset returns, maintenance, warranties, AMC, software licenses, stock audits, depreciation, asset disposal and asset history.",Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-417,12. Complete Sales-to-Service Business Workflow,Customer Enquiry → Lead → Opportunity → Technical Requirement → Site Survey → BOM → Vendor RFQ → Vendor Comparison → Costing → Quotation → Discount Approval → Customer PO → Sales Order → Purchase Requisition → Purchase Approval → Purchase Order → Store GRN → Quality Inspection → Stock Reservation → Dispatch → Delivery Acknowledgement → OT Work Order → Installation → Customer Sign-Off → Invoice → Payment Collection → Warranty / AMC → Support → Project Closure.,In Development,/ → Commercial cases,"/cases, /cases/{cid}/advance","commercial_cases, handoffs",Assigned department,"Aggregate quantities, internal evidence",test_case
+V2,V2-419,12. Complete Sales-to-Service Business Workflow,Every transaction must maintain linked record IDs.,In Development,/ → Commercial cases,"/cases, /cases/{cid}/advance","commercial_cases, handoffs",Assigned department,"Aggregate quantities, internal evidence",test_case
+V2,V2-421,12. Complete Sales-to-Service Business Workflow,Provide a unified customer and project timeline showing all activities across departments.,In Development,/ → Commercial cases,"/cases, /cases/{cid}/advance","commercial_cases, handoffs",Assigned department,"Aggregate quantities, internal evidence",test_case
+V2,V2-423,12. Complete Sales-to-Service Business Workflow,"Prevent duplicate entry of customer, product, vendor, order and project information.",In Development,/ → Commercial cases,"/cases, /cases/{cid}/advance","commercial_cases, handoffs",Assigned department,"Aggregate quantities, internal evidence",test_case
+V2,V2-425,12. Complete Sales-to-Service Business Workflow,"Implement partial deliveries, partial invoicing, partial payments, order revisions, cancellations, returns and exception handling.",In Development,/ → Commercial cases,"/cases, /cases/{cid}/advance","commercial_cases, handoffs",Assigned department,"Aggregate quantities, internal evidence",test_case
+V2,V2-429,13. Product and Service Management,Create a complete centralized catalog for all IT products and services.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-431,13. Product and Service Management,"Support OEMs, distributors, resellers, manufacturers, product categories, SKU codes, serial numbers, configurable specifications, purchase prices, selling prices, contract prices, tax classifications, warranty terms, software subscriptions and service rates.",Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-433,13. Product and Service Management,"Support Servers, HPC, NAS, SAN, desktops, laptops, workstations, firewalls, switches, wireless access points, UPS, CCTV, biometric systems, software licenses and all IT infrastructure products.",Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-435,13. Product and Service Management,"Support IT consulting, AMC, managed services, implementation, cloud, cybersecurity, networking, backup, disaster recovery, technical support and custom projects.",Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-439,14. Real-Time Business Operations,Replace all hardcoded dashboard numbers with actual database calculations.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-443,14. Real-Time Business Operations,New leads.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-444,14. Real-Time Business Operations,Active opportunities.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-445,14. Real-Time Business Operations,Support tickets.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-446,14. Real-Time Business Operations,Pending approvals.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-447,14. Real-Time Business Operations,Purchase orders.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-448,14. Real-Time Business Operations,Stock changes.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-449,14. Real-Time Business Operations,Project milestones.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-450,14. Real-Time Business Operations,Invoice status.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-451,14. Real-Time Business Operations,Outstanding payments.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-452,14. Real-Time Business Operations,Employee attendance.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-453,14. Real-Time Business Operations,Asset movements.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-454,14. Real-Time Business Operations,Workflow execution.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-455,14. Real-Time Business Operations,System notifications.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-457,14. Real-Time Business Operations,Use authenticated WebSocket or Server-Sent Events connections where real-time updates are appropriate.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-459,14. Real-Time Business Operations,Use Redis and durable event queues for asynchronous processing.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-461,14. Real-Time Business Operations,Ensure every real-time event follows user permissions and data access scopes.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-463,14. Real-Time Business Operations,"Provide reconnect, retry and missed-event recovery.",Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-467,15. Role-Specific Dashboards,Create different dashboards according to the logged-in user's permissions.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-471,15. Role-Specific Dashboards,"Company-wide revenue, profitability, sales pipeline, department performance, cash flow, outstanding payments, purchase commitments, project profitability, employee strength, major risks and strategic approvals.",Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-475,15. Role-Specific Dashboards,"Operational KPIs, department targets, project delivery, customer satisfaction, escalations, business performance and approval bottlenecks.",Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-479,15. Role-Specific Dashboards,"Cross-department coordination, budgets, targets, pending tasks, approvals and performance.",Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-483,15. Role-Specific Dashboards,"Department KPIs, team performance, assignments, approvals, workload, SLA and department-specific reports.",Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-487,15. Role-Specific Dashboards,"Team members, daily activities, task assignments, workload, escalations and deadlines.",Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-491,15. Role-Specific Dashboards,"My tasks, assigned records, attendance, leave, requests, notifications, assets and personal performance.",Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-493,15. Role-Specific Dashboards,Allow customizable dashboard layouts with permission-controlled widgets.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-497,16. Enterprise User Experience,Upgrade the UI from a basic dashboard template to an advanced business application.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-501,16. Enterprise User Experience,Dynamic permission-based sidebar.,In Development,"/ → Dashboard, registers, Archive","/workspace, /records, /export/{kind}, /archive","records, employees, archived_records",Scoped action and owner,"Soft deletion, Value and Notes omission",test_fields / test_reversible_delete / test_01_scope
+V2,V2-502,16. Enterprise User Experience,Expandable multi-level menus.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-503,16. Enterprise User Experience,Global command search.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-504,16. Enterprise User Experience,Quick-create menu.,In Development,"/ → Dashboard, registers, Archive","/workspace, /records, /export/{kind}, /archive","records, employees, archived_records",Scoped action and owner,"Soft deletion, Value and Notes omission",test_fields / test_reversible_delete / test_01_scope
+V2,V2-505,16. Enterprise User Experience,Personal workspace.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-506,16. Enterprise User Experience,Recently viewed records.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-507,16. Enterprise User Experience,Favorites.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-508,16. Enterprise User Experience,Advanced data grids.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-509,16. Enterprise User Experience,Saved filters.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-510,16. Enterprise User Experience,Custom columns.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-511,16. Enterprise User Experience,Column resizing.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-512,16. Enterprise User Experience,Bulk actions.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-513,16. Enterprise User Experience,List view.,In Development,"/ → Dashboard, registers, Archive","/workspace, /records, /export/{kind}, /archive","records, employees, archived_records",Scoped action and owner,"Soft deletion, Value and Notes omission",test_fields / test_reversible_delete / test_01_scope
+V2,V2-514,16. Enterprise User Experience,Kanban view.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-515,16. Enterprise User Experience,Calendar view.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-516,16. Enterprise User Experience,Timeline view.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-517,16. Enterprise User Experience,Gantt view.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-518,16. Enterprise User Experience,Split-screen record view.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-519,16. Enterprise User Experience,Record activity timeline.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-520,16. Enterprise User Experience,Contextual action buttons.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-521,16. Enterprise User Experience,Side-panel editing.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-522,16. Enterprise User Experience,Enterprise notifications.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-523,16. Enterprise User Experience,Dark and light modes.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-524,16. Enterprise User Experience,Responsive layouts.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-526,16. Enterprise User Experience,Maintain the Preadmin design language while introducing richer enterprise functionality.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-528,16. Enterprise User Experience,Every displayed button must perform a real authorized action.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-532,17. AI Agent Management,Create an advanced AI Administration Center.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-536,17. AI Agent Management,OpenAI APIs.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-537,17. AI Agent Management,ChatGPT integration.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-538,17. AI Agent Management,Microsoft Copilot Studio.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-539,17. AI Agent Management,Microsoft 365 agents.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-540,17. AI Agent Management,Custom AI agents.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-541,17. AI Agent Management,Authenticated MCP servers.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-542,17. AI Agent Management,Enterprise knowledge bases.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-543,17. AI Agent Management,Retrieval-augmented generation.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-544,17. AI Agent Management,Department-specific agents.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-548,17. AI Agent Management,Agent name.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-549,17. AI Agent Management,Department.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-550,17. AI Agent Management,Provider.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-551,17. AI Agent Management,Model.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-552,17. AI Agent Management,System instructions.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-553,17. AI Agent Management,Knowledge sources.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-554,17. AI Agent Management,Allowed modules.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-555,17. AI Agent Management,Allowed tools.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-556,17. AI Agent Management,Data permissions.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-557,17. AI Agent Management,Read and write permissions.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-558,17. AI Agent Management,Human approval requirements.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-559,17. AI Agent Management,Usage limits.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-560,17. AI Agent Management,Cost limits.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-561,17. AI Agent Management,Execution logs.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-562,17. AI Agent Management,Agent activation and suspension.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-564,17. AI Agent Management,"Create agents for MD, CEO, HR, Accounts, Sales, Support, Tender, Store, Purchase, Operations and Asset Management.",Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-566,17. AI Agent Management,AI agents must operate under explicit user or service identities.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-568,17. AI Agent Management,"Prevent unauthorized access to payroll, financial records, customer information and other restricted data.",Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-570,17. AI Agent Management,Prevent AI agents from bypassing approval workflows or executing unrestricted SQL.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-572,17. AI Agent Management,"Require human approval for sensitive transactions, destructive operations and external communications.",Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-576,18. Customer and Vendor Portals,Implement independent customer and vendor portals.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-580,18. Customer and Vendor Portals,"Support tickets, quotation history, invoice history, project status, AMC, warranty, service reports, documents and feedback.",Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-584,18. Customer and Vendor Portals,"RFQs, quotation submission, purchase orders, delivery schedules, delivery updates, invoice submission and payment status.",Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-586,18. Customer and Vendor Portals,"Enforce strict record isolation between customers, vendors and internal employees.",Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-590,19. Advanced Reporting,Create a configurable report designer.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-592,19. Advanced Reporting,"Support data sources, field selection, filters, groupings, formulas, aggregations, pivot tables, charts, saved reports, scheduled reports, Excel and PDF exports.",Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-594,19. Advanced Reporting,"Include management reports, sales forecasting, customer profitability, purchase expenditure, inventory valuation, project profitability, payroll reporting, support SLA, asset utilization and AI usage.",Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-596,19. Advanced Reporting,Reports and exports must enforce the same permissions as regular business records.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-600,20. Enterprise Database and API,Retain the existing technology stack wherever practical.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-602,20. Enterprise Database and API,Use PostgreSQL as the primary transactional database.,In Development,Local,—,PostgreSQL,Operator,Isolated restore,V2 report and v2-tests.txt
+V2,V2-604,20. Enterprise Database and API,"Implement version-controlled schema migrations, foreign keys, indexes, transactions, optimistic locking, record version history and soft deletion where appropriate.",In Development,Local,—,PostgreSQL,Operator,Isolated restore,V2 report and v2-tests.txt
+V2,V2-606,20. Enterprise Database and API,Use a modular backend architecture with clearly separated business domains.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-608,20. Enterprise Database and API,"Implement documented REST APIs, OpenAPI specifications, pagination, filtering, validation, authorization, rate limiting, idempotency and webhook support.",Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-610,20. Enterprise Database and API,Use durable audit events and an outbox pattern for reliable business event processing.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-612,20. Enterprise Database and API,Do not expose unrestricted database access to frontend applications or AI agents.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-618,21. Security and Audit,Microsoft Entra ID and local login.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-619,21. Security and Audit,MFA.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-620,21. Security and Audit,RBAC and scoped authorization.,In Development,/ → Role management,"/access, /access/profiles, /access/users/{uid}","access_profiles, profile_assignments, access_changes","MD assignment, scoped definition","Password confirmation, version check, session revocation",test_delegation / test_fields / browser Ticket reader
+V2,V2-621,21. Security and Audit,Field-level security.,In Development,/ → Role management,"/access, /access/profiles, /access/users/{uid}","access_profiles, profile_assignments, access_changes","MD assignment, scoped definition","Password confirmation, version check, session revocation",test_delegation / test_fields / browser Ticket reader
+V2,V2-622,21. Security and Audit,Encryption.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-623,21. Security and Audit,Session management.,In Development,/ → Role management,"/access, /access/profiles, /access/users/{uid}","access_profiles, profile_assignments, access_changes","MD assignment, scoped definition","Password confirmation, version check, session revocation",test_delegation / test_fields / browser Ticket reader
+V2,V2-624,21. Security and Audit,Password policies.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-625,21. Security and Audit,Secure file uploads.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-626,21. Security and Audit,Malware scanning.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-627,21. Security and Audit,Audit history.,In Development,/ → Role management,"/access, /access/profiles, /access/users/{uid}","access_profiles, profile_assignments, access_changes","MD assignment, scoped definition","Password confirmation, version check, session revocation",test_delegation / test_fields / browser Ticket reader
+V2,V2-628,21. Security and Audit,Login history.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-629,21. Security and Audit,Permission change history.,In Development,/ → Role management,"/access, /access/profiles, /access/users/{uid}","access_profiles, profile_assignments, access_changes","MD assignment, scoped definition","Password confirmation, version check, session revocation",test_delegation / test_fields / browser Ticket reader
+V2,V2-630,21. Security and Audit,Approval history.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-631,21. Security and Audit,API activity monitoring.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-632,21. Security and Audit,Data retention.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-633,21. Security and Audit,Backup and recovery.,In Development,Local,—,PostgreSQL,Operator,Isolated restore,V2 report and v2-tests.txt
+V2,V2-635,21. Security and Audit,"Log sensitive administrative changes with actor, timestamp, affected record, previous value and new value.",In Development,/ → Role management,"/access, /access/profiles, /access/users/{uid}","access_profiles, profile_assignments, access_changes","MD assignment, scoped definition","Password confirmation, version check, session revocation",test_delegation / test_fields / browser Ticket reader
+V2,V2-637,21. Security and Audit,"Do not store passwords, authentication tokens or unnecessary sensitive personal data in logs.",Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-641,22. Mobile Applications,Implement a shared secure API architecture for Android and iOS.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-643,22. Mobile Applications,"Support mobile approvals, attendance, notifications, support tickets, engineer activities, customer sign-off, QR scanning, employee self-service and offline synchronization where required.",Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-645,22. Mobile Applications,Do not consider a responsive website equivalent to completed native mobile applications.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-651,23. AWS Production Deployment,Application Load Balancer.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-652,23. AWS Production Deployment,ECS Fargate.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-653,23. AWS Production Deployment,RDS PostgreSQL.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-654,23. AWS Production Deployment,ElastiCache Redis.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-655,23. AWS Production Deployment,S3.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-656,23. AWS Production Deployment,SQS.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-657,23. AWS Production Deployment,Secrets Manager.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-658,23. AWS Production Deployment,CloudWatch.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-659,23. AWS Production Deployment,AWS WAF.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-660,23. AWS Production Deployment,VPC.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-661,23. AWS Production Deployment,Private subnets.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-662,23. AWS Production Deployment,Automated backups.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-663,23. AWS Production Deployment,Disaster recovery.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-664,23. AWS Production Deployment,Infrastructure as code.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-665,23. AWS Production Deployment,CI/CD.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-666,23. AWS Production Deployment,"Separate development, staging and production environments.",Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-668,23. AWS Production Deployment,Provide resource sizing based on measured workload and business requirements.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-AT-01,25. Mandatory Acceptance Tests,1. MD can create a new branch and department.,Verified,"/ → Organization, Role management","/access/departments, /organization/units, /organization/{uid}","employees, memberships, org_units, custom_departments","MD, directory admin",Team and hierarchy checks,test_delegation and test_03_directory
+V2,V2-AT-02,25. Mandatory Acceptance Tests,2. MD can create custom roles.,Verified,/ → Role management,"/access, /access/profiles, /access/users/{uid}","access_profiles, profile_assignments, access_changes","MD assignment, scoped definition","Password confirmation, version check, session revocation",test_delegation / test_fields / browser Ticket reader
+V2,V2-AT-03,25. Mandatory Acceptance Tests,3. MD can delegate role management to the CEO.,Verified,/ → Role management,"/access, /access/profiles, /access/users/{uid}","access_profiles, profile_assignments, access_changes","MD assignment, scoped definition","Password confirmation, version check, session revocation",test_delegation / test_fields / browser Ticket reader
+V2,V2-AT-04,25. Mandatory Acceptance Tests,4. CEO can create authorized subordinate roles.,Verified,/ → Role management,"/access, /access/profiles, /access/users/{uid}","access_profiles, profile_assignments, access_changes","MD assignment, scoped definition","Password confirmation, version check, session revocation",test_delegation / test_fields / browser Ticket reader
+V2,V2-AT-05,25. Mandatory Acceptance Tests,5. Manager can create roles within the delegated department.,Verified,/ → Role management,"/access, /access/profiles, /access/users/{uid}","access_profiles, profile_assignments, access_changes","MD assignment, scoped definition","Password confirmation, version check, session revocation",test_delegation / test_fields / browser Ticket reader
+V2,V2-AT-06,25. Mandatory Acceptance Tests,6. Manager cannot grant organization-wide access without authorization.,Verified,/ → Role management,"/access, /access/profiles, /access/users/{uid}","access_profiles, profile_assignments, access_changes","MD assignment, scoped definition","Password confirmation, version check, session revocation",test_delegation / test_fields / browser Ticket reader
+V2,V2-AT-07,25. Mandatory Acceptance Tests,7. Team Leader can assign tasks within the permitted team.,Verified,"/ → Dashboard, registers, Archive","/workspace, /records, /export/{kind}, /archive","records, employees, archived_records",Scoped action and owner,"Soft deletion, Value and Notes omission",test_fields / test_reversible_delete / test_01_scope
+V2,V2-AT-08,25. Mandatory Acceptance Tests,8. Team Member cannot access restricted department records.,In Development,"/ → Dashboard, registers, Archive","/workspace, /records, /export/{kind}, /archive","records, employees, archived_records",Scoped action and owner,"Soft deletion, Value and Notes omission",test_fields / test_reversible_delete / test_01_scope
+V2,V2-AT-09,25. Mandatory Acceptance Tests,9. Menu visibility updates according to effective permissions.,Verified,/ → Role management,"/access, /access/profiles, /access/users/{uid}","access_profiles, profile_assignments, access_changes","MD assignment, scoped definition","Password confirmation, version check, session revocation",test_delegation / test_fields / browser Ticket reader
+V2,V2-AT-10,25. Mandatory Acceptance Tests,10. Direct API access to unauthorized records is rejected.,In Development,"/ → Dashboard, registers, Archive","/workspace, /records, /export/{kind}, /archive","records, employees, archived_records",Scoped action and owner,"Soft deletion, Value and Notes omission",test_fields / test_reversible_delete / test_01_scope
+V2,V2-AT-11,25. Mandatory Acceptance Tests,11. Field-level restrictions are enforced in APIs and exports.,In Development,"/ → Dashboard, registers, Archive","/workspace, /records, /export/{kind}, /archive","records, employees, archived_records",Scoped action and owner,"Soft deletion, Value and Notes omission",test_fields / test_reversible_delete / test_01_scope
+V2,V2-AT-12,25. Mandatory Acceptance Tests,12. Approval limits can be changed without source code changes.,Verified,"/ → Policies, Approvals","/policies, /reviews","review_policies, reviews, review_events","MD, named reviewers",Ordered levels with inclusive limits,test_02_workflow
+V2,V2-AT-13,25. Mandatory Acceptance Tests,13. A complete customer enquiry-to-payment workflow succeeds.,In Development,/ → Commercial cases,"/cases, /cases/{cid}/advance","commercial_cases, handoffs",Assigned department,"Aggregate quantities, internal evidence",test_case
+V2,V2-AT-14,25. Mandatory Acceptance Tests,"14. Purchase, Store and Accounts records remain consistent.",In Development,/ → Commercial cases,"/cases, /cases/{cid}/advance","commercial_cases, handoffs",Assigned department,"Aggregate quantities, internal evidence",test_case
+V2,V2-AT-15,25. Mandatory Acceptance Tests,15. Real-time notifications reach only authorized recipients.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-AT-16,25. Mandatory Acceptance Tests,16. Customer and vendor data remain isolated.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-AT-17,25. Mandatory Acceptance Tests,17. AI agents cannot bypass access restrictions.,Not Started,—,—,—,—,—,No evidence mapped in V2
+V2,V2-AT-18,25. Mandatory Acceptance Tests,18. All critical workflows create audit records.,In Development,/ → Role management,"/access, /access/profiles, /access/users/{uid}","access_profiles, profile_assignments, access_changes","MD assignment, scoped definition","Password confirmation, version check, session revocation",test_delegation / test_fields / browser Ticket reader
+V2,V2-AT-19,25. Mandatory Acceptance Tests,19. Database backup and restoration are verified.,Verified,Local,—,PostgreSQL,Operator,Isolated restore,"pg_dump and isolated pg_restore passed, four counts matched"
+V2,V2-AT-20,25. Mandatory Acceptance Tests,"20. Production build, migration and security tests pass.",In Development,Local,—,PostgreSQL,Operator,Isolated restore,"Build and targeted tests passed, full security testing pending"

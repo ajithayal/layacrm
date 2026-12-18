@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">LAYA Employee</string>
+    <string name="title_activity_main">LAYA Employee</string>
+    <string name="package_name">com.layatech.employee</string>
+    <string name="custom_url_scheme">com.layatech.employee</string>
+</resources>

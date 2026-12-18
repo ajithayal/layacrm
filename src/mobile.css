@@ -1,0 +1,192 @@
+.staffApp {
+  max-width: 540px;
+  margin: auto;
+}
+.mobileArea fieldset {
+  border: none;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.mobileArea .card,
+.mHead,
+.mMetrics {
+  margin: 0 0 14px;
+}
+.mHead {
+  background: #182953;
+  color: white;
+  border-radius: 12px;
+  padding: 20px;
+}
+.preadmin .mHead :is(h2, small) {
+  color: white;
+}
+.mRow,
+.mobileArea label.mRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 12px 0;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 10px;
+}
+.mRow > :first-child:not(input) {
+  margin-inline-end: auto;
+}
+.mRow span {
+  flex: 1;
+}
+.mRow small,
+.mMetrics strong {
+  display: block;
+}
+.mobileArea input[type='checkbox'] {
+  width: 16px;
+  height: 16px;
+  margin-inline-end: 6px;
+  accent-color: var(--red);
+  vertical-align: middle;
+}
+.mobileArea :is(select, textarea) {
+  max-width: 100%;
+  padding: 8px;
+  color: var(--ink);
+  background: var(--sheet);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+.mMetrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.mMetrics > * {
+  padding: 14px;
+  border-radius: 9px;
+  background: var(--sheet);
+  border: 1px solid var(--border);
+  text-align: start;
+  color: var(--ink);
+}
+.mMetrics strong {
+  font-size: 22px;
+}
+.mobileArea button:not(.primary):not(.mMetrics button) {
+  color: var(--accent);
+  padding: 8px;
+}
+.mobileArea textarea {
+  display: block;
+  min-height: 88px;
+  width: 100%;
+  margin: 12px 0;
+}
+.mobileArea .card {
+  overflow-wrap: anywhere;
+}
+.mobileArea label {
+  margin-block: 10px;
+}
+.mHead .mRow {
+  margin: 12px 0 0;
+  padding: 10px 0 0;
+  border-top: 1px solid #ffffff33;
+  border-bottom: none;
+  justify-content: space-between;
+}
+.mobileArea .mMetrics small {
+  font-size: 13px;
+}
+
+.partnerPortal .mHead .mRow {
+  margin-top: 0;
+  padding-top: 0;
+  border: 0;
+}
+.partnerPortal .mHead .mRow strong {
+  flex: 1;
+}
+.partnerPortal form.card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.partnerPortal form.card label {
+  flex: 1;
+  min-width: 190px;
+}
+.partnerPortal .mMetrics button[aria-pressed='true'] {
+  border-color: var(--red);
+  box-shadow: 0 0 0 1px var(--red);
+}
+.partnerPortal .mRow span {
+  overflow-wrap: anywhere;
+}
+
+.employeeCalendar h3 svg,
+.staffApp h3 svg {
+  vertical-align: middle;
+  margin-inline-end: 6px;
+}
+.employeeShifts details,
+#ess-tasks details {
+  padding: 9px 0;
+  border-bottom: 1px solid var(--border);
+}
+.employeeProfile {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 8px 14px;
+}
+.employeeProfile dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.employeePunchStats strong {
+  display: block;
+  font-size: 1rem;
+}
+.employeeJumps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.employeeJumps button {
+  min-height: 42px;
+}
+@media (max-width: 640px) {
+  .employeeJumps {
+    display: none;
+  }
+}
+.essMobileNav {
+  display: none;
+}
+@media (max-width: 640px) {
+  .essMobileNav {
+    display: flex;
+    position: sticky;
+    bottom: 0;
+    z-index: 3;
+    gap: 4px;
+    padding: 8px 4px max(8px, env(safe-area-inset-bottom));
+    border-top: 1px solid var(--border);
+    background: var(--surface, Canvas);
+    box-shadow: 0 -3px 12px #0001;
+  }
+  .essMobileNav button {
+    flex: 1;
+    min-height: 44px;
+    padding: 4px;
+    font-size: 12px;
+    color: inherit;
+  }
+  [id^='ess-'] {
+    scroll-margin-top: 84px;
+    scroll-margin-bottom: 65px;
+  }
+}

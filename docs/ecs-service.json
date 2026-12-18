@@ -1,0 +1,144 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "LAYA CRM service in an existing private ECS environment",
+  "Parameters": {
+    "Image": {
+      "Type": "String"
+    },
+    "Cluster": {
+      "Type": "String"
+    },
+    "PrivateSubnets": {
+      "Type": "List<AWS::EC2::Subnet::Id>"
+    },
+    "ServiceGroup": {
+      "Type": "AWS::EC2::SecurityGroup::Id"
+    },
+    "ExecutionRoleArn": {
+      "Type": "String"
+    },
+    "DatabaseSecretArn": {
+      "Type": "String"
+    },
+    "BootstrapSecretArn": {
+      "Type": "String"
+    },
+    "TargetGroupArn": {
+      "Type": "String"
+    }
+  },
+  "Resources": {
+    "Logs": {
+      "Type": "AWS::Logs::LogGroup",
+      "Properties": {
+        "RetentionInDays": 30
+      }
+    },
+    "Task": {
+      "Type": "AWS::ECS::TaskDefinition",
+      "Properties": {
+        "NetworkMode": "awsvpc",
+        "Cpu": "512",
+        "Memory": "1024",
+        "RequiresCompatibilities": [
+          "FARGATE"
+        ],
+        "ExecutionRoleArn": {
+          "Ref": "ExecutionRoleArn"
+        },
+        "ContainerDefinitions": [
+          {
+            "Name": "crm",
+            "Image": {
+              "Ref": "Image"
+            },
+            "Essential": true,
+            "PortMappings": [
+              {
+                "ContainerPort": 8010
+              }
+            ],
+            "Environment": [
+              {
+                "Name": "SECURE_COOKIE",
+                "Value": "1"
+              },
+              {
+                "Name": "CRM_TENANCY",
+                "Value": "1"
+              }
+            ],
+            "Secrets": [
+              {
+                "Name": "DATABASE_URL",
+                "ValueFrom": {
+                  "Ref": "DatabaseSecretArn"
+                }
+              },
+              {
+                "Name": "CRM_BOOTSTRAP",
+                "ValueFrom": {
+                  "Ref": "BootstrapSecretArn"
+                }
+              }
+            ],
+            "LogConfiguration": {
+              "LogDriver": "awslogs",
+              "Options": {
+                "awslogs-group": {
+                  "Ref": "Logs"
+                },
+                "awslogs-region": {
+                  "Ref": "AWS::Region"
+                },
+                "awslogs-stream-prefix": "crm"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "Service": {
+      "Type": "AWS::ECS::Service",
+      "Properties": {
+        "Cluster": {
+          "Ref": "Cluster"
+        },
+        "DesiredCount": 1,
+        "LaunchType": "FARGATE",
+        "TaskDefinition": {
+          "Ref": "Task"
+        },
+        "HealthCheckGracePeriodSeconds": 60,
+        "DeploymentConfiguration": {
+          "DeploymentCircuitBreaker": {
+            "Enable": true,
+            "Rollback": true
+          }
+        },
+        "NetworkConfiguration": {
+          "AwsvpcConfiguration": {
+            "AssignPublicIp": "DISABLED",
+            "SecurityGroups": [
+              {
+                "Ref": "ServiceGroup"
+              }
+            ],
+            "Subnets": {
+              "Ref": "PrivateSubnets"
+            }
+          }
+        },
+        "LoadBalancers": [
+          {
+            "ContainerName": "crm",
+            "ContainerPort": 8010,
+            "TargetGroupArn": {
+              "Ref": "TargetGroupArn"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

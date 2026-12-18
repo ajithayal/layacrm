@@ -1,0 +1,294 @@
+@property --att-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.essDashboard .attendanceWidget {
+  padding: clamp(14px, 2.5vw, 26px);
+  margin-bottom: 0;
+}
+
+.attHeading,
+.attLocation,
+.attActions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.attHeading {
+  justify-content: space-between;
+}
+.attStatus {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  font-size: 0.82rem;
+}
+.attStatus strong {
+  padding: 4px 9px;
+  border-radius: 20px;
+  color: var(--ink);
+  background: color-mix(in srgb, #718199 16%, var(--sheet));
+}
+.attStatus[data-status='Present'] strong {
+  background: color-mix(in srgb, #159668 20%, var(--sheet));
+}
+.attStatus[data-status='Pending review'] strong {
+  background: color-mix(in srgb, #c88412 26%, var(--sheet));
+}
+
+.attBody {
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) minmax(0, 2fr);
+  align-items: center;
+  gap: clamp(18px, 4vw, 50px);
+  margin-top: 18px;
+}
+
+.attChart {
+  display: grid;
+  justify-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+.attChart .attDial {
+  width: min(100%, 196px);
+  height: auto;
+  margin: 0;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  padding: 11px;
+  border-radius: 50%;
+  border: 0;
+  --att-ring: #3068dd;
+  background: conic-gradient(
+    var(--att-ring) var(--att-angle),
+    var(--border) 0deg
+  );
+  transition:
+    --att-angle 0.65s ease,
+    background-color 0.2s ease;
+}
+.attDial[data-achieved='true'] {
+  --att-ring: #179165;
+}
+.attChart .attDialCenter {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 5px;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: var(--sheet);
+  color: var(--ink);
+}
+.attDialCenter svg {
+  color: var(--att-ring);
+}
+.attDialCenter .attElapsed {
+  font-size: clamp(1.5rem, 3vw, 2.05rem);
+  font-variant-numeric: tabular-nums;
+}
+.attDialCenter span,
+.attTarget,
+.attStats dt,
+.attLocation span,
+.attLocation label,
+.attGps {
+  font-size: 0.82rem;
+}
+.attTarget strong {
+  font-variant-numeric: tabular-nums;
+  margin-inline-start: 3px;
+}
+.attVisuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.attDetails {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.attStats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.attStats > div {
+  padding: 8px;
+  border-radius: 8px;
+  background: color-mix(in srgb, #7891bc 12%, var(--sheet));
+  min-width: 0;
+}
+.attStats dd {
+  padding-top: 5px;
+  font-size: clamp(0.93rem, 1.45vw, 1.18rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.attLocation :is(span, strong, small) {
+  display: block;
+}
+.attLocation label {
+  margin-inline-start: auto;
+  flex: 0 1 240px;
+  min-width: 0;
+}
+.attLocation select {
+  width: 100%;
+}
+.attActions > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 42px;
+  padding-inline: 12px;
+  border-radius: 8px;
+}
+.mobileArea .essDashboard .attActions .attPunchIn {
+  background: #087346;
+  color: #fff;
+  border-color: #087346;
+}
+.mobileArea .essDashboard .attActions .attPunchOut {
+  background: #bd211d;
+  color: #fff;
+  border-color: #bd211d;
+}
+.essDashboard .attActions > button:disabled {
+  opacity: 0.55;
+}
+.attDetails > .exportLink {
+  justify-self: start;
+}
+
+@media (max-width: 940px) {
+  .attStats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 620px) {
+  .attBody {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .attChart .attDial {
+    width: min(100%, 174px);
+  }
+  .attActions > button {
+    flex: 1 1 120px;
+  }
+  .attLocation label {
+    margin-inline-start: 0;
+    flex: 1 1 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .attChart .attDial {
+    transition: none;
+  }
+}
+
+.roleDashboardTop {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(265px, 335px);
+  align-items: start;
+  gap: 16px;
+}
+
+.commonAttendance {
+  min-width: 0;
+  max-width: 335px;
+  margin-inline-start: auto;
+}
+
+.roleDashboardTop .commonAttendance {
+  width: 100%;
+}
+
+@media (min-width: 980px) {
+  .essWorkspace .essDashboard:has(.attendanceWidget) {
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 355px);
+    align-items: start;
+  }
+  .essWorkspace .essDashboard > .attendanceWidget {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+  .essWorkspace .essDashboard > .attendanceWidget .attBody {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .essWorkspace .essDashboard > .attendanceWidget .attStats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .essWorkspace .essDashboard > .essDashboardColumns { grid-column: 1 / -1; }
+}
+
+.commonAttendance .attBody {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.commonAttendance .attStats {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.commonAttendance .attActions > button {
+  flex: 1 1 110px;
+}
+
+.commonAttendance .attActions .attPunchIn {
+  color: #fff;
+  background: #087346;
+}
+.commonAttendance .attActions .attPunchOut {
+  color: #fff;
+  background: #bd211d;
+}
+
+.attDate {
+  font-size: 0.85rem;
+  margin-top: 8px !important;
+}
+
+.moduleLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.moduleLinks button[aria-current='page'] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+@media (max-width: 920px) {
+  .roleDashboardTop {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .commonAttendance {
+    grid-row: 1;
+    max-width: none;
+    margin-inline-start: 0;
+  }
+}
+.employeeDesk {overflow-wrap:anywhere}
+.employeeDesk form,.employeeDesk label {display:grid; gap:10px; max-width:600px; margin:14px 0}
+.employeeDesk .line {padding:12px 0;white-space:normal}
+.employeeBadge {padding:24px;max-width:400px;background:#192e55;color:white;border-radius:16px}
+.employeeBadge :is(p,h2,strong){color:white}
+.employeeDesk .exportLink {display:inline-block;margin:8px}

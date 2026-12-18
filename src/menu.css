@@ -1,0 +1,50 @@
+.menuDirectory {
+  display: grid;
+  gap: 16px;
+}
+.menuDirectory .menuFilters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 16px;
+}
+.menuFilters label svg {
+  vertical-align: middle;
+  margin-inline-end: 6px;
+}
+.menuDirectory h2 {
+  font-size: 1.05rem;
+  margin: 0 0 14px;
+}
+.menuEntries {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 215px), 1fr));
+  gap: 8px;
+}
+.menuEntries button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  text-align: start;
+  padding: 10px 12px;
+  min-height: 44px;
+}
+.menuEntries svg {
+  flex: none;
+  color: var(--red, #dc290e);
+}
+.menuEntries button:focus-visible {
+  outline: 2px solid var(--red, #dc290e);
+  outline-offset: 2px;
+}
+.menuReportLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+nav .links > details + details {
+  margin-top: 4px;
+}
+.partnerPortal .mMetrics button[aria-pressed='true'] {
+  border-color: var(--red);
+}

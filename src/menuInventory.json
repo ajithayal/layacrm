@@ -1,0 +1,3462 @@
+[
+  {
+    "id": "a01",
+    "name": "PLATFORM SUPER ADMIN",
+    "items": [
+      {
+        "id": "a01-01",
+        "label": "Platform Dashboard",
+        "route": [
+          "Dashboard"
+        ]
+      },
+      {
+        "id": "a01-02",
+        "label": "Tenant Management",
+        "route": [
+          "Organizations"
+        ]
+      },
+      {
+        "id": "a01-03",
+        "label": "Company Registration",
+        "route": [
+          "Invitations"
+        ]
+      },
+      {
+        "id": "a01-04",
+        "label": "Tenant Provisioning",
+        "route": [
+          "Create organization"
+        ]
+      },
+      {
+        "id": "a01-05",
+        "label": "Company Administrator Management",
+        "route": [
+          "Users & sessions"
+        ]
+      },
+      {
+        "id": "a01-06",
+        "label": "Subscription Management",
+        "route": [
+          "License Manager"
+        ]
+      },
+      {
+        "id": "a01-07",
+        "label": "License Management",
+        "route": [
+          "License Manager"
+        ]
+      },
+      {
+        "id": "a01-08",
+        "label": "Package Management",
+        "route": [
+          "Subscription plans"
+        ]
+      },
+      {
+        "id": "a01-09",
+        "label": "Module Management",
+        "route": [
+          "Subscription plans"
+        ]
+      },
+      {
+        "id": "a01-10",
+        "label": "Feature Management",
+        "route": [
+          "Subscription plans"
+        ]
+      },
+      {
+        "id": "a01-11",
+        "label": "Domain Management"
+      },
+      {
+        "id": "a01-12",
+        "label": "Platform Usage Analytics",
+        "route": [
+          "Dashboard"
+        ]
+      },
+      {
+        "id": "a01-13",
+        "label": "Storage Management",
+        "route": [
+          "Organizations"
+        ]
+      },
+      {
+        "id": "a01-14",
+        "label": "AI Provider Management"
+      },
+      {
+        "id": "a01-15",
+        "label": "Integration Management"
+      },
+      {
+        "id": "a01-16",
+        "label": "Email & SMTP",
+        "route": [
+          "Email Manager"
+        ]
+      },
+      {
+        "id": "a01-17",
+        "label": "Authentication & Security",
+        "route": [
+          "Security & Audit"
+        ]
+      },
+      {
+        "id": "a01-18",
+        "label": "System Health",
+        "route": [
+          "System health"
+        ]
+      },
+      {
+        "id": "a01-19",
+        "label": "Database Management"
+      },
+      {
+        "id": "a01-20",
+        "label": "Backup & Recovery",
+        "route": [
+          "Backup & recovery"
+        ]
+      },
+      {
+        "id": "a01-21",
+        "label": "Platform Audit Logs",
+        "route": [
+          "Security & Audit"
+        ]
+      },
+      {
+        "id": "a01-22",
+        "label": "Platform Settings",
+        "route": [
+          "Settings"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "a02",
+    "name": "COMPANY CRM ADMIN",
+    "items": [
+      {
+        "id": "a02-01",
+        "label": "Admin Dashboard",
+        "route": [
+          "Company settings"
+        ]
+      },
+      {
+        "id": "a02-02",
+        "label": "Company Profile",
+        "route": [
+          "Company settings",
+          "Profile"
+        ]
+      },
+      {
+        "id": "a02-03",
+        "label": "Company Branding",
+        "route": [
+          "Company settings",
+          "Branding"
+        ]
+      },
+      {
+        "id": "a02-04",
+        "label": "Branch Management",
+        "route": [
+          "Company settings",
+          "Branches"
+        ]
+      },
+      {
+        "id": "a02-05",
+        "label": "Department Management",
+        "route": [
+          "Company settings",
+          "Departments"
+        ]
+      },
+      {
+        "id": "a02-06",
+        "label": "Team Management",
+        "route": [
+          "Organization"
+        ]
+      },
+      {
+        "id": "a02-07",
+        "label": "Designation Management",
+        "route": [
+          "Designation management"
+        ]
+      },
+      {
+        "id": "a02-08",
+        "label": "Organization Hierarchy",
+        "route": [
+          "Organization"
+        ]
+      },
+      {
+        "id": "a02-09",
+        "label": "Employee Management",
+        "route": [
+          "Employees"
+        ]
+      },
+      {
+        "id": "a02-10",
+        "label": "User Management",
+        "route": [
+          "Employees"
+        ]
+      },
+      {
+        "id": "a02-11",
+        "label": "Role Management",
+        "route": [
+          "Role management"
+        ]
+      },
+      {
+        "id": "a02-12",
+        "label": "Permission Management",
+        "route": [
+          "Role management"
+        ]
+      },
+      {
+        "id": "a02-13",
+        "label": "Delegation Management",
+        "route": [
+          "Role management"
+        ]
+      },
+      {
+        "id": "a02-14",
+        "label": "Console Builder"
+      },
+      {
+        "id": "a02-15",
+        "label": "Module Builder"
+      },
+      {
+        "id": "a02-16",
+        "label": "Menu Management",
+        "route": [
+          "Menu management"
+        ]
+      },
+      {
+        "id": "a02-17",
+        "label": "Custom Field Management"
+      },
+      {
+        "id": "a02-18",
+        "label": "Workflow Designer"
+      },
+      {
+        "id": "a02-19",
+        "label": "Approval Configuration",
+        "route": [
+          "Policies"
+        ]
+      },
+      {
+        "id": "a02-20",
+        "label": "Financial Approval Limits",
+        "route": [
+          "Policies"
+        ]
+      },
+      {
+        "id": "a02-21",
+        "label": "Dashboard Builder"
+      },
+      {
+        "id": "a02-22",
+        "label": "Report Builder"
+      },
+      {
+        "id": "a02-23",
+        "label": "Module Configuration",
+        "route": [
+          "Company settings",
+          "Modules"
+        ]
+      },
+      {
+        "id": "a02-24",
+        "label": "Customer Portal Settings"
+      },
+      {
+        "id": "a02-25",
+        "label": "Vendor Portal Settings"
+      },
+      {
+        "id": "a02-26",
+        "label": "AI Agent Management"
+      },
+      {
+        "id": "a02-27",
+        "label": "Integration Management"
+      },
+      {
+        "id": "a02-28",
+        "label": "Microsoft 365 & SSO"
+      },
+      {
+        "id": "a02-29",
+        "label": "Email & Notifications"
+      },
+      {
+        "id": "a02-30",
+        "label": "Security Settings"
+      },
+      {
+        "id": "a02-31",
+        "label": "Audit & Activity Logs",
+        "route": [
+          "Audit log"
+        ]
+      },
+      {
+        "id": "a02-32",
+        "label": "Backup & Data Export"
+      },
+      {
+        "id": "a02-33",
+        "label": "Company Settings",
+        "route": [
+          "Company settings"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "a03",
+    "name": "MANAGING DIRECTOR (MD)",
+    "items": [
+      {
+        "id": "a03-01",
+        "label": "Executive Dashboard",
+        "route": [
+          "Dashboard"
+        ]
+      },
+      {
+        "id": "a03-02",
+        "label": "Company Overview",
+        "route": [
+          "Organization overview"
+        ]
+      },
+      {
+        "id": "a03-03",
+        "label": "Branch Overview",
+        "route": [
+          "Organization overview",
+          "branch"
+        ]
+      },
+      {
+        "id": "a03-04",
+        "label": "Organization Hierarchy",
+        "route": [
+          "Organization"
+        ]
+      },
+      {
+        "id": "a03-05",
+        "label": "CEO Management"
+      },
+      {
+        "id": "a03-06",
+        "label": "Management Team"
+      },
+      {
+        "id": "a03-07",
+        "label": "Role Management",
+        "route": [
+          "Role management"
+        ]
+      },
+      {
+        "id": "a03-08",
+        "label": "Permission Management",
+        "route": [
+          "Role management"
+        ]
+      },
+      {
+        "id": "a03-09",
+        "label": "Delegation Management",
+        "route": [
+          "Role management"
+        ]
+      },
+      {
+        "id": "a03-10",
+        "label": "Financial Overview",
+        "route": [
+          "Reports",
+          "Invoices"
+        ]
+      },
+      {
+        "id": "a03-11",
+        "label": "Revenue & Profitability"
+      },
+      {
+        "id": "a03-12",
+        "label": "Business Strategy"
+      },
+      {
+        "id": "a03-13",
+        "label": "Business Goals & Targets"
+      },
+      {
+        "id": "a03-14",
+        "label": "Department Performance",
+        "route": [
+          "Organization overview",
+          "department"
+        ]
+      },
+      {
+        "id": "a03-15",
+        "label": "Sales Performance",
+        "route": [
+          "Reports",
+          "Leads"
+        ]
+      },
+      {
+        "id": "a03-16",
+        "label": "Purchase & Expenses"
+      },
+      {
+        "id": "a03-17",
+        "label": "Project Portfolio",
+        "route": [
+          "Projects"
+        ]
+      },
+      {
+        "id": "a03-18",
+        "label": "Budget Management"
+      },
+      {
+        "id": "a03-19",
+        "label": "Risk Management"
+      },
+      {
+        "id": "a03-20",
+        "label": "Approval Center",
+        "route": [
+          "Approvals"
+        ]
+      },
+      {
+        "id": "a03-21",
+        "label": "Approval Policy Configuration",
+        "route": [
+          "Policies"
+        ]
+      },
+      {
+        "id": "a03-22",
+        "label": "Business Intelligence",
+        "route": [
+          "Reports"
+        ]
+      },
+      {
+        "id": "a03-23",
+        "label": "Executive Reports",
+        "route": [
+          "Reports"
+        ]
+      },
+      {
+        "id": "a03-24",
+        "label": "Management Meetings"
+      },
+      {
+        "id": "a03-25",
+        "label": "Audit & Compliance",
+        "route": [
+          "Audit log"
+        ]
+      },
+      {
+        "id": "a03-26",
+        "label": "AI Executive Assistant"
+      },
+      {
+        "id": "a03-27",
+        "label": "My Workspace",
+        "route": [
+          "Employee app"
+        ]
+      },
+      {
+        "id": "a03-28",
+        "label": "My Profile",
+        "route": [
+          "Employee app",
+          "profile"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "a04",
+    "name": "CHIEF EXECUTIVE OFFICER (CEO)",
+    "items": [
+      {
+        "id": "a04-01",
+        "label": "CEO Dashboard",
+        "route": [
+          "Dashboard"
+        ]
+      },
+      {
+        "id": "a04-02",
+        "label": "Business Operations",
+        "route": [
+          "Organization overview"
+        ]
+      },
+      {
+        "id": "a04-03",
+        "label": "Branch Operations",
+        "route": [
+          "Organization overview",
+          "branch"
+        ]
+      },
+      {
+        "id": "a04-04",
+        "label": "Department Overview",
+        "route": [
+          "Organization overview",
+          "department"
+        ]
+      },
+      {
+        "id": "a04-05",
+        "label": "Manager Management"
+      },
+      {
+        "id": "a04-06",
+        "label": "Role Management",
+        "route": [
+          "Role management"
+        ]
+      },
+      {
+        "id": "a04-07",
+        "label": "Permission Assignment",
+        "route": [
+          "Role management"
+        ]
+      },
+      {
+        "id": "a04-08",
+        "label": "Department Targets"
+      },
+      {
+        "id": "a04-09",
+        "label": "Sales Performance",
+        "route": [
+          "Reports",
+          "Leads"
+        ]
+      },
+      {
+        "id": "a04-10",
+        "label": "Financial Performance",
+        "route": [
+          "Reports",
+          "Invoices"
+        ]
+      },
+      {
+        "id": "a04-11",
+        "label": "Purchase Overview",
+        "route": [
+          "Purchase requests"
+        ]
+      },
+      {
+        "id": "a04-12",
+        "label": "Inventory Overview",
+        "route": [
+          "Inventory"
+        ]
+      },
+      {
+        "id": "a04-13",
+        "label": "Project Monitoring",
+        "route": [
+          "Projects"
+        ]
+      },
+      {
+        "id": "a04-14",
+        "label": "Support Performance",
+        "route": [
+          "Reports",
+          "Tickets"
+        ]
+      },
+      {
+        "id": "a04-15",
+        "label": "Customer Management",
+        "route": [
+          "Customers"
+        ]
+      },
+      {
+        "id": "a04-16",
+        "label": "Vendor Performance"
+      },
+      {
+        "id": "a04-17",
+        "label": "Resource Planning"
+      },
+      {
+        "id": "a04-18",
+        "label": "Budget Monitoring"
+      },
+      {
+        "id": "a04-19",
+        "label": "Approval Center",
+        "route": [
+          "Approvals"
+        ]
+      },
+      {
+        "id": "a04-20",
+        "label": "Escalation Management"
+      },
+      {
+        "id": "a04-21",
+        "label": "Department Coordination",
+        "route": [
+          "Coordination"
+        ]
+      },
+      {
+        "id": "a04-22",
+        "label": "Management Meetings"
+      },
+      {
+        "id": "a04-23",
+        "label": "Business Analytics",
+        "route": [
+          "Reports"
+        ]
+      },
+      {
+        "id": "a04-24",
+        "label": "Executive Reports",
+        "route": [
+          "Reports"
+        ]
+      },
+      {
+        "id": "a04-25",
+        "label": "AI Business Assistant"
+      },
+      {
+        "id": "a04-26",
+        "label": "My Workspace",
+        "route": [
+          "Employee app"
+        ]
+      },
+      {
+        "id": "a04-27",
+        "label": "My Profile",
+        "route": [
+          "Employee app",
+          "profile"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "a05",
+    "name": "DEPARTMENT MANAGER",
+    "items": [
+      {
+        "id": "a05-01",
+        "label": "Department Dashboard",
+        "route": [
+          "Dashboard"
+        ]
+      },
+      {
+        "id": "a05-02",
+        "label": "My Department",
+        "route": [
+          "Organization"
+        ]
+      },
+      {
+        "id": "a05-03",
+        "label": "Team Management",
+        "route": [
+          "Organization"
+        ]
+      },
+      {
+        "id": "a05-04",
+        "label": "Employee Management",
+        "route": [
+          "Employees"
+        ]
+      },
+      {
+        "id": "a05-05",
+        "label": "Team Leader Management"
+      },
+      {
+        "id": "a05-06",
+        "label": "Coordinator Management"
+      },
+      {
+        "id": "a05-07",
+        "label": "Custom Role Management",
+        "route": [
+          "Role management"
+        ]
+      },
+      {
+        "id": "a05-08",
+        "label": "Permission Assignment",
+        "route": [
+          "Role management"
+        ]
+      },
+      {
+        "id": "a05-09",
+        "label": "Department Operations",
+        "route": [
+          "Organization overview",
+          "department"
+        ]
+      },
+      {
+        "id": "a05-10",
+        "label": "Task Management",
+        "route": [
+          "Tasks"
+        ]
+      },
+      {
+        "id": "a05-11",
+        "label": "Work Planning",
+        "route": [
+          "Tasks",
+          "calendar"
+        ]
+      },
+      {
+        "id": "a05-12",
+        "label": "Resource Allocation"
+      },
+      {
+        "id": "a05-13",
+        "label": "Project Management",
+        "route": [
+          "Projects"
+        ]
+      },
+      {
+        "id": "a05-14",
+        "label": "Department Targets"
+      },
+      {
+        "id": "a05-15",
+        "label": "Budget Monitoring"
+      },
+      {
+        "id": "a05-16",
+        "label": "Attendance Overview",
+        "route": [
+          "Employee App Management"
+        ]
+      },
+      {
+        "id": "a05-17",
+        "label": "Leave Management",
+        "route": [
+          "Leave requests"
+        ]
+      },
+      {
+        "id": "a05-18",
+        "label": "Performance Management"
+      },
+      {
+        "id": "a05-19",
+        "label": "Approval Center",
+        "route": [
+          "Approvals"
+        ]
+      },
+      {
+        "id": "a05-20",
+        "label": "Department Requests"
+      },
+      {
+        "id": "a05-21",
+        "label": "Department Coordination",
+        "route": [
+          "Coordination"
+        ]
+      },
+      {
+        "id": "a05-22",
+        "label": "Escalation Management"
+      },
+      {
+        "id": "a05-23",
+        "label": "Department Reports",
+        "route": [
+          "Reports"
+        ]
+      },
+      {
+        "id": "a05-24",
+        "label": "AI Department Assistant"
+      },
+      {
+        "id": "a05-25",
+        "label": "My Workspace",
+        "route": [
+          "Employee app"
+        ]
+      },
+      {
+        "id": "a05-26",
+        "label": "My Profile",
+        "route": [
+          "Employee app",
+          "profile"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "a06",
+    "name": "TEAM LEADER (TL)",
+    "items": [
+      {
+        "id": "a06-01",
+        "label": "Team Dashboard",
+        "route": [
+          "Dashboard"
+        ]
+      },
+      {
+        "id": "a06-02",
+        "label": "My Team",
+        "route": [
+          "Organization"
+        ]
+      },
+      {
+        "id": "a06-03",
+        "label": "Team Member Directory",
+        "route": [
+          "Organization"
+        ]
+      },
+      {
+        "id": "a06-04",
+        "label": "Task Management",
+        "route": [
+          "Tasks"
+        ]
+      },
+      {
+        "id": "a06-05",
+        "label": "Task Assignment",
+        "route": [
+          "Tasks"
+        ]
+      },
+      {
+        "id": "a06-06",
+        "label": "Work Schedule",
+        "route": [
+          "Tasks",
+          "calendar"
+        ]
+      },
+      {
+        "id": "a06-07",
+        "label": "Daily Activities",
+        "route": [
+          "Employee app",
+          "reports"
+        ]
+      },
+      {
+        "id": "a06-08",
+        "label": "Attendance Overview",
+        "route": [
+          "Employee App Management"
+        ]
+      },
+      {
+        "id": "a06-09",
+        "label": "Timesheet Verification"
+      },
+      {
+        "id": "a06-10",
+        "label": "Workload Management"
+      },
+      {
+        "id": "a06-11",
+        "label": "Work Verification"
+      },
+      {
+        "id": "a06-12",
+        "label": "Team Requests"
+      },
+      {
+        "id": "a06-13",
+        "label": "Team Approvals",
+        "route": [
+          "Approvals"
+        ]
+      },
+      {
+        "id": "a06-14",
+        "label": "Project Tasks"
+      },
+      {
+        "id": "a06-15",
+        "label": "Team Performance"
+      },
+      {
+        "id": "a06-16",
+        "label": "Issue Escalation"
+      },
+      {
+        "id": "a06-17",
+        "label": "Calendar & Meetings",
+        "route": [
+          "Tasks",
+          "calendar"
+        ]
+      },
+      {
+        "id": "a06-18",
+        "label": "Knowledge Base"
+      },
+      {
+        "id": "a06-19",
+        "label": "Daily Reports",
+        "route": [
+          "Employee app",
+          "reports"
+        ]
+      },
+      {
+        "id": "a06-20",
+        "label": "AI Team Assistant"
+      },
+      {
+        "id": "a06-21",
+        "label": "My Workspace",
+        "route": [
+          "Employee app"
+        ]
+      },
+      {
+        "id": "a06-22",
+        "label": "My Profile",
+        "route": [
+          "Employee app",
+          "profile"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "a07",
+    "name": "COORDINATOR",
+    "items": [
+      {
+        "id": "a07-01",
+        "label": "Coordination Dashboard",
+        "route": [
+          "Coordination"
+        ]
+      },
+      {
+        "id": "a07-02",
+        "label": "Work Requests"
+      },
+      {
+        "id": "a07-03",
+        "label": "Department Coordination",
+        "route": [
+          "Coordination"
+        ]
+      },
+      {
+        "id": "a07-04",
+        "label": "Interdepartmental Requests"
+      },
+      {
+        "id": "a07-05",
+        "label": "Task Tracking",
+        "route": [
+          "Tasks"
+        ]
+      },
+      {
+        "id": "a07-06",
+        "label": "Project Coordination",
+        "route": [
+          "Projects"
+        ]
+      },
+      {
+        "id": "a07-07",
+        "label": "Engineer Scheduling",
+        "route": [
+          "Service visits",
+          "calendar"
+        ]
+      },
+      {
+        "id": "a07-08",
+        "label": "Customer Follow-ups",
+        "route": [
+          "Leads"
+        ]
+      },
+      {
+        "id": "a07-09",
+        "label": "Vendor Follow-ups",
+        "route": [
+          "Vendors"
+        ]
+      },
+      {
+        "id": "a07-10",
+        "label": "Purchase Follow-ups",
+        "route": [
+          "Purchase orders"
+        ]
+      },
+      {
+        "id": "a07-11",
+        "label": "Material Coordination",
+        "route": [
+          "Stock requests"
+        ]
+      },
+      {
+        "id": "a07-12",
+        "label": "Delivery Tracking"
+      },
+      {
+        "id": "a07-13",
+        "label": "Document Tracking"
+      },
+      {
+        "id": "a07-14",
+        "label": "Meeting Calendar",
+        "route": [
+          "Tasks",
+          "calendar"
+        ]
+      },
+      {
+        "id": "a07-15",
+        "label": "Approval Tracking",
+        "route": [
+          "Approvals"
+        ]
+      },
+      {
+        "id": "a07-16",
+        "label": "Pending Handovers"
+      },
+      {
+        "id": "a07-17",
+        "label": "Escalation Management"
+      },
+      {
+        "id": "a07-18",
+        "label": "Daily Activities",
+        "route": [
+          "Employee app",
+          "reports"
+        ]
+      },
+      {
+        "id": "a07-19",
+        "label": "Coordination Reports"
+      },
+      {
+        "id": "a07-20",
+        "label": "Communication"
+      },
+      {
+        "id": "a07-21",
+        "label": "AI Coordination Assistant"
+      },
+      {
+        "id": "a07-22",
+        "label": "My Workspace",
+        "route": [
+          "Employee app"
+        ]
+      },
+      {
+        "id": "a07-23",
+        "label": "My Profile",
+        "route": [
+          "Employee app",
+          "profile"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "a08",
+    "name": "TEAM MEMBER",
+    "items": [
+      {
+        "id": "a08-01",
+        "label": "My Dashboard",
+        "route": [
+          "Dashboard"
+        ]
+      },
+      {
+        "id": "a08-02",
+        "label": "My Profile",
+        "route": [
+          "Employee app",
+          "profile"
+        ]
+      },
+      {
+        "id": "a08-03",
+        "label": "My Department",
+        "route": [
+          "Organization"
+        ]
+      },
+      {
+        "id": "a08-04",
+        "label": "My Team",
+        "route": [
+          "Organization"
+        ]
+      },
+      {
+        "id": "a08-05",
+        "label": "My Tasks",
+        "route": [
+          "Tasks"
+        ]
+      },
+      {
+        "id": "a08-06",
+        "label": "My Daily Activities",
+        "route": [
+          "Employee app",
+          "reports"
+        ]
+      },
+      {
+        "id": "a08-07",
+        "label": "My Work Schedule",
+        "route": [
+          "Tasks",
+          "calendar"
+        ]
+      },
+      {
+        "id": "a08-08",
+        "label": "My Projects",
+        "route": [
+          "Projects"
+        ]
+      },
+      {
+        "id": "a08-09",
+        "label": "My Attendance",
+        "route": [
+          "Employee app",
+          "punches"
+        ]
+      },
+      {
+        "id": "a08-10",
+        "label": "My Leave",
+        "route": [
+          "Leave requests"
+        ]
+      },
+      {
+        "id": "a08-11",
+        "label": "My Timesheet"
+      },
+      {
+        "id": "a08-12",
+        "label": "My Payslips",
+        "route": [
+          "Employee app",
+          "payslips"
+        ]
+      },
+      {
+        "id": "a08-13",
+        "label": "My Expenses",
+        "route": [
+          "Expenses"
+        ]
+      },
+      {
+        "id": "a08-14",
+        "label": "My Reimbursements"
+      },
+      {
+        "id": "a08-15",
+        "label": "My Assets",
+        "route": [
+          "IT assets"
+        ]
+      },
+      {
+        "id": "a08-16",
+        "label": "My Documents"
+      },
+      {
+        "id": "a08-17",
+        "label": "My Requests",
+        "route": [
+          "Approvals",
+          "own"
+        ]
+      },
+      {
+        "id": "a08-18",
+        "label": "Approval Status",
+        "route": [
+          "Approvals"
+        ]
+      },
+      {
+        "id": "a08-19",
+        "label": "Calendar & Meetings",
+        "route": [
+          "Tasks",
+          "calendar"
+        ]
+      },
+      {
+        "id": "a08-20",
+        "label": "Knowledge Base"
+      },
+      {
+        "id": "a08-21",
+        "label": "Communication"
+      },
+      {
+        "id": "a08-22",
+        "label": "Notifications",
+        "route": [
+          "Notifications"
+        ]
+      },
+      {
+        "id": "a08-23",
+        "label": "AI Personal Assistant"
+      },
+      {
+        "id": "a08-24",
+        "label": "Help & Support"
+      },
+      {
+        "id": "a08-25",
+        "label": "Personal Settings",
+        "route": [
+          "Personal settings"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "b01",
+    "name": "HR",
+    "items": [
+      {
+        "id": "b01-01",
+        "label": "HR Dashboard",
+        "route": [
+          "Dashboard"
+        ]
+      },
+      {
+        "id": "b01-02",
+        "label": "Employee Management",
+        "route": [
+          "Employees"
+        ]
+      },
+      {
+        "id": "b01-03",
+        "label": "Recruitment Management",
+        "route": [
+          "Recruitment"
+        ]
+      },
+      {
+        "id": "b01-04",
+        "label": "Candidate Management",
+        "route": [
+          "Recruitment"
+        ]
+      },
+      {
+        "id": "b01-05",
+        "label": "Interview Management",
+        "route": [
+          "Recruitment",
+          "Interview"
+        ]
+      },
+      {
+        "id": "b01-06",
+        "label": "Employee Onboarding"
+      },
+      {
+        "id": "b01-07",
+        "label": "Attendance Management",
+        "route": [
+          "Employee App Management"
+        ]
+      },
+      {
+        "id": "b01-08",
+        "label": "Shift Management",
+        "route": [
+          "Employee App Management"
+        ]
+      },
+      {
+        "id": "b01-09",
+        "label": "Leave Management",
+        "route": [
+          "Leave requests"
+        ]
+      },
+      {
+        "id": "b01-10",
+        "label": "Holiday Management",
+        "route": [
+          "Holiday calendar"
+        ]
+      },
+      {
+        "id": "b01-11",
+        "label": "Payroll Management",
+        "route": [
+          "Payroll"
+        ]
+      },
+      {
+        "id": "b01-12",
+        "label": "Salary Structure"
+      },
+      {
+        "id": "b01-13",
+        "label": "Salary Revision"
+      },
+      {
+        "id": "b01-14",
+        "label": "Overtime Management"
+      },
+      {
+        "id": "b01-15",
+        "label": "Employee Expenses",
+        "route": [
+          "Expenses"
+        ]
+      },
+      {
+        "id": "b01-16",
+        "label": "Employee Benefits"
+      },
+      {
+        "id": "b01-17",
+        "label": "Statutory Compliance"
+      },
+      {
+        "id": "b01-18",
+        "label": "Employee Documents"
+      },
+      {
+        "id": "b01-19",
+        "label": "Training & Development"
+      },
+      {
+        "id": "b01-20",
+        "label": "Performance Appraisal"
+      },
+      {
+        "id": "b01-21",
+        "label": "Employee Asset Allocation",
+        "route": [
+          "IT assets"
+        ]
+      },
+      {
+        "id": "b01-22",
+        "label": "Employee Self-Service",
+        "route": [
+          "Employee app"
+        ]
+      },
+      {
+        "id": "b01-23",
+        "label": "Employee Transfers",
+        "route": [
+          "Organization"
+        ]
+      },
+      {
+        "id": "b01-24",
+        "label": "Grievance Management"
+      },
+      {
+        "id": "b01-25",
+        "label": "Resignation & Offboarding",
+        "route": [
+          "Offboarding"
+        ]
+      },
+      {
+        "id": "b01-26",
+        "label": "Full & Final Settlement"
+      },
+      {
+        "id": "b01-27",
+        "label": "HR Approvals",
+        "route": [
+          "Approvals"
+        ]
+      },
+      {
+        "id": "b01-28",
+        "label": "HR Reports",
+        "route": [
+          "Reports",
+          "Recruitment"
+        ]
+      },
+      {
+        "id": "b01-29",
+        "label": "HR AI Assistant"
+      }
+    ]
+  },
+  {
+    "id": "b02",
+    "name": "ACCOUNTS",
+    "items": [
+      {
+        "id": "b02-01",
+        "label": "Accounts Dashboard",
+        "route": [
+          "Dashboard"
+        ]
+      },
+      {
+        "id": "b02-02",
+        "label": "Chart of Accounts"
+      },
+      {
+        "id": "b02-03",
+        "label": "Financial Year Management",
+        "route": [
+          "Company settings",
+          "Business"
+        ]
+      },
+      {
+        "id": "b02-04",
+        "label": "Customer Invoices",
+        "route": [
+          "Invoices"
+        ]
+      },
+      {
+        "id": "b02-05",
+        "label": "Vendor Invoices"
+      },
+      {
+        "id": "b02-06",
+        "label": "Accounts Receivable",
+        "route": [
+          "Receivables"
+        ]
+      },
+      {
+        "id": "b02-07",
+        "label": "Accounts Payable"
+      },
+      {
+        "id": "b02-08",
+        "label": "Payment Requests"
+      },
+      {
+        "id": "b02-09",
+        "label": "Payment Collection",
+        "route": [
+          "Receivables"
+        ]
+      },
+      {
+        "id": "b02-10",
+        "label": "Vendor Payments"
+      },
+      {
+        "id": "b02-11",
+        "label": "Bank Management"
+      },
+      {
+        "id": "b02-12",
+        "label": "Bank Reconciliation"
+      },
+      {
+        "id": "b02-13",
+        "label": "Cash Management"
+      },
+      {
+        "id": "b02-14",
+        "label": "Petty Cash"
+      },
+      {
+        "id": "b02-15",
+        "label": "Expense Management",
+        "route": [
+          "Expenses"
+        ]
+      },
+      {
+        "id": "b02-16",
+        "label": "Employee Reimbursements",
+        "route": [
+          "Expenses",
+          "Reimbursed"
+        ]
+      },
+      {
+        "id": "b02-17",
+        "label": "Credit Notes"
+      },
+      {
+        "id": "b02-18",
+        "label": "Debit Notes"
+      },
+      {
+        "id": "b02-19",
+        "label": "GST & Tax Management"
+      },
+      {
+        "id": "b02-20",
+        "label": "TDS Management"
+      },
+      {
+        "id": "b02-21",
+        "label": "Budget Management"
+      },
+      {
+        "id": "b02-22",
+        "label": "Cost Center Management"
+      },
+      {
+        "id": "b02-23",
+        "label": "Financial Journal"
+      },
+      {
+        "id": "b02-24",
+        "label": "General Ledger"
+      },
+      {
+        "id": "b02-25",
+        "label": "Project Profitability"
+      },
+      {
+        "id": "b02-26",
+        "label": "Profit & Loss"
+      },
+      {
+        "id": "b02-27",
+        "label": "Balance Sheet"
+      },
+      {
+        "id": "b02-28",
+        "label": "Cash Flow"
+      },
+      {
+        "id": "b02-29",
+        "label": "Outstanding Payments",
+        "route": [
+          "Receivables"
+        ]
+      },
+      {
+        "id": "b02-30",
+        "label": "Credit Control"
+      },
+      {
+        "id": "b02-31",
+        "label": "Financial Approvals",
+        "route": [
+          "Approvals"
+        ]
+      },
+      {
+        "id": "b02-32",
+        "label": "Accounting Integration"
+      },
+      {
+        "id": "b02-33",
+        "label": "Financial Reports",
+        "route": [
+          "Reports",
+          "Invoices"
+        ]
+      },
+      {
+        "id": "b02-34",
+        "label": "Accounts AI Assistant"
+      }
+    ]
+  },
+  {
+    "id": "b03",
+    "name": "SALES",
+    "items": [
+      {
+        "id": "b03-01",
+        "label": "Sales Dashboard",
+        "route": [
+          "Dashboard"
+        ]
+      },
+      {
+        "id": "b03-02",
+        "label": "Lead Management",
+        "route": [
+          "Leads"
+        ]
+      },
+      {
+        "id": "b03-03",
+        "label": "Prospect Management",
+        "route": [
+          "Leads"
+        ]
+      },
+      {
+        "id": "b03-04",
+        "label": "Customer Management",
+        "route": [
+          "Customers"
+        ]
+      },
+      {
+        "id": "b03-05",
+        "label": "Contact Management"
+      },
+      {
+        "id": "b03-06",
+        "label": "Opportunity Management",
+        "route": [
+          "Opportunities"
+        ]
+      },
+      {
+        "id": "b03-07",
+        "label": "Sales Pipeline",
+        "route": [
+          "Opportunities",
+          "board"
+        ]
+      },
+      {
+        "id": "b03-08",
+        "label": "Customer Requirements",
+        "route": [
+          "Commercial cases"
+        ]
+      },
+      {
+        "id": "b03-09",
+        "label": "Site Survey"
+      },
+      {
+        "id": "b03-10",
+        "label": "Product Catalog",
+        "route": [
+          "Products"
+        ]
+      },
+      {
+        "id": "b03-11",
+        "label": "Service Catalog",
+        "route": [
+          "Services"
+        ]
+      },
+      {
+        "id": "b03-12",
+        "label": "Technical Solution"
+      },
+      {
+        "id": "b03-13",
+        "label": "BOM Management",
+        "route": [
+          "Commercial cases"
+        ]
+      },
+      {
+        "id": "b03-14",
+        "label": "Costing Management"
+      },
+      {
+        "id": "b03-15",
+        "label": "Quotation Management",
+        "route": [
+          "Quotations"
+        ]
+      },
+      {
+        "id": "b03-16",
+        "label": "Quotation Revision",
+        "route": [
+          "Quotations",
+          "Draft"
+        ]
+      },
+      {
+        "id": "b03-17",
+        "label": "Discount Management"
+      },
+      {
+        "id": "b03-18",
+        "label": "Sales Approval",
+        "route": [
+          "Approvals"
+        ]
+      },
+      {
+        "id": "b03-19",
+        "label": "Customer Purchase Orders",
+        "route": [
+          "Commercial cases",
+          "stage:Customer PO"
+        ]
+      },
+      {
+        "id": "b03-20",
+        "label": "Sales Orders",
+        "route": [
+          "Sales orders"
+        ]
+      },
+      {
+        "id": "b03-21",
+        "label": "Sales Forecast"
+      },
+      {
+        "id": "b03-22",
+        "label": "Sales Targets"
+      },
+      {
+        "id": "b03-23",
+        "label": "Sales Activities"
+      },
+      {
+        "id": "b03-24",
+        "label": "Customer Follow-ups",
+        "route": [
+          "Leads"
+        ]
+      },
+      {
+        "id": "b03-25",
+        "label": "Sales Meetings"
+      },
+      {
+        "id": "b03-26",
+        "label": "Sales Commission"
+      },
+      {
+        "id": "b03-27",
+        "label": "Lost Opportunities",
+        "route": [
+          "Opportunities",
+          "Lost"
+        ]
+      },
+      {
+        "id": "b03-28",
+        "label": "Competitor Management"
+      },
+      {
+        "id": "b03-29",
+        "label": "Project Handover",
+        "route": [
+          "Commercial cases"
+        ]
+      },
+      {
+        "id": "b03-30",
+        "label": "Sales Reports",
+        "route": [
+          "Reports",
+          "Leads"
+        ]
+      },
+      {
+        "id": "b03-31",
+        "label": "Sales AI Assistant"
+      }
+    ]
+  },
+  {
+    "id": "b04",
+    "name": "SUPPORT",
+    "items": [
+      {
+        "id": "b04-01",
+        "label": "Support Dashboard",
+        "route": [
+          "Dashboard"
+        ]
+      },
+      {
+        "id": "b04-02",
+        "label": "Help Desk",
+        "route": [
+          "Tickets"
+        ]
+      },
+      {
+        "id": "b04-03",
+        "label": "Ticket Management",
+        "route": [
+          "Tickets"
+        ]
+      },
+      {
+        "id": "b04-04",
+        "label": "Incident Management"
+      },
+      {
+        "id": "b04-05",
+        "label": "Service Request Management",
+        "route": [
+          "Tickets"
+        ]
+      },
+      {
+        "id": "b04-06",
+        "label": "Problem Management"
+      },
+      {
+        "id": "b04-07",
+        "label": "Change Management"
+      },
+      {
+        "id": "b04-08",
+        "label": "Engineer Management"
+      },
+      {
+        "id": "b04-09",
+        "label": "Ticket Assignment",
+        "route": [
+          "Tickets"
+        ]
+      },
+      {
+        "id": "b04-10",
+        "label": "Engineer Scheduling",
+        "route": [
+          "Service visits",
+          "calendar"
+        ]
+      },
+      {
+        "id": "b04-11",
+        "label": "Remote Support"
+      },
+      {
+        "id": "b04-12",
+        "label": "On-Site Support",
+        "route": [
+          "Service visits"
+        ]
+      },
+      {
+        "id": "b04-13",
+        "label": "Field Service Management",
+        "route": [
+          "FMS contracts"
+        ]
+      },
+      {
+        "id": "b04-14",
+        "label": "Installation Management",
+        "route": [
+          "Commercial cases",
+          "stage:OT implementation"
+        ]
+      },
+      {
+        "id": "b04-15",
+        "label": "Preventive Maintenance"
+      },
+      {
+        "id": "b04-16",
+        "label": "AMC Management",
+        "route": [
+          "AMC contracts"
+        ]
+      },
+      {
+        "id": "b04-17",
+        "label": "Warranty Management"
+      },
+      {
+        "id": "b04-18",
+        "label": "Paid Support"
+      },
+      {
+        "id": "b04-19",
+        "label": "SLA Management"
+      },
+      {
+        "id": "b04-20",
+        "label": "Escalation Management"
+      },
+      {
+        "id": "b04-21",
+        "label": "Customer Equipment Register"
+      },
+      {
+        "id": "b04-22",
+        "label": "RMA Management"
+      },
+      {
+        "id": "b04-23",
+        "label": "Spare Parts Requests",
+        "route": [
+          "Stock requests"
+        ]
+      },
+      {
+        "id": "b04-24",
+        "label": "Service Reports",
+        "route": [
+          "Service visits"
+        ]
+      },
+      {
+        "id": "b04-25",
+        "label": "Installation Certificates"
+      },
+      {
+        "id": "b04-26",
+        "label": "Customer Acknowledgement",
+        "route": [
+          "Commercial cases",
+          "stage:Customer sign-off"
+        ]
+      },
+      {
+        "id": "b04-27",
+        "label": "Customer Feedback"
+      },
+      {
+        "id": "b04-28",
+        "label": "Knowledge Base"
+      },
+      {
+        "id": "b04-29",
+        "label": "Support Approvals",
+        "route": [
+          "Approvals"
+        ]
+      },
+      {
+        "id": "b04-30",
+        "label": "Support Reports",
+        "route": [
+          "Reports",
+          "Tickets"
+        ]
+      },
+      {
+        "id": "b04-31",
+        "label": "Support AI Assistant"
+      }
+    ]
+  },
+  {
+    "id": "b05",
+    "name": "TENDER",
+    "items": [
+      {
+        "id": "b05-01",
+        "label": "Tender Dashboard",
+        "route": [
+          "Dashboard"
+        ]
+      },
+      {
+        "id": "b05-02",
+        "label": "Tender Opportunities",
+        "route": [
+          "Tenders"
+        ]
+      },
+      {
+        "id": "b05-03",
+        "label": "Tender Registration",
+        "route": [
+          "Tenders"
+        ]
+      },
+      {
+        "id": "b05-04",
+        "label": "Tender Portal Management"
+      },
+      {
+        "id": "b05-05",
+        "label": "Tender Eligibility"
+      },
+      {
+        "id": "b05-06",
+        "label": "Tender Documents"
+      },
+      {
+        "id": "b05-07",
+        "label": "Compliance Checklist"
+      },
+      {
+        "id": "b05-08",
+        "label": "Pre-Bid Meetings"
+      },
+      {
+        "id": "b05-09",
+        "label": "Technical Bid"
+      },
+      {
+        "id": "b05-10",
+        "label": "Commercial Bid"
+      },
+      {
+        "id": "b05-11",
+        "label": "BOM Management",
+        "route": [
+          "Commercial cases"
+        ]
+      },
+      {
+        "id": "b05-12",
+        "label": "OEM Authorization"
+      },
+      {
+        "id": "b05-13",
+        "label": "EMD Management"
+      },
+      {
+        "id": "b05-14",
+        "label": "Bank Guarantee Management"
+      },
+      {
+        "id": "b05-15",
+        "label": "Tender Costing"
+      },
+      {
+        "id": "b05-16",
+        "label": "Tender Approvals",
+        "route": [
+          "Approvals"
+        ]
+      },
+      {
+        "id": "b05-17",
+        "label": "Bid Submission"
+      },
+      {
+        "id": "b05-18",
+        "label": "Corrigendum Tracking"
+      },
+      {
+        "id": "b05-19",
+        "label": "Submission Tracking",
+        "route": [
+          "Tenders"
+        ]
+      },
+      {
+        "id": "b05-20",
+        "label": "Tender Opening"
+      },
+      {
+        "id": "b05-21",
+        "label": "Tender Results",
+        "route": [
+          "Reports",
+          "Tenders"
+        ]
+      },
+      {
+        "id": "b05-22",
+        "label": "Awarded Tenders",
+        "route": [
+          "Tenders",
+          "Won"
+        ]
+      },
+      {
+        "id": "b05-23",
+        "label": "Lost Tenders",
+        "route": [
+          "Tenders",
+          "Lost"
+        ]
+      },
+      {
+        "id": "b05-24",
+        "label": "Contract Management"
+      },
+      {
+        "id": "b05-25",
+        "label": "Project Handover",
+        "route": [
+          "Commercial cases"
+        ]
+      },
+      {
+        "id": "b05-26",
+        "label": "Tender Calendar",
+        "route": [
+          "Tenders",
+          "calendar"
+        ]
+      },
+      {
+        "id": "b05-27",
+        "label": "Tender Reports",
+        "route": [
+          "Reports",
+          "Tenders"
+        ]
+      },
+      {
+        "id": "b05-28",
+        "label": "Tender AI Assistant"
+      }
+    ]
+  },
+  {
+    "id": "b06",
+    "name": "STORE",
+    "items": [
+      {
+        "id": "b06-01",
+        "label": "Store Dashboard",
+        "route": [
+          "Dashboard"
+        ]
+      },
+      {
+        "id": "b06-02",
+        "label": "Warehouse Management",
+        "route": [
+          "Inventory"
+        ]
+      },
+      {
+        "id": "b06-03",
+        "label": "Stock Management",
+        "route": [
+          "Inventory"
+        ]
+      },
+      {
+        "id": "b06-04",
+        "label": "Product Inventory",
+        "route": [
+          "Inventory"
+        ]
+      },
+      {
+        "id": "b06-05",
+        "label": "Stock Availability",
+        "route": [
+          "Inventory"
+        ]
+      },
+      {
+        "id": "b06-06",
+        "label": "Material Inward",
+        "route": [
+          "Goods receipts"
+        ]
+      },
+      {
+        "id": "b06-07",
+        "label": "Goods Receipt Note (GRN)",
+        "route": [
+          "Goods receipts"
+        ]
+      },
+      {
+        "id": "b06-08",
+        "label": "Quality Inspection",
+        "route": [
+          "Goods receipts"
+        ]
+      },
+      {
+        "id": "b06-09",
+        "label": "Material Outward",
+        "route": [
+          "Inventory",
+          "ops:Issue"
+        ]
+      },
+      {
+        "id": "b06-10",
+        "label": "Stock Reservation"
+      },
+      {
+        "id": "b06-11",
+        "label": "Material Issue",
+        "route": [
+          "Inventory",
+          "ops:Issue"
+        ]
+      },
+      {
+        "id": "b06-12",
+        "label": "Delivery Challan"
+      },
+      {
+        "id": "b06-13",
+        "label": "Dispatch Management",
+        "route": [
+          "Commercial cases",
+          "stage:Material dispatch"
+        ]
+      },
+      {
+        "id": "b06-14",
+        "label": "Delivery Tracking"
+      },
+      {
+        "id": "b06-15",
+        "label": "Stock Transfer",
+        "route": [
+          "Inventory"
+        ]
+      },
+      {
+        "id": "b06-16",
+        "label": "Branch Stock Transfer"
+      },
+      {
+        "id": "b06-17",
+        "label": "Material Return",
+        "route": [
+          "Inventory",
+          "ops:Return"
+        ]
+      },
+      {
+        "id": "b06-18",
+        "label": "Purchase Return"
+      },
+      {
+        "id": "b06-19",
+        "label": "Serial Number Tracking"
+      },
+      {
+        "id": "b06-20",
+        "label": "Barcode & QR Code",
+        "route": [
+          "IT assets",
+          "stickers"
+        ]
+      },
+      {
+        "id": "b06-21",
+        "label": "Damaged Stock"
+      },
+      {
+        "id": "b06-22",
+        "label": "Rejected Materials"
+      },
+      {
+        "id": "b06-23",
+        "label": "Scrap Management"
+      },
+      {
+        "id": "b06-24",
+        "label": "Stock Adjustment",
+        "route": [
+          "Inventory"
+        ]
+      },
+      {
+        "id": "b06-25",
+        "label": "Physical Stock Audit"
+      },
+      {
+        "id": "b06-26",
+        "label": "Inventory Valuation",
+        "route": [
+          "Inventory"
+        ]
+      },
+      {
+        "id": "b06-27",
+        "label": "Reorder Level"
+      },
+      {
+        "id": "b06-28",
+        "label": "Low Stock Alerts"
+      },
+      {
+        "id": "b06-29",
+        "label": "Store Approvals",
+        "route": [
+          "Approvals"
+        ]
+      },
+      {
+        "id": "b06-30",
+        "label": "Inventory Reports",
+        "route": [
+          "Reports",
+          "Inventory"
+        ]
+      },
+      {
+        "id": "b06-31",
+        "label": "Store AI Assistant"
+      }
+    ]
+  },
+  {
+    "id": "b07",
+    "name": "PURCHASE",
+    "items": [
+      {
+        "id": "b07-01",
+        "label": "Purchase Dashboard",
+        "route": [
+          "Dashboard"
+        ]
+      },
+      {
+        "id": "b07-02",
+        "label": "Purchase Requisition",
+        "route": [
+          "Purchase requests"
+        ]
+      },
+      {
+        "id": "b07-03",
+        "label": "Purchase Planning"
+      },
+      {
+        "id": "b07-04",
+        "label": "Vendor Management",
+        "route": [
+          "Vendors"
+        ]
+      },
+      {
+        "id": "b07-05",
+        "label": "Vendor Registration",
+        "route": [
+          "Vendors"
+        ]
+      },
+      {
+        "id": "b07-06",
+        "label": "Vendor Evaluation"
+      },
+      {
+        "id": "b07-07",
+        "label": "OEM & Distributor Management"
+      },
+      {
+        "id": "b07-08",
+        "label": "Request for Quotation (RFQ)",
+        "route": [
+          "Commercial cases",
+          "stage:Vendor RFQ"
+        ]
+      },
+      {
+        "id": "b07-09",
+        "label": "Vendor Quotations"
+      },
+      {
+        "id": "b07-10",
+        "label": "Quotation Comparison",
+        "route": [
+          "Commercial cases"
+        ]
+      },
+      {
+        "id": "b07-11",
+        "label": "Price Negotiation"
+      },
+      {
+        "id": "b07-12",
+        "label": "Vendor Selection"
+      },
+      {
+        "id": "b07-13",
+        "label": "Purchase Costing"
+      },
+      {
+        "id": "b07-14",
+        "label": "Purchase Approval",
+        "route": [
+          "Approvals"
+        ]
+      },
+      {
+        "id": "b07-15",
+        "label": "Purchase Orders",
+        "route": [
+          "Purchase orders"
+        ]
+      },
+      {
+        "id": "b07-16",
+        "label": "Purchase Order Amendments"
+      },
+      {
+        "id": "b07-17",
+        "label": "Order Confirmation"
+      },
+      {
+        "id": "b07-18",
+        "label": "Delivery Schedule",
+        "route": [
+          "Purchase orders",
+          "calendar"
+        ]
+      },
+      {
+        "id": "b07-19",
+        "label": "Order Tracking",
+        "route": [
+          "Purchase orders"
+        ]
+      },
+      {
+        "id": "b07-20",
+        "label": "Material Delivery Tracking"
+      },
+      {
+        "id": "b07-21",
+        "label": "GRN Tracking",
+        "route": [
+          "Goods receipts"
+        ]
+      },
+      {
+        "id": "b07-22",
+        "label": "Vendor Invoice Tracking"
+      },
+      {
+        "id": "b07-23",
+        "label": "Three-Way Invoice Matching"
+      },
+      {
+        "id": "b07-24",
+        "label": "Purchase Returns"
+      },
+      {
+        "id": "b07-25",
+        "label": "Vendor Payment Tracking"
+      },
+      {
+        "id": "b07-26",
+        "label": "Purchase Contracts"
+      },
+      {
+        "id": "b07-27",
+        "label": "Vendor Performance"
+      },
+      {
+        "id": "b07-28",
+        "label": "Purchase Reports",
+        "route": [
+          "Reports",
+          "Purchase orders"
+        ]
+      },
+      {
+        "id": "b07-29",
+        "label": "Purchase AI Assistant"
+      }
+    ]
+  },
+  {
+    "id": "b08",
+    "name": "OPERATIONS TEAM (OT)",
+    "items": [
+      {
+        "id": "b08-01",
+        "label": "Operations Dashboard",
+        "route": [
+          "Dashboard"
+        ]
+      },
+      {
+        "id": "b08-02",
+        "label": "Project Management",
+        "route": [
+          "Projects"
+        ]
+      },
+      {
+        "id": "b08-03",
+        "label": "Project Planning"
+      },
+      {
+        "id": "b08-04",
+        "label": "Project Work Orders"
+      },
+      {
+        "id": "b08-05",
+        "label": "Project BOM",
+        "route": [
+          "Commercial cases"
+        ]
+      },
+      {
+        "id": "b08-06",
+        "label": "Resource Allocation"
+      },
+      {
+        "id": "b08-07",
+        "label": "Engineer Allocation"
+      },
+      {
+        "id": "b08-08",
+        "label": "Engineer Scheduling",
+        "route": [
+          "Service visits",
+          "calendar"
+        ]
+      },
+      {
+        "id": "b08-09",
+        "label": "Task Management",
+        "route": [
+          "Tasks"
+        ]
+      },
+      {
+        "id": "b08-10",
+        "label": "Project Milestones"
+      },
+      {
+        "id": "b08-11",
+        "label": "Project Timeline",
+        "route": [
+          "Projects",
+          "calendar"
+        ]
+      },
+      {
+        "id": "b08-12",
+        "label": "Gantt Chart"
+      },
+      {
+        "id": "b08-13",
+        "label": "Project Dependencies"
+      },
+      {
+        "id": "b08-14",
+        "label": "Material Requirements",
+        "route": [
+          "Stock requests"
+        ]
+      },
+      {
+        "id": "b08-15",
+        "label": "Material Coordination",
+        "route": [
+          "Stock requests"
+        ]
+      },
+      {
+        "id": "b08-16",
+        "label": "Implementation Management",
+        "route": [
+          "Commercial cases",
+          "stage:OT implementation"
+        ]
+      },
+      {
+        "id": "b08-17",
+        "label": "Site Readiness"
+      },
+      {
+        "id": "b08-18",
+        "label": "Site Activities"
+      },
+      {
+        "id": "b08-19",
+        "label": "Daily Activity Reports",
+        "route": [
+          "Employee app",
+          "reports"
+        ]
+      },
+      {
+        "id": "b08-20",
+        "label": "Project Progress",
+        "route": [
+          "Reports",
+          "Projects"
+        ]
+      },
+      {
+        "id": "b08-21",
+        "label": "Project Budget Tracking"
+      },
+      {
+        "id": "b08-22",
+        "label": "Project Expenses"
+      },
+      {
+        "id": "b08-23",
+        "label": "Risk & Issue Management"
+      },
+      {
+        "id": "b08-24",
+        "label": "Change Requests"
+      },
+      {
+        "id": "b08-25",
+        "label": "Quality Assurance"
+      },
+      {
+        "id": "b08-26",
+        "label": "Installation Tracking",
+        "route": [
+          "Commercial cases",
+          "stage:OT implementation"
+        ]
+      },
+      {
+        "id": "b08-27",
+        "label": "Installation Certificates"
+      },
+      {
+        "id": "b08-28",
+        "label": "Customer Sign-Off",
+        "route": [
+          "Projects",
+          "ops:Handover"
+        ]
+      },
+      {
+        "id": "b08-29",
+        "label": "Project Handover",
+        "route": [
+          "Commercial cases"
+        ]
+      },
+      {
+        "id": "b08-30",
+        "label": "Project Closure",
+        "route": [
+          "Commercial cases",
+          "stage:Project closure"
+        ]
+      },
+      {
+        "id": "b08-31",
+        "label": "Operations Approvals",
+        "route": [
+          "Approvals"
+        ]
+      },
+      {
+        "id": "b08-32",
+        "label": "Operations Reports",
+        "route": [
+          "Reports",
+          "Projects"
+        ]
+      },
+      {
+        "id": "b08-33",
+        "label": "Operations AI Assistant"
+      }
+    ]
+  },
+  {
+    "id": "c01",
+    "name": "INTERNAL ASSET MANAGEMENT",
+    "items": [
+      {
+        "id": "c01-01",
+        "label": "Asset Dashboard",
+        "route": [
+          "IT assets"
+        ]
+      },
+      {
+        "id": "c01-02",
+        "label": "Asset Master",
+        "route": [
+          "IT assets"
+        ]
+      },
+      {
+        "id": "c01-03",
+        "label": "Asset Categories",
+        "route": [
+          "IT assets",
+          "Summary"
+        ]
+      },
+      {
+        "id": "c01-04",
+        "label": "IT Assets",
+        "route": [
+          "IT assets"
+        ]
+      },
+      {
+        "id": "c01-05",
+        "label": "Non-IT Assets"
+      },
+      {
+        "id": "c01-06",
+        "label": "Asset Registration",
+        "route": [
+          "IT assets",
+          "new"
+        ]
+      },
+      {
+        "id": "c01-07",
+        "label": "QR & Barcode Generation",
+        "route": [
+          "IT assets",
+          "stickers"
+        ]
+      },
+      {
+        "id": "c01-08",
+        "label": "Asset Allocation",
+        "route": [
+          "IT assets"
+        ]
+      },
+      {
+        "id": "c01-09",
+        "label": "Employee Assets",
+        "route": [
+          "IT assets"
+        ]
+      },
+      {
+        "id": "c01-10",
+        "label": "Asset Transfer",
+        "route": [
+          "IT assets"
+        ]
+      },
+      {
+        "id": "c01-11",
+        "label": "Branch Transfer",
+        "route": [
+          "IT assets"
+        ]
+      },
+      {
+        "id": "c01-12",
+        "label": "Asset Return"
+      },
+      {
+        "id": "c01-13",
+        "label": "Asset Maintenance",
+        "route": [
+          "IT assets"
+        ]
+      },
+      {
+        "id": "c01-14",
+        "label": "Software License Management",
+        "route": [
+          "IT assets",
+          "Licenses"
+        ]
+      },
+      {
+        "id": "c01-15",
+        "label": "Warranty & AMC",
+        "route": [
+          "AMC contracts"
+        ]
+      },
+      {
+        "id": "c01-16",
+        "label": "Asset Depreciation"
+      },
+      {
+        "id": "c01-17",
+        "label": "Asset Verification",
+        "route": [
+          "IT assets"
+        ]
+      },
+      {
+        "id": "c01-18",
+        "label": "Physical Asset Audit",
+        "route": [
+          "IT assets"
+        ]
+      },
+      {
+        "id": "c01-19",
+        "label": "Asset Disposal",
+        "route": [
+          "IT assets"
+        ]
+      },
+      {
+        "id": "c01-20",
+        "label": "Asset Approvals",
+        "route": [
+          "Approvals"
+        ]
+      },
+      {
+        "id": "c01-21",
+        "label": "Asset History",
+        "route": [
+          "IT assets"
+        ]
+      },
+      {
+        "id": "c01-22",
+        "label": "Asset Reports",
+        "route": [
+          "Reports",
+          "IT assets"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "c02",
+    "name": "PRODUCT & SERVICE MANAGEMENT",
+    "items": [
+      {
+        "id": "c02-01",
+        "label": "Catalog Dashboard",
+        "route": [
+          "Reports",
+          "Products"
+        ]
+      },
+      {
+        "id": "c02-02",
+        "label": "Product Master",
+        "route": [
+          "Products"
+        ]
+      },
+      {
+        "id": "c02-03",
+        "label": "Service Master",
+        "route": [
+          "Services"
+        ]
+      },
+      {
+        "id": "c02-04",
+        "label": "Product Categories"
+      },
+      {
+        "id": "c02-05",
+        "label": "Service Categories"
+      },
+      {
+        "id": "c02-06",
+        "label": "OEM Management"
+      },
+      {
+        "id": "c02-07",
+        "label": "Brand Management"
+      },
+      {
+        "id": "c02-08",
+        "label": "Product Specifications"
+      },
+      {
+        "id": "c02-09",
+        "label": "SKU Management"
+      },
+      {
+        "id": "c02-10",
+        "label": "Price List"
+      },
+      {
+        "id": "c02-11",
+        "label": "Service Rate Card"
+      },
+      {
+        "id": "c02-12",
+        "label": "BOM Templates"
+      },
+      {
+        "id": "c02-13",
+        "label": "Tax Classification"
+      },
+      {
+        "id": "c02-14",
+        "label": "Product Warranty"
+      },
+      {
+        "id": "c02-15",
+        "label": "Product Lifecycle"
+      }
+    ]
+  },
+  {
+    "id": "c03",
+    "name": "APPROVAL MANAGEMENT",
+    "items": [
+      {
+        "id": "c03-01",
+        "label": "Approval Dashboard",
+        "route": [
+          "Approvals"
+        ]
+      },
+      {
+        "id": "c03-02",
+        "label": "My Approvals",
+        "route": [
+          "Approvals",
+          "assigned"
+        ]
+      },
+      {
+        "id": "c03-03",
+        "label": "My Requests",
+        "route": [
+          "Approvals",
+          "own"
+        ]
+      },
+      {
+        "id": "c03-04",
+        "label": "Pending Approvals",
+        "route": [
+          "Approvals",
+          "pending"
+        ]
+      },
+      {
+        "id": "c03-05",
+        "label": "Department Approvals",
+        "route": [
+          "Approvals",
+          "department"
+        ]
+      },
+      {
+        "id": "c03-06",
+        "label": "Financial Approvals",
+        "route": [
+          "Approvals"
+        ]
+      },
+      {
+        "id": "c03-07",
+        "label": "Delegated Approvals"
+      },
+      {
+        "id": "c03-08",
+        "label": "Escalated Approvals"
+      },
+      {
+        "id": "c03-09",
+        "label": "Approval History",
+        "route": [
+          "Approvals"
+        ]
+      },
+      {
+        "id": "c03-10",
+        "label": "Approval Matrix",
+        "route": [
+          "Policies"
+        ]
+      },
+      {
+        "id": "c03-11",
+        "label": "Approval Limit Configuration",
+        "route": [
+          "Policies"
+        ]
+      },
+      {
+        "id": "c03-12",
+        "label": "Approval Rule Builder",
+        "route": [
+          "Policies"
+        ]
+      },
+      {
+        "id": "c03-13",
+        "label": "Workflow Designer",
+        "route": [
+          "Policies"
+        ]
+      },
+      {
+        "id": "c03-14",
+        "label": "Approval Simulation",
+        "route": [
+          "Approval simulation"
+        ]
+      },
+      {
+        "id": "c03-15",
+        "label": "Approval Audit",
+        "route": [
+          "Approvals"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "c04",
+    "name": "AI AGENT MANAGEMENT",
+    "items": [
+      {
+        "id": "c04-01",
+        "label": "AI Dashboard"
+      },
+      {
+        "id": "c04-02",
+        "label": "AI Workspace"
+      },
+      {
+        "id": "c04-03",
+        "label": "AI Agent Directory"
+      },
+      {
+        "id": "c04-04",
+        "label": "Create AI Agent"
+      },
+      {
+        "id": "c04-05",
+        "label": "Department AI Agents"
+      },
+      {
+        "id": "c04-06",
+        "label": "OpenAI Configuration"
+      },
+      {
+        "id": "c04-07",
+        "label": "ChatGPT Integration"
+      },
+      {
+        "id": "c04-08",
+        "label": "Microsoft Copilot"
+      },
+      {
+        "id": "c04-09",
+        "label": "Microsoft AI Agents"
+      },
+      {
+        "id": "c04-10",
+        "label": "MCP Servers"
+      },
+      {
+        "id": "c04-11",
+        "label": "AI Tools"
+      },
+      {
+        "id": "c04-12",
+        "label": "Knowledge Sources"
+      },
+      {
+        "id": "c04-13",
+        "label": "AI Permissions"
+      },
+      {
+        "id": "c04-14",
+        "label": "Human Approval Rules"
+      },
+      {
+        "id": "c04-15",
+        "label": "Agent Execution History"
+      },
+      {
+        "id": "c04-16",
+        "label": "Token Usage"
+      },
+      {
+        "id": "c04-17",
+        "label": "AI Cost Management"
+      },
+      {
+        "id": "c04-18",
+        "label": "AI Audit Logs"
+      }
+    ]
+  },
+  {
+    "id": "c05",
+    "name": "CUSTOMER PORTAL",
+    "items": [
+      {
+        "id": "c05-01",
+        "label": "Customer Dashboard",
+        "route": [
+          ""
+        ]
+      },
+      {
+        "id": "c05-02",
+        "label": "My Quotations"
+      },
+      {
+        "id": "c05-03",
+        "label": "My Orders",
+        "route": [
+          "Sales orders"
+        ]
+      },
+      {
+        "id": "c05-04",
+        "label": "My Projects"
+      },
+      {
+        "id": "c05-05",
+        "label": "My Invoices",
+        "route": [
+          "Invoices"
+        ]
+      },
+      {
+        "id": "c05-06",
+        "label": "My Payments"
+      },
+      {
+        "id": "c05-07",
+        "label": "Support Tickets",
+        "route": [
+          "Tickets"
+        ]
+      },
+      {
+        "id": "c05-08",
+        "label": "Service Requests",
+        "route": [
+          "@request"
+        ]
+      },
+      {
+        "id": "c05-09",
+        "label": "AMC Contracts",
+        "route": [
+          "AMC contracts"
+        ]
+      },
+      {
+        "id": "c05-10",
+        "label": "Warranty Details"
+      },
+      {
+        "id": "c05-11",
+        "label": "Service Reports",
+        "route": [
+          "Service visits"
+        ]
+      },
+      {
+        "id": "c05-12",
+        "label": "Documents"
+      },
+      {
+        "id": "c05-13",
+        "label": "Customer Feedback",
+        "route": [
+          "Tickets"
+        ]
+      },
+      {
+        "id": "c05-14",
+        "label": "Notifications",
+        "route": [
+          "@notices"
+        ]
+      },
+      {
+        "id": "c05-15",
+        "label": "My Profile",
+        "route": [
+          "@profile"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "c06",
+    "name": "VENDOR PORTAL",
+    "items": [
+      {
+        "id": "c06-01",
+        "label": "Vendor Dashboard",
+        "route": [
+          ""
+        ]
+      },
+      {
+        "id": "c06-02",
+        "label": "RFQ Opportunities",
+        "route": [
+          "Purchase requests"
+        ]
+      },
+      {
+        "id": "c06-03",
+        "label": "Submit Quotations",
+        "route": [
+          "@request"
+        ]
+      },
+      {
+        "id": "c06-04",
+        "label": "My Quotations",
+        "route": [
+          "Quotations"
+        ]
+      },
+      {
+        "id": "c06-05",
+        "label": "Purchase Orders",
+        "route": [
+          "Purchase orders"
+        ]
+      },
+      {
+        "id": "c06-06",
+        "label": "Delivery Schedule",
+        "route": [
+          "@delivery"
+        ]
+      },
+      {
+        "id": "c06-07",
+        "label": "Delivery Updates"
+      },
+      {
+        "id": "c06-08",
+        "label": "Invoice Submission"
+      },
+      {
+        "id": "c06-09",
+        "label": "Payment Status"
+      },
+      {
+        "id": "c06-10",
+        "label": "Purchase Returns"
+      },
+      {
+        "id": "c06-11",
+        "label": "Vendor Documents"
+      },
+      {
+        "id": "c06-12",
+        "label": "Communication"
+      },
+      {
+        "id": "c06-13",
+        "label": "Notifications",
+        "route": [
+          "@notices"
+        ]
+      },
+      {
+        "id": "c06-14",
+        "label": "Company Profile"
+      }
+    ]
+  },
+  {
+    "id": "c07",
+    "name": "REPORTS & BUSINESS INTELLIGENCE",
+    "items": [
+      {
+        "id": "c07-01",
+        "label": "Analytics Dashboard",
+        "route": [
+          "Dashboard"
+        ]
+      },
+      {
+        "id": "c07-02",
+        "label": "Executive Reports",
+        "route": [
+          "Reports"
+        ]
+      },
+      {
+        "id": "c07-03",
+        "label": "Department Reports",
+        "route": [
+          "Reports"
+        ]
+      },
+      {
+        "id": "c07-04",
+        "label": "Financial Reports",
+        "route": [
+          "Reports",
+          "Invoices"
+        ]
+      },
+      {
+        "id": "c07-05",
+        "label": "Sales Reports",
+        "route": [
+          "Reports",
+          "Leads"
+        ]
+      },
+      {
+        "id": "c07-06",
+        "label": "Support Reports",
+        "route": [
+          "Reports",
+          "Tickets"
+        ]
+      },
+      {
+        "id": "c07-07",
+        "label": "Purchase Reports",
+        "route": [
+          "Reports",
+          "Purchase orders"
+        ]
+      },
+      {
+        "id": "c07-08",
+        "label": "Inventory Reports",
+        "route": [
+          "Reports",
+          "Inventory"
+        ]
+      },
+      {
+        "id": "c07-09",
+        "label": "Project Reports",
+        "route": [
+          "Reports",
+          "Projects"
+        ]
+      },
+      {
+        "id": "c07-10",
+        "label": "HR Reports",
+        "route": [
+          "Reports",
+          "Recruitment"
+        ]
+      },
+      {
+        "id": "c07-11",
+        "label": "Asset Reports",
+        "route": [
+          "Reports",
+          "IT assets"
+        ]
+      },
+      {
+        "id": "c07-12",
+        "label": "Approval Reports",
+        "route": [
+          "Approvals",
+          "report"
+        ]
+      },
+      {
+        "id": "c07-13",
+        "label": "Custom Report Builder"
+      },
+      {
+        "id": "c07-14",
+        "label": "Dashboard Builder"
+      },
+      {
+        "id": "c07-15",
+        "label": "Scheduled Reports"
+      },
+      {
+        "id": "c07-16",
+        "label": "Report Export",
+        "route": [
+          "Reports"
+        ]
+      }
+    ]
+  }
+]

@@ -1,0 +1,95 @@
+"""Run in a fresh interpreter with local Docker Postgres. No access to the live workspace."""
+import json,unittest,secrets,os,base64,uuid
+from pathlib import Path
+from sqlalchemy import create_engine,text
+from fastapi.testclient import TestClient
+
+class Tenants(unittest.TestCase):
+    def test_boundaries(self):
+        pwd=Path(".env").read_text().split("POSTGRES_PASSWORD=")[1].splitlines()[0]
+        url=f"postgresql+pg8000://laya:{pwd}@127.0.0.1:{os.getenv('QA_PG_PORT',os.getenv('CRM_DB_PORT','15432'))}/"
+        engine=create_engine(url+"postgres",isolation_level="AUTOCOMMIT")
+        dbname="qa_t_"+uuid.uuid4().hex
+        with engine.connect() as c:c.execute(text("create database "+dbname))
+        def cleanup():
+            with engine.connect() as c:c.execute(text("drop database "+dbname))
+        self.addCleanup(cleanup)
+        key=secrets.token_urlsafe()
+        os.environ.update(DATABASE_URL=url+dbname,CRM_TENANCY="1",CRM_BOOTSTRAP=key)
+        os.environ.pop("CRM_SMTP",None)
+        from . import main as m
+        assert m.engine.url.database==dbname
+        self.addCleanup(m.engine.dispose)
+        def client():
+            return TestClient(m.app,headers={"x-laya":"web"})
+        def call(c,path,data=None,code=200,method=None):
+            r=c.request(method or ("GET" if data is None else "POST"),"/api/v1/"+path,json=data)
+            self.assertEqual(r.status_code,code,path+str(r.text[:160]) if r.status_code!=code else path)
+            return r.json()
+        admin=client()
+        cred=dict(email="ops@example.org",password="isolated-pass-123")
+        call(admin,"platform/bootstrap",dict(cred,key="bad"),403)
+        call(admin,"platform/bootstrap",dict(cred,key=key))
+        call(admin,"platform/bootstrap",dict(cred,key=key),410)
+        call(admin,"platform/login",cred)
+        call(admin,"workspace",code=401)
+        owners=[];directors=[]
+        for k in ["one","two"]:
+            x=client()
+            info=call(admin,"platform/invite",{"name":k})
+            self.assertNotIn("token",info)
+            with m.Session(m.engine) as db:
+                encrypted=db.execute(text("select payload from laya_control.outbox where dedup=:d"),dict(d="registration/"+info["request"])).scalar_one()
+                message=json.loads(m.tenancy.delivery.unseal(encrypted))
+                self.assertEqual(message["to"],m.tenancy.delivery.SENDER)
+                ticket={"token":message["body"].split()[-1]}
+            opts=call(x,"registration/open",dict(ticket,name=k))
+            cfg=dict(**ticket,profile=dict(legal=k,display=k,slug=k,code=k,first="Admin",last="Test",username="qa",branch="HQ",department="Sales",primary="#ed1f07"),business={},branches=[dict(name="HQ",code="HQ")],departments=opts["departments"],modules=opts["modules"],step=7)
+            call(x,"registration/draft",cfg)
+            self.assertEqual(call(x,"registration/open",dict(ticket,name=k))["draft"]["profile"]["slug"],k)
+            data=dict(**cfg,password=cred["password"],confirmation=True,files=[base64.b64encode(b"%PDF-test").decode()])
+            if k=="two":
+                for field in ("slug","code"):
+                    call(x,"registration/launch",dict(data,profile={**cfg["profile"],field:"one"}),409)
+            call(x,"registration/launch",dict(data,files=["bad"]),422)
+            self.assertEqual(len(call(admin,"platform")["companies"]),len(owners))
+            self.assertEqual(call(x,"registration/launch",data),call(x,"registration/launch",data))
+            self.assertEqual(call(x,"branding/"+k)["display"],k)
+            call(x,"company-login",dict(cred,workspace=k,email=m.tenancy.delivery.SENDER))
+            owners.append(x)
+            a=call(x,"workspace")
+            self.assertEqual(a["user"]["role"],"Company CRM Administrator")
+            self.assertEqual(a["records"],[])
+            call(x,"reviews",code=403)
+            md=dict(name="Director",branch="HQ",department="Sales",role="MD",password="isolated-md-123",email="md@example.org")
+            call(x,"employees",md)
+            d=client()
+            call(d,"company-login",dict(email=md["email"],password=md["password"],workspace=k))
+            directors.append(d)
+            owner=call(d,"workspace")["user"]["id"]
+            call(d,"records",dict(kind="Tasks",title="private-"+k,owner=owner,stage="Open"))
+        a,b=directors
+        record=call(a,"workspace")["records"][0]
+        self.assertEqual(len(call(b,"workspace")["records"]),1)
+        self.assertNotIn("private-one",b.get("/api/v1/export/Tasks").text)
+        call(b,"records/"+str(record["id"]),dict(kind="Tasks",title="denied",stage="Open",owner=call(b,"workspace")["user"]["id"],version=1),404,"PUT")
+        cfg=call(owners[0],"company")
+        file=cfg["documents"][0]["id"]
+        call(owners[1],"company/files/"+str(file),code=404)
+        v=cfg["config"]
+        call(owners[0],"company",dict(profile=v["profile"],business={},modules=[],revision=1),method="PUT")
+        more=dict(profile=v["profile"],business={},modules=[],revision=2,department="Quality",branch={"name":"West","code":"WEST"})
+        call(owners[0],"company",more,method="PUT")
+        call(owners[0],"company",more,409,"PUT")
+        self.assertIn(["West","Quality","General"],call(owners[0],"organization")["units"])
+        self.assertNotIn("Quality",call(owners[1],"organization")["departments"])
+        call(client(),"company-login",dict(cred,email="qa",workspace="one"))
+        self.assertFalse(call(a,"workspace")["records"])
+        call(a,"export/Tasks",code=403)
+        call(admin,"platform/status/one",dict(status="Suspended"))
+        call(a,"workspace",code=401)
+        self.assertEqual(call(b,"workspace")["records"][0]["title"],"private-two")
+        with m.engine.connect() as c:
+            self.assertEqual(c.scalar(text("select count(*) from public.employees")),0)
+            self.assertEqual(c.scalar(text("select count(*) from pg_tables where schemaname='laya_shared' and not rowsecurity")),0)
+

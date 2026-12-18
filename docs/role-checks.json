@@ -1,0 +1,454 @@
+{
+  "organizations": [
+    "cedar",
+    "ocean"
+  ],
+  "perOrganization": {
+    "Customers": 50,
+    "Vendors": 30,
+    "Products": 200,
+    "Services": 40,
+    "Leads": 100,
+    "Opportunities": 50,
+    "Quotations": 60,
+    "Sales orders": 30,
+    "Purchase requests": 50,
+    "Purchase orders": 30,
+    "Goods receipts": 30,
+    "Inventory": 100,
+    "Stock requests": 40,
+    "Projects": 20,
+    "Invoices": 50,
+    "Receivables": 40,
+    "IT assets": 150,
+    "AMC contracts": 25,
+    "FMS contracts": 10,
+    "Tickets": 200,
+    "Service visits": 55,
+    "Tasks": 100,
+    "Tenders": 10,
+    "Expenses": 100,
+    "Leave requests": 50,
+    "Payroll": 150,
+    "Recruitment": 15,
+    "Offboarding": 5
+  },
+  "checks": [
+    {
+      "role": "Platform Super Admin",
+      "checks": [
+        "bootstrap",
+        "login",
+        "directory",
+        "logout",
+        "denied after logout"
+      ]
+    },
+    {
+      "role": "Organization Admin",
+      "checks": [
+        "login",
+        "workspace",
+        "tenant filtering",
+        "platform denial",
+        "monthly hours and 50 payroll rows",
+        "app roster",
+        "business denial",
+        "logout",
+        "denied after logout"
+      ]
+    },
+    {
+      "role": "Organization Owner",
+      "checks": [
+        "login",
+        "workspace",
+        "tenant filtering",
+        "platform denial",
+        "related record creation",
+        "cross-tenant source denial",
+        "module list",
+        "employee app",
+        "app management denial",
+        "task creation",
+        "logout",
+        "denied after logout"
+      ]
+    },
+    {
+      "role": "CEO or Managing Director",
+      "checks": [
+        "login",
+        "workspace",
+        "tenant filtering",
+        "platform denial",
+        "module list",
+        "employee app",
+        "app management denial",
+        "task creation",
+        "logout",
+        "denied after logout"
+      ]
+    },
+    {
+      "role": "Sales Manager",
+      "checks": [
+        "login",
+        "workspace",
+        "tenant filtering",
+        "platform denial",
+        "module list",
+        "employee app",
+        "app management denial",
+        "task creation",
+        "logout",
+        "denied after logout"
+      ]
+    },
+    {
+      "role": "Sales Executive",
+      "checks": [
+        "login",
+        "workspace",
+        "tenant filtering",
+        "platform denial",
+        "module list",
+        "employee app",
+        "app management denial",
+        "task creation",
+        "logout",
+        "denied after logout"
+      ]
+    },
+    {
+      "role": "Pre-Sales Engineer",
+      "checks": [
+        "login",
+        "workspace",
+        "tenant filtering",
+        "platform denial",
+        "module list",
+        "employee app",
+        "app management denial",
+        "task creation",
+        "logout",
+        "denied after logout"
+      ]
+    },
+    {
+      "role": "Purchase Manager",
+      "checks": [
+        "login",
+        "workspace",
+        "tenant filtering",
+        "platform denial",
+        "module list",
+        "employee app",
+        "app management denial",
+        "task creation",
+        "logout",
+        "denied after logout"
+      ]
+    },
+    {
+      "role": "Purchase Executive",
+      "checks": [
+        "login",
+        "workspace",
+        "tenant filtering",
+        "platform denial",
+        "module list",
+        "employee app",
+        "app management denial",
+        "task creation",
+        "logout",
+        "denied after logout"
+      ]
+    },
+    {
+      "role": "Inventory Manager",
+      "checks": [
+        "login",
+        "workspace",
+        "tenant filtering",
+        "platform denial",
+        "module list",
+        "employee app",
+        "app management denial",
+        "task creation",
+        "logout",
+        "denied after logout"
+      ]
+    },
+    {
+      "role": "Store Executive",
+      "checks": [
+        "login",
+        "workspace",
+        "tenant filtering",
+        "platform denial",
+        "module list",
+        "employee app",
+        "app management denial",
+        "task creation",
+        "logout",
+        "denied after logout"
+      ]
+    },
+    {
+      "role": "Project Manager",
+      "checks": [
+        "login",
+        "workspace",
+        "tenant filtering",
+        "platform denial",
+        "module list",
+        "employee app",
+        "app management denial",
+        "task creation",
+        "logout",
+        "denied after logout"
+      ]
+    },
+    {
+      "role": "Project Engineer",
+      "checks": [
+        "login",
+        "workspace",
+        "tenant filtering",
+        "platform denial",
+        "module list",
+        "employee app",
+        "app management denial",
+        "task creation",
+        "logout",
+        "denied after logout"
+      ]
+    },
+    {
+      "role": "Service Manager",
+      "checks": [
+        "login",
+        "workspace",
+        "tenant filtering",
+        "platform denial",
+        "module list",
+        "employee app",
+        "app management denial",
+        "task creation",
+        "logout",
+        "denied after logout"
+      ]
+    },
+    {
+      "role": "Help Desk Executive",
+      "checks": [
+        "login",
+        "workspace",
+        "tenant filtering",
+        "platform denial",
+        "module list",
+        "employee app",
+        "app management denial",
+        "task creation",
+        "logout",
+        "denied after logout"
+      ]
+    },
+    {
+      "role": "Field Support Engineer",
+      "checks": [
+        "login",
+        "workspace",
+        "tenant filtering",
+        "platform denial",
+        "module list",
+        "employee app",
+        "app management denial",
+        "task creation",
+        "logout",
+        "denied after logout"
+      ]
+    },
+    {
+      "role": "Remote Support Engineer",
+      "checks": [
+        "login",
+        "workspace",
+        "tenant filtering",
+        "platform denial",
+        "module list",
+        "employee app",
+        "app management denial",
+        "task creation",
+        "logout",
+        "denied after logout"
+      ]
+    },
+    {
+      "role": "Resident Engineer",
+      "checks": [
+        "login",
+        "workspace",
+        "tenant filtering",
+        "platform denial",
+        "module list",
+        "employee app",
+        "app management denial",
+        "task creation",
+        "logout",
+        "denied after logout"
+      ]
+    },
+    {
+      "role": "Finance Manager",
+      "checks": [
+        "login",
+        "workspace",
+        "tenant filtering",
+        "platform denial",
+        "module list",
+        "employee app",
+        "app management denial",
+        "task creation",
+        "logout",
+        "denied after logout"
+      ]
+    },
+    {
+      "role": "Accountant",
+      "checks": [
+        "login",
+        "workspace",
+        "tenant filtering",
+        "platform denial",
+        "module list",
+        "employee app",
+        "app management denial",
+        "task creation",
+        "logout",
+        "denied after logout"
+      ]
+    },
+    {
+      "role": "HR Manager",
+      "checks": [
+        "login",
+        "workspace",
+        "tenant filtering",
+        "platform denial",
+        "module list",
+        "employee app",
+        "app management denial",
+        "task creation",
+        "logout",
+        "denied after logout"
+      ]
+    },
+    {
+      "role": "HR Executive",
+      "checks": [
+        "login",
+        "workspace",
+        "tenant filtering",
+        "platform denial",
+        "module list",
+        "employee app",
+        "app management denial",
+        "task creation",
+        "logout",
+        "denied after logout"
+      ]
+    },
+    {
+      "role": "Payroll Administrator",
+      "checks": [
+        "login",
+        "workspace",
+        "tenant filtering",
+        "platform denial",
+        "module list",
+        "employee app",
+        "app management denial",
+        "task creation",
+        "logout",
+        "denied after logout"
+      ]
+    },
+    {
+      "role": "Reporting Manager",
+      "checks": [
+        "login",
+        "workspace",
+        "tenant filtering",
+        "platform denial",
+        "module list",
+        "employee app",
+        "app management denial",
+        "task creation",
+        "logout",
+        "denied after logout"
+      ]
+    },
+    {
+      "role": "Employee",
+      "checks": [
+        "login",
+        "workspace",
+        "tenant filtering",
+        "platform denial",
+        "module list",
+        "employee app",
+        "app management denial",
+        "task creation",
+        "logout",
+        "denied after logout"
+      ]
+    },
+    {
+      "role": "Customer",
+      "checks": [
+        "login",
+        "workspace",
+        "tenant filtering",
+        "platform denial",
+        "own records",
+        "submission",
+        "restricted fields",
+        "directory, app and export denied",
+        "logout",
+        "denied after logout"
+      ]
+    },
+    {
+      "role": "Vendor",
+      "checks": [
+        "login",
+        "workspace",
+        "tenant filtering",
+        "platform denial",
+        "own records",
+        "submission",
+        "restricted fields",
+        "directory, app and export denied",
+        "logout",
+        "denied after logout"
+      ]
+    },
+    {
+      "role": "Auditor",
+      "checks": [
+        "login",
+        "workspace",
+        "tenant filtering",
+        "platform denial",
+        "module list",
+        "employee app",
+        "app management denial",
+        "create denied",
+        "logout",
+        "denied after logout"
+      ]
+    }
+  ]
+}

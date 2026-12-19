@@ -63,6 +63,19 @@ try:
             os.environ.pop("LAYA_DEMO_PASSWORD", None),
             commercial="laya-commercial" in sys.argv,
         )
+    if os.getenv("QA_TEAM_ACTIVITY") == "1" and "laya-demo" in sys.argv:
+        from .enterprise_fixture import guard
+        from backend.main import Session
+        from backend.tenancy import enter, sql
+        guard()
+        with Session(engine) as db:
+            enter(db, sql(db, "select id from laya_control.tenants where code='layatech-demo'").scalar_one())
+            sql(db, """update employees set branch='Head Office', department='Support', team='Field',
+                role=case when login_alias='servicemanager' then 'Team Leader' else 'Team Member' end
+                where login_alias in ('servicemanager','support','employee')""")
+            sql(db, """delete from profile_assignments where employee in
+                (select id from employees where login_alias in ('servicemanager','support'))""")
+            db.commit()
     if os.getenv("DASHBOARD_DEMO_PASSWORD") and "laya-demo" in sys.argv:
         from .dashboard_demo import seed
         seed()

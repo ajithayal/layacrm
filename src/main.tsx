@@ -1,3 +1,4 @@
+import { TeamActivity } from './TeamActivity'
 import { Projects } from './Projects'
 import { EmployeeSpace, StaffInbox } from './EmployeeSpace'
 import { EmployeeDesk, employeeIcons } from './EmployeeDesk'
@@ -502,6 +503,7 @@ function Choices({
   )
 }
 function Editor({
+  assignedTo,
   onSaved,
   origin,
   data,
@@ -514,6 +516,7 @@ function Editor({
   kind: string
   item?: Item
   origin?: Item
+  assignedTo?: number
   onSaved: () => void
   close: () => void
   refresh: () => Promise<void>
@@ -756,7 +759,7 @@ function Editor({
                   <select
                     disabled={!actions.includes('Assign')}
                     name="owner"
-                    defaultValue={item?.owner || data.user.id}
+                    defaultValue={item?.owner || assignedTo || data.user.id}
                   >
                     {data.staff
                       .filter(
@@ -968,6 +971,7 @@ function Home({
   const [editor, edit] = useState<{
     kind: string
     item?: Item
+    assignedTo?: number
     origin?: Item
     center?: boolean
     resume?: boolean
@@ -1761,8 +1765,16 @@ function Home({
                   refresh={refresh}
                 />
               )}
-              {page === 'Projects' ||
-              (data.employeePortalOnly && view === 'projectBoard') ? (
+              {page === 'Team activity' ? (
+                <TeamActivity
+                  data={data}
+                  refresh={refresh}
+                  search={search}
+                  assign={(assignedTo) => edit({ kind: 'Tasks', assignedTo })}
+                  open={(item) => begin('Tasks', item)}
+                />
+              ) : page === 'Projects' ||
+                (data.employeePortalOnly && view === 'projectBoard') ? (
                 <Projects
                   notice={projectNotice}
                   notify={setProjectNotice}

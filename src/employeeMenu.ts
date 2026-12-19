@@ -86,6 +86,9 @@ export function employeeMenu(data: Workspace, pages: string[]): MenuGroup[] {
     ]),
     group('todos', 'Todo & Task Management', [
       tasks('My Todo List'),
+      ...(pages.includes('Team activity')
+        ? [reg('Team activity', 'Team activity')]
+        : []),
       create('Create Todo', 'Tasks'),
       desk('Assigned Tasks', 'allTasks'),
       desk('Pending Tasks', 'Open'),

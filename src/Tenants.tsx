@@ -1309,6 +1309,7 @@ export default function Entry({ refresh }: { refresh: () => Promise<void> }) {
     terms: 'Terms of use',
     organization: 'Create new organization',
   }
+  const acceptsUsername = mode === 'platform' || (mode === 'login' && !!signInWorkspace.trim())
   function move(m: string) {
     go(m)
     fail('')
@@ -1649,16 +1650,19 @@ export default function Entry({ refresh }: { refresh: () => Promise<void> }) {
                 </label>
               ) : (
                 <label>
-                  {mode === 'login' && workspace
-                    ? 'Email or administrator username'
-                    : 'Email address'}
+                  {acceptsUsername ? 'Email or username' : 'Email address'}
                   <input
                     name="email"
-                    type={mode === 'login' && workspace ? 'text' : 'email'}
-                    autoComplete="email"
+                    type={acceptsUsername ? 'text' : 'email'}
+                    autoComplete={acceptsUsername ? 'username' : 'email'}
+                    autoCapitalize="none"
+                    spellCheck={false}
                     required
                   />
                 </label>
+              )}
+              {mode === 'platform' && (
+                <small>Use the platform email or username admin. For CRM Projects, go back to workspace sign-in.</small>
               )}
               {auth && (
                 <label>

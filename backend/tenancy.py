@@ -88,6 +88,10 @@ class Identity(Address):
     otp:str=""
     newPassword:SecretStr|None=None
 
+class PlatformLogin(Identity):
+    # Only login accepts the single platform account's username.
+    email:str=Field(min_length=1,max_length=250)
+
 def bootstrap_key():
     return os.getenv("CRM_BOOTSTRAP") or (KEY.read_text().strip() if KEY.exists() else "")
 
@@ -146,9 +150,9 @@ def complete_password_change(db, identity, data, employee=None, tid=None):
     return True
 
 @app.post("/api/v1/platform/login")
-def platform_login(data:Identity,request:Request,response:Response,db=Depends(control)):
+def platform_login(data:PlatformLogin,request:Request,response:Response,db=Depends(control)):
     limit(request,"platform")
-    candidate=sql(db,"select password from laya_control.platform where email=:e for update",e=data.email.lower()).first()
+    candidate=sql(db,"select password from laya_control.platform where id=1 and (email=:e or :e='admin') for update",e=data.email.lower()).first()
     saas.authenticate(db,'platform/1' if candidate else 'platform/unknown',matches(candidate,data),data.otp)
     if not complete_password_change(db,"platform/1",data):
         db.commit()

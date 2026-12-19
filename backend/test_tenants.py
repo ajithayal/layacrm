@@ -32,6 +32,11 @@ class Tenants(unittest.TestCase):
         call(admin,"platform/bootstrap",dict(cred,key=key))
         call(admin,"platform/bootstrap",dict(cred,key=key),410)
         call(admin,"platform/login",cred)
+        alias=client()
+        call(alias,"platform/login",dict(cred,email=" Admin "))
+        call(alias,"workspace",code=401)
+        call(alias,"platform/logout",{})
+        call(client(),"platform/bootstrap",dict(cred,email="admin",key=key),422)
         call(admin,"workspace",code=401)
         owners=[];directors=[]
         for k in ["one","two"]:

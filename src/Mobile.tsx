@@ -265,9 +265,8 @@ export function Mobile({
       .map((value) => String(value).padStart(2, '0'))
       .join(':')
   }
-  const widget: AttendanceWidgetProps | undefined = v?.features.includes(
-    'Attendance',
-  )
+  const widget: AttendanceWidgetProps | undefined =
+    !admin && v?.features?.includes('Attendance')
     ? {
         now,
         started: isCurrentShift ? Date.parse(started.at) : undefined,

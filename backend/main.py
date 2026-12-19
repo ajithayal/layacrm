@@ -498,7 +498,7 @@ if tenancy.ENABLED:
     assets.migrate(engine)
     asset_profiles.migrate(engine)
     asset_profiles.connect()
-from . import record_import, menu_shortcuts, people_settings, employee_leave, employee_space
+from . import record_import, menu_shortcuts, people_settings, employee_leave, employee_space, team_activity
 
 if tenancy.ENABLED:
     with engine.begin() as conn:

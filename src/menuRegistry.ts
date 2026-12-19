@@ -65,6 +65,7 @@ const groups = [
     name: 'Projects & service',
     pages: [
       'Projects',
+      'Team activity',
       'Tasks',
       'Tickets',
       'Service visits',
@@ -119,6 +120,12 @@ export function workspacePages(data: Workspace) {
   const assetOnly = data.user.role === 'Asset Manager'
   const has = (page: string, action: string) =>
     data.permissions[page]?.includes(action)
+  if (
+    data.company &&
+    ['Team Leader', 'Team Member'].includes(data.user.role) &&
+    has('Tasks', 'View')
+  )
+    records.push('Team activity')
   if (assetOnly) return [...records, 'Menu directory']
   if (data.employeePortalOnly)
     return [
@@ -134,6 +141,7 @@ export function workspacePages(data: Workspace) {
       ...records.filter((kind) =>
         [
           'Tasks',
+          'Team activity',
           'Projects',
           'Tickets',
           'Service visits',

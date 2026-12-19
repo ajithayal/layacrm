@@ -1,0 +1,111 @@
+.teamActivity {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.teamActivity .card {
+  margin: 0;
+  min-width: 0;
+}
+.teamActivity small {
+  display: block;
+  color: var(--muted);
+  margin-top: 4px;
+}
+.teamActivity h2 {
+  font-size: 17px;
+  margin: 0;
+}
+.teamBar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.teamBar > :first-child {
+  margin-inline-end: auto;
+}
+.teamBar label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+}
+.teamBar select {
+  width: auto;
+  max-width: 100%;
+}
+.teamMetrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+}
+.teamMetrics strong {
+  display: block;
+  font-size: 26px;
+}
+.teamMetrics svg {
+  float: right;
+}
+.teamScroll {
+  overflow: auto;
+  margin-top: 16px;
+}
+.teamScroll table {
+  min-width: 700px;
+}
+.teamActivity .teamLine {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  align-items: center;
+  border-top: 1px solid var(--border);
+  padding: 14px 0;
+  margin-top: 10px;
+  overflow-wrap: anywhere;
+}
+.teamLine p,
+.teamLine > small {
+  grid-column: 1/-1;
+  margin: 0;
+}
+.teamLine button {
+  justify-self: start;
+  text-align: start;
+  white-space: normal;
+}
+.teamLine b {
+  color: #078674;
+  font-size: 13px;
+}
+.teamActivity .late,
+.teamActivity [role='alert'] {
+  color: #dc4332;
+}
+.teamActivity dialog form {
+  display: grid;
+  gap: 12px;
+}
+.teamActivity dialog label {
+  margin: 0;
+  min-width: 0;
+}
+.teamActivity dialog :is(input, select, textarea) {
+  width: 100%;
+  min-width: 0;
+}
+@media (max-width: 700px) {
+  .teamActivity .teamLine {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .teamBar > div {
+    width: 100%;
+  }
+  .teamActivity .card {
+    padding: 14px;
+  }
+  .teamBar label {
+    flex-wrap: wrap;
+  }
+}

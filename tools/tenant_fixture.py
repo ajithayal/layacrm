@@ -63,6 +63,29 @@ try:
             os.environ.pop("LAYA_DEMO_PASSWORD", None),
             commercial="laya-commercial" in sys.argv,
         )
+    if os.getenv("QA_ITSM") == "1" and "laya-demo" in sys.argv:
+        from .enterprise_fixture import guard
+        from backend.main import Session, Record, now
+        from backend.tenancy import enter, sql
+        import json
+        guard()
+        with Session(engine) as db:
+            enter(db, sql(db,"select id from laya_control.tenants where code='layatech-demo'").scalar_one())
+            employee = sql(db,"select id,name from employees where login_alias='employee'").one()
+            owner = sql(db,"select id from employees where login_alias='support'").scalar_one()
+            device = Record(kind="IT assets",owner=owner,title="QA monitor",stage="Assigned",created=now())
+            db.add(device)
+            db.flush()
+            sql(db,"""update records set asset=cast(:asset as jsonb),asset_profile=cast(:profile as jsonb)
+                where id=:id""", id=device.id,
+                asset=json.dumps(dict(mode="Device",type="Monitor",custodian=employee.name,tag="QA-ITSM-01")),
+                profile=json.dumps(dict(facts=dict(employeeId=str(employee.id)))))
+            second = Record(kind="IT assets",owner=owner,title="QA spare",stage="In stock",created=now())
+            db.add(second)
+            db.flush()
+            sql(db,"update records set asset=cast(:a as jsonb),asset_key=:key where id=:id",
+                id=second.id,key=uuid.uuid4(),a=json.dumps(dict(mode="Device",type="Monitor",tag="QA-STOCK")))
+            db.commit()
     if os.getenv("QA_TEAM_ACTIVITY") == "1" and "laya-demo" in sys.argv:
         from .enterprise_fixture import guard
         from backend.main import Session

@@ -213,7 +213,9 @@ def management(user=Depends(manager), db=Depends(database)):
             dict(x)
             for x in sql(
                 db,
-                "select r.*,e.name from mobile_reports r join employees e on r.employee=e.id order by r.at desc limit 300",
+                """select r.id,r.employee,r.kind,r.at,r.summary,r.amount,r.status,r.reviewer,r.work_date,
+                case when r.employee=:uid then r.details - 'private' else r.details end as details,e.name
+                from mobile_reports r join employees e on r.employee=e.id order by r.at desc limit 300""",uid=user.id,
             ).mappings()
         ],
     )
@@ -366,7 +368,7 @@ def mobile(user=Depends(current), db=Depends(database)):
             dict(r)
             for r in sql(
                 db,
-                "select kind,at,summary,amount,status,work_date,details from mobile_reports where employee=:u order by at desc limit 50",
+                "select kind,at,summary,amount,status,work_date,details - 'private' as details from mobile_reports where employee=:u order by at desc limit 50",
                 u=user.id,
             ).mappings()
         ],
@@ -619,6 +621,13 @@ class Decision(Strict):
 
 @app.post("/api/v1/mobile/manage/review")
 def review(data: Decision, user=Depends(manager), db=Depends(database)):
+    if data.kind=="reports":
+        check(not sql(db,"select details->>'approver' from mobile_reports where id=:id for update",id=data.id).scalar(),
+              "This request is assigned to an independent manager.",403)
+    return record_decision(data,user,db)
+
+
+def record_decision(data,user,db,reason=""):
     name = "punches" if data.kind == "punches" else "mobile_reports"
     check(
         sql(
@@ -631,6 +640,10 @@ def review(data: Decision, user=Depends(manager), db=Depends(database)):
         "Request is no longer pending.",
         409,
     )
+    if name=="mobile_reports":
+        sql(db,"""update mobile_reports set details=details ||
+            jsonb_build_object('decidedAt',now(),'reason',cast(:reason as text))
+            where id=:id""",reason=reason,id=data.id)
     log(db, user, data.result + " " + name + " " + str(data.id))
     db.commit()
     return {"ok": True}
@@ -701,12 +714,20 @@ def personal_assets(user=Depends(current), db=Depends(database)):
             db,
             """
             select id,title,asset->>'tag' as tag,asset->>'type' as category,
-                asset->>'model' as model
-            from records where owner=:employee and kind='IT assets' and stage='Assigned'
+                asset->>'model' as model, asset->>'serial' as serial,
+                asset->>'make' as make,asset->>'condition' as condition,
+                asset->>'cpu' as cpu,asset->>'ram' as ram,asset->>'os' as os,
+                asset->>'mouse' as mouse,asset->>'bag' as bag,
+                asset_profile->'facts'->>'assignedDate' as issued,
+                asset_profile->'facts'->>'warrantyEnd' as warranty
+            from records where kind='IT assets' and stage='Assigned'
+                and case when nullif(asset_profile->'facts'->>'employeeId','') is not null
+                    then asset_profile->'facts'->>'employeeId'=cast(:employee as text)
+                    else owner=:employee and coalesce(asset->>'custodian','') in ('',:name) end
                 and asset->>'mode'='Device' and id not in (select record from archived_records)
             order by title,id
         """,
-            employee=user.id,
+            employee=user.id, name=user.name,
         ).mappings()
     ]
 
@@ -790,6 +811,13 @@ class ServiceRequest(Strict):
     ]
     summary: str = Field(min_length=1, max_length=1000)
     asset: int | None = None
+    priority: Literal["Low", "Medium", "High", "Critical"] = "Medium"
+    category: str = Field(default="General", min_length=1, max_length=64)
+    subject: str = Field(default="", max_length=160)
+    approver: int | None = None
+
+
+SUPPORT = ("Create Support Ticket", "IT Support", "HR Support", "Accounts Support")
 
 
 @app.post("/api/v1/mobile/service")
@@ -799,14 +827,31 @@ def service_request(data: ServiceRequest, user=Depends(current), db=Depends(data
     check(bool(summary), "Describe your request.", 422)
     if "Asset" in data.kind:
         check("IT assets" in db.info["enabled"] and "View" not in db.info["license"]["restrictions"])
-    if data.kind.startswith("Asset "):
+    check("Create" not in db.info["license"]["restrictions"])
+    details = {}
+    if data.approver is not None:
+        check(data.kind=="Request New Asset")
+        from .handover import approvers
+        check(any(a["id"]==data.approver for a in approvers(db,user)),
+              "Choose an eligible asset approver.",422)
+        details["approver"]=data.approver
+    if data.kind in SUPPORT:
+        check(bool(data.category.strip()), "Choose a category.", 422)
+        details = dict(priority=data.priority, category=data.category.strip(), subject=data.subject.strip())
+    if data.kind.startswith("Asset ") or data.asset is not None:
+        check(data.kind.startswith("Asset ") or data.kind in ("Create Support Ticket","IT Support"))
+        sql(db, "select id from records where id=:id for update", id=data.asset)
+        details["asset"] = data.asset
         check(any(item["id"] == data.asset for item in personal_assets(user, db)),
               "Select an asset currently assigned to you.", 422)
         summary = f"Asset #{data.asset} · {summary}"
     ref = uuid.uuid4()
-    sql(db, """insert into mobile_reports(employee,id,kind,summary)
-            values(:employee,:ref,:kind,:summary)""",
-        employee=user.id, ref=ref, kind=data.kind, summary=summary)
+    sql(db, """insert into mobile_reports(employee,id,kind,summary,details)
+            values(:employee,:ref,:kind,:summary,cast(:details as jsonb))""",
+        employee=user.id, ref=ref, kind=data.kind, summary=summary,details=json.dumps(details))
+    if data.asset:
+        from .asset_profiles import event
+        event(db,user,data.asset,data.kind,str(ref))
     log(db, user, "Submitted employee request " + str(ref))
     db.commit()
     return {"reference": str(ref)}
@@ -848,6 +893,110 @@ def personal_password(data: PersonalPassword, request: Request, user=Depends(cur
 @app.get("/api/v1/mobile/history")
 def personal_history(user=Depends(current), db=Depends(database)):
     grant(db, user)
-    return [dict(row) for row in sql(db, """select id,kind,at,summary,status,amount
+    return [dict(row) for row in sql(db, """select id,kind,at,summary,status,amount,details - 'private' as details
             from mobile_reports where employee=:employee order by at desc""",
             employee=user.id).mappings()]
+
+
+class TicketUpdate(Strict):
+    id: uuid.UUID
+    version: int = Field(ge=0)
+    technician: int | None = None
+    action: Literal["Assign","Reply", "Private note", "Start", "Wait for user", "Resolve", "Close", "Reopen"]
+    message: str = Field(min_length=1, max_length=2000)
+
+
+def ticket_event(db, user, data, internal):
+    check(not {"Edit","View"}.intersection(db.info["license"]["restrictions"]))
+    message = data.message.strip()
+    check(message, "Enter a message.", 422)
+    row = sql(db, '''select employee, kind, status, details from mobile_reports
+        where id=:id and (:internal or employee=:actor) for update''',
+        id=data.id,internal=internal,actor=user.id).first()
+    check(row and row.kind in SUPPORT and (not internal or row.employee != user.id))
+    detail = dict(row.details)
+    check(detail.get("version",0)==data.version, "Ticket changed. Refresh and retry.",409)
+    if internal and user.role!=ADMIN:
+        check(detail.get("technician")==user.id and row.kind in SUPPORT[:2]
+              and row.status=="Approved" and db.get(Employee,row.employee).branch==user.branch and technician(db,user))
+    status = detail.get("state",row.status)
+    if data.action=="Assign":
+        check(internal and user.role==ADMIN and row.status=="Approved"
+              and status not in ("Resolved","Closed") and row.kind in SUPPORT[:2])
+        target = db.get(Employee,data.technician) if data.technician else None
+        check(target and target.id!=row.employee and technician(db,target)
+              and target.branch==db.get(Employee,row.employee).branch,"Choose an eligible technician.",422)
+        detail.update(technician=target.id,agent=target.name,state="Assigned")
+        message=target.name+" - "+message
+    transitions = {
+        "Start": (("Approved","Assigned","Reopened","Waiting for user"),"In progress"),
+        "Wait for user": (("In progress",),"Waiting for user"),
+        "Resolve": (("In progress","Waiting for user"),"Resolved"),
+        "Close": (("Resolved",),"Closed"),
+        "Reopen": (("Resolved","Closed"),"Reopened"),
+    }
+    check(internal or data.action in ("Reply","Close","Reopen"))
+    private = data.action == "Private note"
+    if data.action in transitions:
+        allowed, target = transitions[data.action]
+        check(row.status=="Approved" and status in allowed, "Invalid ticket transition.",409)
+        detail["state"]=target
+    else:
+        check(status not in ("Closed","Rejected"), "Ticket is closed.",409)
+    stamp=datetime.now(timezone.utc).isoformat()
+    detail.setdefault("private" if private else "messages",[]).append(
+        dict(at=stamp, actor=user.name, action=data.action, message=message))
+    if not private:
+        detail["version"]=data.version+1
+        detail["updated"]=stamp
+        if internal and data.action!="Assign":
+            detail.setdefault("response",stamp)
+    sql(db,"update mobile_reports set details=cast(:body as jsonb) where id=:id",
+        body=json.dumps(detail),id=data.id)
+    if detail.get("asset") and data.action in transitions:
+        from .asset_profiles import event
+        event(db,user,detail["asset"],"Support "+detail["state"],str(data.id))
+    log(db,user,f"Support {data.action} {data.id}")
+    db.commit()
+    return {"ok":True}
+
+
+@app.post("/api/v1/mobile/support")
+def reply(data: TicketUpdate,user=Depends(current),db=Depends(database)):
+    grant(db,user)
+    return ticket_event(db,user,data,False)
+
+
+@app.post("/api/v1/mobile/manage/support")
+def internal_reply(data: TicketUpdate,user=Depends(current),db=Depends(database)):
+    check(access(db,user)=="manage" or technician(db,user))
+    return ticket_event(db,user,data,True)
+
+
+def technician(db,user):
+    from . import access as rights
+    if not (user.department=="Support" and user.role in ("Team Member","Team Leader","Manager")
+            and access(db,user)=="employee" and enterprise.active(db,user.id)):
+        return False
+    grants=rights.effective(db,user)
+    return not rights.employee_role(user,grants) and all(
+        rights.permits(grants,user,"Tickets",action,user) for action in ("View","Edit","Notes"))
+
+
+@app.get("/api/v1/mobile/manage/support")
+def queue(user=Depends(current),db=Depends(database)):
+    admin=access(db,user)=="manage"
+    check(admin or technician(db,user))
+    check("View" not in db.info["license"]["restrictions"])
+    reports=sql(db, """select r.id,r.kind,r.at,r.summary,r.details,r.employee,r.status,e.name,e.branch
+        from mobile_reports r join employees e on r.employee=e.id where r.employee<>:uid
+        and r.kind in ('Create Support Ticket','IT Support','Accounts Support','HR Support')
+        and (:admin or (r.kind in ('Create Support Ticket','IT Support') and r.status='Approved'
+             and e.branch=:branch and r.details->>'technician'=:agent))
+        order by r.at desc""",uid=user.id,admin=admin,branch=user.branch,agent=str(user.id))
+    staff=[]
+    if admin:
+        for candidate in db.query(Employee).filter(Employee.department=="Support"):
+            if technician(db,candidate):
+                staff.append(dict(id=candidate.id,name=candidate.name,branch=candidate.branch))
+    return dict(reports=[dict(r) for r in reports.mappings()],staff=staff)

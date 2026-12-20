@@ -98,7 +98,9 @@ export function employeeMenu(data: Workspace, pages: string[]): MenuGroup[] {
       desk('Task Reminders', 'reminders'),
     ]),
     group('assets', 'My Assets', [
+      desk('Overview', 'assets'),
       route('My Assigned Assets', 'assets'),
+      desk('Support Tickets', 'assetTickets'),
       desk('Asset Details', 'assets'),
       ...[
         'Asset Acknowledgement',

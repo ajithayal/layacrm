@@ -1,3 +1,4 @@
+import { ModuleNav } from './ModuleNav'
 import { useEffect, useState, ReactNode } from 'react'
 import { api } from './main'
 import { DisplayTools } from './Tenants'
@@ -1532,6 +1533,14 @@ export default function PlatformConsole({
               </button>
             )}
           </div>
+          <ModuleNav
+            label="Platform"
+            links={Object.keys(menu).map((name) => ({
+              name,
+              active: page === name,
+              open: () => nav(name as keyof typeof menu),
+            }))}
+          />
           {err && (
             <div className="error" role="alert">
               {err}

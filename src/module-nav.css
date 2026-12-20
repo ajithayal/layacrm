@@ -1,0 +1,491 @@
+:root {
+  --ui-pad: clamp(14px, 1.4vw, 22px);
+  --ui-gap: 16px;
+  --ui-radius: 9px;
+  --ui-small: 13px;
+  --ui-focus: #3574dc;
+  --ui-soft: color-mix(in srgb, var(--ink) 5%, var(--sheet));
+  --ui-secondary: color-mix(in srgb, var(--ink) 72%, var(--sheet));
+  --ui-good: #087155;
+  --ui-warn: #985405;
+}
+[data-mode='dark'] {
+  --ui-good: #70dec0;
+  --ui-warn: #ffcb84;
+}
+[data-mode='dark'] .preadmin main {
+  background: var(--base);
+  color: var(--ink);
+  min-height: 100vh;
+}
+[data-mode='dark'] .preadmin .row.heading {
+  background: transparent;
+}
+.moduleRail {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  min-width: 0;
+  margin-bottom: var(--ui-gap);
+  border-bottom: 1px solid var(--border);
+  color: var(--ink);
+}
+.moduleRail > button {
+  display: grid;
+  place-items: center;
+  flex: 0 0 34px;
+  height: 36px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--sheet);
+}
+.moduleRail > button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+[dir='rtl'] .moduleRail > button svg {
+  transform: rotate(180deg);
+}
+div.moduleLinks {
+  display: flex;
+  position: relative;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  scroll-padding-inline: 5px;
+  gap: 4px;
+  flex-wrap: nowrap;
+  margin: 0;
+  padding: 3px 0;
+}
+div.moduleLinks button {
+  flex: none;
+  white-space: nowrap;
+  padding: 9px 13px;
+  min-height: 39px;
+  border-radius: 6px;
+  color: var(--ui-secondary);
+  font-size: var(--ui-small);
+  font-weight: 500;
+}
+div.moduleLinks button:hover:enabled,
+.moduleRail > button:hover:enabled {
+  background: var(--ui-soft);
+  color: var(--ink);
+}
+div.moduleLinks button[aria-current='page'] {
+  font-weight: 600;
+  background: var(--wash);
+  color: color-mix(in srgb, var(--accent, var(--red)) 80%, var(--ink));
+  box-shadow: inset 0 -2px currentColor;
+}
+.moduleRail :focus-visible,
+.ticketBoard :focus-visible,
+.assetModule :focus-visible,
+.employeeDesk :focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: -2px;
+}
+:is(.ticketBoard, .employeeDesk, .assetModule, .ap) :is(p, small) {
+  overflow-wrap: anywhere;
+}
+:is(.ticketBoard, .employeeDesk, .assetModule, .ap) small {
+  color: var(--ui-secondary);
+}
+:is(.ticketBoard, .employeeDesk, .assetModule) .card {
+  border-radius: var(--ui-radius);
+}
+.uiBadge {
+  display: inline-flex;
+  width: max-content;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  line-height: 1.4;
+  font-weight: 600;
+  border-radius: 5px;
+  padding: 4px 8px;
+  color: var(--ui-good);
+  background: color-mix(in srgb, currentColor 10%, var(--sheet));
+}
+.uiBadge[data-wait='true'] {
+  color: var(--ui-warn);
+}
+.uiBadge:before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.uiActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.uiActions button,
+.uiControl {
+  border: 1px solid var(--border);
+  background: var(--sheet);
+  border-radius: 6px;
+  padding: 8px 12px;
+  font-size: 13px;
+  font-weight: 550;
+  min-height: 38px;
+}
+.uiActions button:hover,
+.uiControl:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.uiActions button:first-child {
+  color: var(--accent);
+  background: var(--wash);
+}
+@media (max-width: 780px) {
+  div.moduleLinks button,
+  .moduleRail > button,
+  .uiActions button,
+  .uiControl {
+    min-height: 44px;
+  }
+  .moduleRail > button {
+    flex-basis: 32px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .moduleLinks button,
+  .uiActions button,
+  .assetMetrics button {
+    transition:
+      background-color 0.15s,
+      border-color 0.15s;
+  }
+}
+@media print {
+  .moduleRail {
+    display: none;
+  }
+}
+.deviceTitle,
+.deviceCard header,
+.inventoryTools {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.deviceTitle {
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+.deviceTitle h2 {
+  font-size: 17px;
+  margin: 0;
+}
+.deviceTitle > span,
+.deviceCard dt,
+.discussion dt {
+  font-size: var(--ui-small);
+  color: var(--ui-secondary);
+}
+.deviceCards,
+.itCharts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 370px), 1fr));
+  gap: var(--ui-gap);
+  margin-block: 16px;
+}
+.deviceCard,
+.requestEvent,
+.itCharts section {
+  border: 1px solid var(--border);
+  border-radius: var(--ui-radius);
+  padding: var(--ui-pad);
+  min-width: 0;
+  background: var(--sheet);
+  overflow-wrap: anywhere;
+}
+.deviceCard dl:empty {
+  display: none;
+}
+.deviceCard header {
+  margin-bottom: 12px;
+}
+button.deviceCard {
+  text-align: start;
+}
+button.deviceCard:hover {
+  border-color: var(--accent);
+}
+button.deviceCard > span {
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+}
+.ap .proof[data-zoomed='true'] {
+  justify-items: start;
+  scroll-padding-inline: 12px;
+}
+.ap .proof[data-zoomed='true'] .dragBox {
+  margin-inline: 0;
+}
+.deviceCard header > div {
+  flex: 1 1 140px;
+}
+.deviceCard header strong {
+  font-size: 16px;
+}
+.deviceIcon {
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  width: 44px;
+  height: 44px;
+  background: var(--ui-soft);
+  color: var(--ui-secondary);
+}
+.deviceCard dl,
+.discussion dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(136px, 100%), 1fr));
+  padding: 14px 0;
+  gap: 12px;
+  border-block: 1px solid var(--border);
+}
+.deviceCard dd,
+.discussion dd {
+  margin: 3px 0 0;
+  font-weight: 550;
+  overflow-wrap: anywhere;
+}
+.deviceCard .ticketForm {
+  box-shadow: none;
+  padding: 12px;
+}
+.requestEvent {
+  margin-block: 12px;
+}
+.requestEvent ol {
+  padding-inline-start: 20px;
+  line-height: 1.9;
+}
+.inventoryTools {
+  align-items: end;
+}
+.inventoryTools label,
+.proofTools label {
+  font-size: var(--ui-small);
+  color: var(--ui-secondary);
+  max-width: 100%;
+}
+.inventoryTools select,
+.inventoryTools input {
+  margin: 4px 0 0;
+  max-width: 100%;
+  min-width: 155px;
+}
+.inventoryTools .assetGroups {
+  margin-inline-start: auto;
+}
+.assetModule .assetMetrics button.card {
+  text-align: start;
+  margin: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--ui-radius);
+}
+.assetModule .assetMetrics button.card:hover {
+  border-color: var(--accent);
+}
+.itCharts section {
+  max-height: 298px;
+  overflow: auto;
+}
+.itCharts h3 {
+  margin-bottom: 3px;
+}
+.itCharts button {
+  display: grid;
+  grid-template-columns: minmax(100px, 1fr) minmax(50px, 1fr) 42px;
+  gap: 8px;
+  align-items: center;
+  text-align: start;
+  font-size: 13px;
+  padding: 10px 0;
+  width: 100%;
+}
+.itCharts button:hover:enabled {
+  color: var(--accent);
+}
+.itCharts button:disabled {
+  cursor: default;
+}
+.itCharts b {
+  text-align: end;
+}
+.itCharts meter {
+  width: 100%;
+  height: 14px;
+}
+.itCharts meter::-webkit-meter-bar {
+  background: var(--ui-soft);
+  border: none;
+}
+.itCharts meter::-webkit-meter-optimum-value {
+  background: #4479cd;
+  border-radius: 6px;
+}
+.itCharts section:first-child meter::-webkit-meter-optimum-value {
+  background: #169571;
+}
+.ap .apNav .moduleRail {
+  width: 100%;
+  margin: 0;
+  border: 0;
+}
+.ap .proof {
+  overflow: auto;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: safe center;
+}
+.ap .proofTools {
+  margin-bottom: 12px;
+}
+.ap .proofTools label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ap .proofTools :is(select, input) {
+  width: auto;
+  margin: 0;
+}
+.ap .dragHandle:focus-visible {
+  outline: 2px solid var(--ui-focus);
+}
+.ticketBoard .ticketBody article {
+  container-type: inline-size;
+}
+.discussion {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(160px, 30%);
+  gap: 16px;
+  padding-top: 14px;
+}
+.discussion dl {
+  display: flex;
+  flex-direction: column;
+  background: var(--ui-soft);
+  align-self: start;
+  padding: 14px;
+  margin: 0;
+  border: 0;
+  border-radius: 7px;
+}
+.discussion :is(select, textarea) {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+.discussion textarea {
+  min-height: 92px;
+  resize: vertical;
+}
+.discussion form {
+  grid-template-columns: minmax(0, 1fr);
+}
+.discussion blockquote {
+  padding: 12px;
+  background: var(--ui-soft);
+  border-radius: 4px;
+}
+.discussion [data-private='true'] {
+  color: var(--ui-warn);
+  border-color: var(--ui-warn);
+  background: color-mix(in srgb, var(--ui-warn) 9%, var(--sheet));
+}
+.discussion small.replyVisibility {
+  padding: 6px;
+  font-weight: 550;
+}
+.ticketBoard .ticketFilters select {
+  font-size: 13px;
+}
+.ticketBoard .ticketFilters {
+  gap: 10px;
+}
+.ticketBoard .ticketFilters strong {
+  white-space: nowrap;
+}
+@container (max-width:580px) {
+  .discussion {
+    display: flex;
+    flex-direction: column;
+  }
+  .discussion dl {
+    display: grid;
+    width: 100%;
+  }
+}
+@media (max-width: 620px) {
+  .inventoryTools label {
+    flex: 1 1 135px;
+  }
+  .inventoryTools :is(input, select) {
+    min-width: 0;
+    width: 100%;
+  }
+  .inventoryTools .assetGroups {
+    margin: 0;
+  }
+  .ticketBoard .ticketFilters select {
+    flex: 1 1 132px;
+    min-width: 0;
+  }
+  .deviceCard .uiActions button {
+    flex: 1 1 100px;
+  }
+  .deviceCard .uiActions button:first-child {
+    flex-basis: 100%;
+  }
+  .itCharts button {
+    grid-template-columns: minmax(80px, 1fr) 1fr 34px;
+  }
+  .deviceCard header {
+    gap: 8px;
+  }
+  .deviceCard header > div {
+    flex-basis: 120px;
+  }
+}
+
+.preadmin .heading .demoFlag {
+  display: inline-flex;
+  color: var(--ui-secondary);
+  font-size: 11px;
+  font-weight: 550;
+  padding: 2px 7px;
+  background: var(--ui-soft);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  align-self: flex-start;
+  width: fit-content;
+}
+.preadmin .heading:has(+ .moduleRail) > div:first-child {
+  min-width: min(180px, 100%);
+}
+@media (max-width: 1060px) {
+  .preadmin .row.heading:has(.pageActions:not(:empty)) {
+    flex-direction: column;
+    align-items: start;
+    gap: 12px;
+  }
+  .preadmin .row.heading .pageActions {
+    justify-content: flex-start;
+    max-width: 100%;
+  }
+}

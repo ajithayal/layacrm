@@ -1,3 +1,5 @@
+import { Handover, AssetReviews } from './Handover'
+import { ModuleNav } from './ModuleNav'
 import { useState } from 'react'
 import {
   Boxes,
@@ -337,6 +339,7 @@ export function AssetFields({
 }
 
 export function Assets({
+  refresh,
   initialView,
   rows,
   data,
@@ -345,6 +348,7 @@ export function Assets({
   format,
   date,
 }: {
+  refresh: () => Promise<void>
   initialView?: string
   rows: Row[]
   data: Workspace
@@ -353,14 +357,23 @@ export function Assets({
   format: (n: number) => string
   date: (s: string) => string
 }) {
+  const [cards, setCards] = useState(false)
   const [group, setGroup] = useState(''),
     [type, setType] = useState(''),
     [view, setView] = useState(initialView || 'Summary'),
     [status, setStatus] = useState(''),
     [page, go] = useState(0)
+  const [site, setSite] = useState(''),
+    [since, setSince] = useState('')
+  const sites = unique(
+    rows.map((r) => String(r.asset?.location || r.branch || '')),
+  )
   const groups = unique(rows.map((r) => r.asset?.group || 'Unspecified'))
   const shown = rows.filter(
-    (r) => !group || (r.asset?.group || 'Unspecified') === group,
+    (r) =>
+      (!group || (r.asset?.group || 'Unspecified') === group) &&
+      (!site || String(r.asset?.location || r.branch) === site) &&
+      (!since || r.created?.slice(0, 10) >= since),
   )
   const hardware = shown.filter((r) => r.asset?.mode !== 'License'),
     licenses = shown.filter((r) => r.asset?.mode === 'License')
@@ -386,9 +399,37 @@ export function Assets({
             ? r.asset?.mode === 'Balance'
             : r.asset?.mode !== 'License') &&
       (!status ||
-        (status === 'faults' ? quantities(r)[3] > 0 : r.stage === status)),
+        (status === 'good'
+          ? quantities(r)[2] > quantities(r)[3]
+          : status === 'live'
+            ? quantities(r)[1] > 0
+            : status === 'stock'
+              ? quantities(r)[2] > 0
+              : status === 'faults'
+                ? quantities(r)[3] > 0
+                : r.stage === status)),
   )
   const choices = ['Summary', 'Devices', 'Balances', 'Licenses', 'All records']
+  const statusLinks: Record<string, string> = {
+    Available: 'In stock',
+    Assigned: 'Assigned',
+    Repair: 'Under repair',
+    Retired: 'Retired',
+  }
+  const bySite = new Map<string, number>()
+  for (const row of hardware) {
+    const name = String(row.asset?.location || row.branch || 'Unspecified')
+    bySite.set(name, (bySite.get(name) || 0) + quantities(row)[0])
+  }
+  if (
+    data.company &&
+    ['MD', 'Asset Manager'].includes(data.user.role) &&
+    data.permissions['IT assets']?.includes('Assign') &&
+    data.permissions['IT assets']?.includes('Edit')
+  )
+    choices.push('Issue & handover')
+  if (data.company && data.permissions['IT assets']?.includes('Approve'))
+    choices.push('Asset approvals')
   const switchTo = (v: string, t = '', s = '') => {
     setView(v)
     setType(t)
@@ -443,48 +484,120 @@ export function Assets({
   ]
   return (
     <section className="assetModule">
-      <div className="assetGroups">
-        {['', ...groups].map((g) => (
+      <div className="inventoryTools">
+        <label>
+          Site
+          <select
+            value={site}
+            onChange={(e) => {
+              setSite(e.target.value)
+              go(0)
+            }}
+          >
+            <option value="">All sites</option>
+            {sites.map((s) => (
+              <option key={s}>{s}</option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Registered since
+          <input
+            type="date"
+            value={since}
+            onChange={(e) => {
+              setSince(e.target.value)
+              go(0)
+            }}
+          />
+        </label>
+        {(site || since || group) && (
           <button
-            key={g}
-            aria-pressed={group === g}
+            className="uiControl"
             onClick={() => {
-              setGroup(g)
+              setSite('')
+              setSince('')
+              setGroup('')
               switchTo('Summary')
             }}
           >
-            {g || 'All groups'}
+            Clear filters
           </button>
-        ))}
-        {group && !groups.includes(group) && (
-          <button onClick={() => setGroup('')}>Clear group</button>
         )}
+        <div className="assetGroups">
+          {['', ...groups].map((g) => (
+            <button
+              key={g}
+              aria-pressed={group === g}
+              onClick={() => {
+                setGroup(g)
+                switchTo('Summary')
+              }}
+            >
+              {g || 'All groups'}
+            </button>
+          ))}
+          {group && !groups.includes(group) && (
+            <button onClick={() => setGroup('')}>Clear group</button>
+          )}
+        </div>
       </div>
       <div className="assetMetrics">
         {tiles.map(({ label, n, sub, icon: Icon }) => (
-          <div className="card" key={label}>
+          <button
+            type="button"
+            className="card"
+            key={label}
+            onClick={() =>
+              switchTo(
+                label === 'License seats' ? 'Licenses' : 'Summary',
+                '',
+                label === 'Stock faults'
+                  ? 'faults'
+                  : label === 'Live'
+                    ? 'live'
+                    : label === 'In stock'
+                      ? 'stock'
+                      : '',
+              )
+            }
+          >
             <div>
               <Icon size={17} />
               {label}
             </div>
             <strong>{n.toLocaleString('en-IN')}</strong>
             <small>{sub}</small>
-          </div>
+          </button>
         ))}
       </div>
       <section className="card assetSheet">
-        <div className="assetTabs">
-          {choices.map((v) => (
-            <button
-              aria-pressed={v === view}
-              key={v}
-              onClick={() => switchTo(v)}
-            >
-              {v}
-            </button>
-          ))}
-        </div>
-        {view === 'All records' ? (
+        <ModuleNav
+          label="Inventory"
+          links={[
+            ...choices.slice(0, 2),
+            ...Object.keys(statusLinks),
+            ...choices.slice(2),
+          ].map((name) => ({
+            name: name === 'Summary' ? 'Overview' : name,
+            active: statusLinks[name]
+              ? view === 'Devices' && status === statusLinks[name]
+              : view === name &&
+                !(
+                  view === 'Devices' &&
+                  Object.values(statusLinks).includes(status)
+                ),
+            open: () =>
+              statusLinks[name]
+                ? switchTo('Devices', '', statusLinks[name])
+                : switchTo(name),
+          }))}
+        />
+        {view === 'Asset approvals' && choices.includes(view) ? (
+          <AssetReviews />
+        ) : view === 'Issue & handover' && choices.includes(view) ? (
+          <Handover rows={shown} refresh={refresh} />
+        ) : view === 'All records' ? (
           <Register
             rows={shown}
             open={open}
@@ -495,6 +608,81 @@ export function Assets({
           />
         ) : (
           <>
+            {view === 'Summary' && !type && !status && total > 0 && (
+              <div className="itCharts">
+                <section>
+                  <h3>Equipment status</h3>
+                  <small>Units including pooled stock</small>
+                  {[
+                    ['Live', live, 'live'],
+                    ['Stock without faults', stock - faulty, 'good'],
+                    ['Faulty stock', faulty, 'faults'],
+                    [
+                      'Under repair',
+                      sum(
+                        hardware.filter((x) => x.stage === 'Under repair'),
+                      )[0],
+                      'Under repair',
+                    ],
+                    [
+                      'Retired',
+                      sum(hardware.filter((x) => x.stage === 'Retired'))[0],
+                      'Retired',
+                    ],
+                  ].map(([label, n, code]) => (
+                    <button
+                      key={label}
+                      disabled={!n}
+                      onClick={() =>
+                        switchTo(
+                          ['Retired', 'Under repair'].includes(String(code))
+                            ? 'Devices'
+                            : 'Summary',
+                          '',
+                          String(code),
+                        )
+                      }
+                    >
+                      <span>{label}</span>
+                      <meter
+                        min={0}
+                        max={total}
+                        value={Number(n)}
+                        aria-label={String(label)}
+                      />
+                      <b>{n}</b>
+                    </button>
+                  ))}
+                </section>
+                <section>
+                  <h3>Equipment by site</h3>
+                  <small>
+                    Uses the record branch when no location is saved
+                  </small>
+                  {[...bySite]
+                    .sort((a, b) => b[1] - a[1])
+                    .map(([name, n]) => (
+                      <button
+                        key={name}
+                        disabled={!sites.includes(name)}
+                        onClick={() => {
+                          setSite(name)
+                          switchTo('All records')
+                        }}
+                      >
+                        <span>{name}</span>
+                        <meter
+                          min={0}
+                          max={total}
+                          value={n}
+                          aria-label={name}
+                        />
+                        <b>{n}</b>
+                      </button>
+                    ))}
+                </section>
+              </div>
+            )}
             <div className="assetFilters">
               <h3>
                 {view === 'Summary'
@@ -505,6 +693,15 @@ export function Assets({
                       ? 'Software licenses'
                       : 'Individual devices'}
               </h3>
+              {view === 'Devices' && (
+                <button
+                  className="uiControl"
+                  aria-pressed={cards}
+                  onClick={() => setCards(!cards)}
+                >
+                  {cards ? 'Table view' : 'Card view'}
+                </button>
+              )}
               <select
                 aria-label="Filter asset type"
                 value={type}
@@ -537,7 +734,12 @@ export function Assets({
                         </option>
                       ))
                   ) : (
-                    <option value="faults">With stock faults</option>
+                    <>
+                      <option value="faults">With stock faults</option>
+                      <option value="good">With usable stock</option>
+                      <option value="live">With live units</option>
+                      <option value="stock">With stock units</option>
+                    </>
                   )}
                 </select>
               )}
@@ -552,6 +754,52 @@ export function Assets({
               <div className="empty">
                 No matching{' '}
                 {view === 'Summary' ? 'equipment' : view.toLowerCase()}
+              </div>
+            ) : view === 'Devices' && cards ? (
+              <div className="deviceCards">
+                {selected.slice(index * 12, index * 12 + 12).map((r) => (
+                  <button
+                    key={r.id}
+                    type="button"
+                    className="deviceCard"
+                    onClick={() => open(r)}
+                  >
+                    <header>
+                      <span className="deviceIcon">
+                        <Laptop size={22} />
+                      </span>
+                      <div>
+                        <small>{r.asset?.type || 'Device'}</small>
+                        <strong>{r.asset?.tag || r.title}</strong>
+                      </div>
+                      <span
+                        className="uiBadge"
+                        data-wait={r.stage !== 'Assigned'}
+                      >
+                        {states[r.stage] || r.stage}
+                      </span>
+                    </header>
+                    <dl>
+                      {[
+                        ['Model', r.asset?.model],
+                        ['Serial number', r.asset?.serial],
+                        ['Site', r.asset?.location || r.branch],
+                        ['Custodian', r.asset?.custodian],
+                        ['Condition', r.asset?.condition],
+                      ].map(([k, v]) =>
+                        v ? (
+                          <div key={k}>
+                            <dt>{k}</dt>
+                            <dd>{v}</dd>
+                          </div>
+                        ) : null,
+                      )}
+                    </dl>
+                    <span>
+                      View details <ChevronRight size={14} />
+                    </span>
+                  </button>
+                ))}
               </div>
             ) : (
               <div className="scroll">

@@ -1,3 +1,5 @@
+import { Handover, ReviewRoute } from './Handover'
+import { TicketForm } from './Tickets'
 import { companyName } from './CompanyBrand'
 import { useState, useEffect } from 'react'
 import {
@@ -67,6 +69,7 @@ export function EmployeeDesk({
   )
   const [rows, setRows] = useState<Row[]>([])
   const [error, fail] = useState('')
+  const [selected, choose] = useState<{ id: number; action: string }>()
   const [message, tell] = useState('')
   const [busy, lock] = useState(false)
   const [loading, wait] = useState(true)
@@ -140,7 +143,8 @@ export function EmployeeDesk({
     mode === 'tickets'
       ? /Support/.test(String(r.kind))
       : mode === 'assetHistory'
-        ? String(r.kind).includes('Asset')
+        ? String(r.kind).includes('Asset') ||
+          Boolean((r.details as unknown as { asset?: number })?.asset)
         : mode === 'expenses'
           ? r.kind === 'Expense'
           : mode === 'leaveHistory'
@@ -156,7 +160,17 @@ export function EmployeeDesk({
     filtered.reduce((n, r) => n + Number(r[key] || 0), 0)
   return (
     <section className="card employeeDesk">
-      <h2>{label}</h2>
+      {mode === 'assets' ? (
+        <div className="deviceTitle">
+          <h2>Assigned equipment</h2>
+          <span>{loading ? 'Loading' : filtered.length + ' devices'}</span>
+        </div>
+      ) : (
+        !data.employeePortalOnly && <h2>{label}</h2>
+      )}
+      {(label === 'Asset Acknowledgement' || label === 'Overview') && (
+        <Handover />
+      )}
       {label === 'Permission Request' && (
         <p>
           Hourly permissions are disabled. Ask your administrator to enable a
@@ -270,36 +284,171 @@ export function EmployeeDesk({
                 : 'No matching records.'}
             </p>
           )}
-          {!assetRequired &&
-            filtered.map((r, i) => (
-              <div className="line" key={String(r.id || i)}>
-                {hours
-                  ? [
-                      r.day,
-                      r.status,
-                      r.location,
-                      r.worked_minutes != null
-                        ? r.worked_minutes + ' min worked'
-                        : '',
-                      r.overtime_minutes != null
-                        ? r.overtime_minutes + ' min overtime'
-                        : '',
-                    ]
-                      .filter(Boolean)
-                      .join(' · ')
-                  : mode === 'sessions'
-                    ? (r.current_session ? 'This session' : 'Other session') +
-                      ' · Expires ' +
-                      date(r.expiry)
-                    : mode === 'assets'
-                      ? [r.tag, r.title, r.model, r.category]
-                          .filter(Boolean)
-                          .join(' · ')
+          {mode === 'assets' ? (
+            <div className="deviceCards">
+              {filtered.map((r) => {
+                const active = selected?.id === r.id ? selected.action : ''
+                const close = () => choose(undefined)
+                const saved = (id: string) => {
+                  close()
+                  tell('Submitted for review ' + id)
+                }
+                return (
+                  <article key={String(r.id)} className="deviceCard">
+                    <header>
+                      <span className="deviceIcon">
+                        <Laptop size={23} />
+                      </span>
+                      <div>
+                        <small>
+                          {r.tag} · {r.category}
+                        </small>
+                        <strong>{r.title}</strong>
+                      </div>
+                      <span className="uiBadge">Assigned</span>
+                    </header>
+                    <dl>
+                      {[
+                        [
+                          'Make & model',
+                          [r.make, r.model].filter(Boolean).join(' '),
+                        ],
+                        ['Serial number', r.serial],
+                        ['Condition', r.condition],
+                        ['Issued', r.issued],
+                        ['Warranty ends', r.warranty],
+                        [
+                          'Configuration',
+                          [r.cpu, r.ram, r.os].filter(Boolean).join(' / '),
+                        ],
+                        [
+                          'Accessories',
+                          [
+                            r.mouse && 'Mouse: ' + r.mouse,
+                            r.bag && 'Bag: ' + r.bag,
+                          ]
+                            .filter(Boolean)
+                            .join(' / '),
+                        ],
+                      ].map(([key, value]) =>
+                        value ? (
+                          <div key={String(key)}>
+                            <dt>{key}</dt>
+                            <dd>{value}</dd>
+                          </div>
+                        ) : null,
+                      )}
+                    </dl>
+                    <div className="uiActions">
+                      {[
+                        'Raise support ticket',
+                        'Repair',
+                        'Replacement',
+                        'Return',
+                      ].map((action) => (
+                        <button
+                          key={action}
+                          type="button"
+                          aria-expanded={active === action}
+                          onClick={() => {
+                            if (
+                              active &&
+                              !confirm('Discard the open request form?')
+                            )
+                              return
+                            choose(
+                              active === action
+                                ? undefined
+                                : { id: Number(r.id), action },
+                            )
+                          }}
+                        >
+                          {active === action ? 'Cancel' : action}
+                        </button>
+                      ))}
+                    </div>
+                    {active === 'Raise support ticket' ? (
+                      <TicketForm
+                        kind="IT Support"
+                        asset={Number(r.id)}
+                        onSaved={saved}
+                      />
+                    ) : (
+                      active && (
+                        <form
+                          key={active}
+                          className="ticketForm"
+                          onSubmit={async (e) => {
+                            e.preventDefault()
+                            lock(true)
+                            fail('')
+                            try {
+                              const result = await api('mobile/service', {
+                                kind: 'Asset ' + active + ' Request',
+                                summary: new FormData(e.currentTarget).get(
+                                  'summary',
+                                ),
+                                asset: r.id,
+                              })
+                              saved(result.reference)
+                            } catch (e) {
+                              fail((e as Error).message)
+                            } finally {
+                              lock(false)
+                            }
+                          }}
+                        >
+                          <label>
+                            Reason for {active.toLowerCase()} *
+                            <textarea
+                              name="summary"
+                              required
+                              maxLength={1000}
+                              rows={3}
+                            />
+                          </label>
+                          <button className="primary" disabled={busy}>
+                            Submit for review
+                          </button>
+                        </form>
+                      )
+                    )}
+                  </article>
+                )
+              })}
+            </div>
+          ) : (
+            !assetRequired &&
+            filtered.map((r, i) =>
+              mode === 'assetHistory' ? (
+                <RequestEvent key={String(r.id)} row={r} />
+              ) : (
+                <div className="line" key={String(r.id || i)}>
+                  {hours
+                    ? [
+                        r.day,
+                        r.status,
+                        r.location,
+                        r.worked_minutes != null
+                          ? r.worked_minutes + ' min worked'
+                          : '',
+                        r.overtime_minutes != null
+                          ? r.overtime_minutes + ' min overtime'
+                          : '',
+                      ]
+                        .filter(Boolean)
+                        .join(' · ')
+                    : mode === 'sessions'
+                      ? (r.current_session ? 'This session' : 'Other session') +
+                        ' · Expires ' +
+                        date(r.expiry)
                       : [r.kind, r.status, date(r.at), r.summary, r.id].join(
                           ' · ',
                         )}
-              </div>
-            ))}
+                </div>
+              ),
+            )
+          )}
         </>
       )}
       {(mode === 'service' || mode === 'password') && (
@@ -324,6 +473,11 @@ export function EmployeeDesk({
                 const result = await api('mobile/service', {
                   kind: label,
                   summary: fields.get('summary'),
+                  approver:
+                    fields.get('approver') &&
+                    fields.get('approver') !== 'direct'
+                      ? Number(fields.get('approver'))
+                      : null,
                   asset: assetRequired ? Number(fields.get('asset')) : null,
                 })
                 tell('Submitted for review · ' + result.reference)
@@ -357,10 +511,10 @@ export function EmployeeDesk({
           ) : (
             <>
               <p>
-                Employee app administrators review these requests. Track the
-                decision under My Requests. Keep passwords and bank details out
-                of your message.
+                Track the decision under My Requests. Keep passwords and bank
+                details out of your message.
               </p>
+              {label === 'Request New Asset' && <ReviewRoute />}
               {assetRequired && (
                 <label>
                   Assigned asset
@@ -389,5 +543,50 @@ export function EmployeeDesk({
         </form>
       )}
     </section>
+  )
+}
+
+function RequestEvent({ row }: { row: Row }) {
+  const d = row.details as unknown as
+    | {
+        decidedAt?: string
+        reason?: string
+        issued?: string
+        accepted?: string
+        state?: string
+        agent?: string
+        approver?: number
+      }
+    | undefined
+  const status = d?.state || row.status
+  return (
+    <article className="requestEvent">
+      <strong>{row.kind}</strong>{' '}
+      <span
+        className="uiBadge"
+        data-wait={status === 'Pending' || status === 'Rejected'}
+      >
+        {status}
+      </span>
+      <p>{row.summary}</p>
+      <ol>
+        <li>Submitted · {date(row.at)}</li>
+        {d?.decidedAt && (
+          <li>
+            Decision · {date(d.decidedAt)} {d.reason}
+          </li>
+        )}
+        {d?.issued && <li>Issued · {date(d.issued)}</li>}
+        {d?.accepted && <li>Received · {date(d.accepted)}</li>}
+      </ol>
+      {status === 'Pending' && (
+        <small>
+          Awaiting {d?.approver ? 'manager' : 'administrator'} review
+        </small>
+      )}
+      {status === 'Issued' && (
+        <small>Confirm receipt in Asset Acknowledgement.</small>
+      )}
+    </article>
   )
 }

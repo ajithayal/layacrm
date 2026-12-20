@@ -95,7 +95,9 @@ const groups = [
       'Payroll',
       'Offboarding',
       'Employee app',
+      'My Assets',
       'Employee App Management',
+      'Support queue',
     ],
   },
   { name: 'Approvals & reporting', pages: ['Approvals', 'Reports', 'Archive'] },
@@ -168,7 +170,11 @@ export function workspacePages(data: Workspace) {
       ...(data.company && data.user.role === 'MD'
         ? ['Approval simulation']
         : []),
-      ...(data.mobile === 'manage' ? ['Employee App Management'] : []),
+      ...(data.mobile === 'manage'
+        ? ['Employee App Management', 'Support queue']
+        : []),
+      ...(data.supportAgent ? ['Support queue'] : []),
+      ...(data.personalAssets ? ['My Assets'] : []),
       ...(data.mobile === 'employee' || data.selfService
         ? ['Employee app']
         : []),

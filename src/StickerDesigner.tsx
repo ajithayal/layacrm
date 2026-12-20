@@ -91,6 +91,8 @@ export function Designer({
   const l = s.label,
     box = useRef<HTMLDivElement>(null),
     drag = useRef('')
+  const [zoom, setZoom] = useState(1),
+    [snap, setSnap] = useState(false)
   const [part, target] = useState('qr'),
     [name, title] = useState(''),
     [message, say] = useState(''),
@@ -99,7 +101,10 @@ export function Designer({
   const update = (v: Partial<Label>) => patch({ label: { ...l, ...v } })
   const move = (key: string, x: number, y: number) => {
     const clamp = (val: number, max: number) =>
-      Math.max(0, Math.min(max, Math.round(val * 10) / 10))
+      Math.max(
+        0,
+        Math.min(max, snap ? Math.round(val) : Math.round(val * 10) / 10),
+      )
     update({
       positions: {
         ...l.positions,
@@ -156,13 +161,49 @@ export function Designer({
     <div className="labelDesigner">
       <div className="stickerStage">
         <div>
-          <div className="proof">
+          <div className="uiActions proofTools">
+            <label>
+              Preview size
+              <select
+                value={zoom}
+                onChange={(e) => setZoom(Number(e.target.value))}
+              >
+                {[0.5, 0.75, 1, 1.25, 1.5, 2].map((v) => (
+                  <option key={v} value={v}>
+                    {v * 100}%
+                  </option>
+                ))}
+              </select>
+            </label>
+            {zoom !== 1 && (
+              <button type="button" onClick={() => setZoom(1)}>
+                Fit preview
+              </button>
+            )}
+            {editable && (
+              <label>
+                <input
+                  type="checkbox"
+                  checked={snap}
+                  onChange={(e) => setSnap(e.target.checked)}
+                />{' '}
+                Snap to 1 mm
+              </label>
+            )}
+          </div>
+          <div
+            className="proof"
+            data-zoomed={zoom > 1}
+            tabIndex={zoom > 1 ? 0 : undefined}
+            aria-label="Label preview"
+          >
             <div
               ref={box}
               className="dragBox"
               style={{
                 aspectRatio: l.width + '/' + l.height,
-                maxWidth: Math.min(460, (280 * l.width) / l.height),
+                width: zoom * 100 + '%',
+                maxWidth: zoom * Math.min(460, (280 * l.width) / l.height),
               }}
               onPointerMove={(e) => {
                 const k = drag.current
@@ -185,7 +226,23 @@ export function Designer({
                     <button
                       type="button"
                       aria-label={'Move ' + k}
-                      title={'Drag ' + k}
+                      title={'Drag or use arrow keys to move ' + k}
+                      onKeyDown={(e) => {
+                        const step = snap || e.shiftKey ? 1 : 0.1
+                        const delta = (
+                          {
+                            ArrowLeft: [-step, 0],
+                            ArrowRight: [step, 0],
+                            ArrowUp: [0, -step],
+                            ArrowDown: [0, step],
+                          } as Record<string, number[]>
+                        )[e.key]
+                        if (delta) {
+                          e.preventDefault()
+                          target(k)
+                          move(k, xy[0] + delta[0], xy[1] + delta[1])
+                        }
+                      }}
                       key={k}
                       className="dragHandle"
                       style={{

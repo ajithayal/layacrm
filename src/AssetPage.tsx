@@ -1,3 +1,4 @@
+import { ModuleNav } from './ModuleNav'
 import { useRef, useState, useEffect, type ReactNode } from 'react'
 import {
   ArrowLeft,
@@ -581,10 +582,82 @@ function Form({
   function grid(keys: string) {
     return <div className="apGrid">{fields(keys).map(field)}</div>
   }
+  const [section, setSection] = useState('basic'),
+    [eventFilter, setEvent] = useState('')
+  const dirty =
+    editing &&
+    (state !== original.state ||
+      Object.keys(p).some(
+        (k) =>
+          k !== 'operation' &&
+          p[k as keyof Profile] !== original.profile[k as keyof Profile],
+      ))
+  function discard() {
+    return !dirty || window.confirm('Discard unsaved asset changes?')
+  }
+  useEffect(() => {
+    if (!dirty) return
+    function warn(e: BeforeUnloadEvent) {
+      e.preventDefault()
+      e.returnValue = true
+    }
+    window.addEventListener('beforeunload', warn)
+    return () => window.removeEventListener('beforeunload', warn)
+  }, [dirty])
+  useEffect(() => {
+    const rail = document.querySelector('.apProfile .apNav')
+    const sections = Array.from(
+      document.querySelectorAll<HTMLElement>('.apProfile [id^="block-"]'),
+    )
+    if (!rail || !sections.length) return
+    let frame = 0
+    function update() {
+      frame = 0
+      const top = (rail?.getBoundingClientRect().bottom || 0) + 24
+      const current =
+        sections.filter((el) => el.getBoundingClientRect().top <= top).pop() ||
+        sections[0]
+      setSection((previous) => {
+        const target = sections.find((el) => el.id === 'block-' + previous)
+        if (
+          target &&
+          Math.abs(
+            target.getBoundingClientRect().top -
+              current.getBoundingClientRect().top,
+          ) < 2
+        )
+          return previous
+        if (
+          target &&
+          target.getBoundingClientRect().top < innerHeight - 100 &&
+          target.getBoundingClientRect().bottom >= top &&
+          window.scrollY + innerHeight >=
+            document.documentElement.scrollHeight - 2
+        )
+          return previous
+        return current.id.slice('block-'.length)
+      })
+    }
+    function schedule() {
+      if (!frame) frame = requestAnimationFrame(update)
+    }
+    window.addEventListener('scroll', schedule, { passive: true })
+    window.addEventListener('resize', schedule)
+    schedule()
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener('scroll', schedule)
+      window.removeEventListener('resize', schedule)
+    }
+  }, [editing])
   function jump(id: string) {
-    document
-      .getElementById('block-' + id)
-      ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    setSection(id)
+    document.getElementById('block-' + id)?.scrollIntoView({
+      behavior: matchMedia('(prefers-reduced-motion: reduce)').matches
+        ? 'auto'
+        : 'smooth',
+      block: 'start',
+    })
   }
   function card(
     id: string,
@@ -782,6 +855,7 @@ function Form({
   }
   function begin(action: string) {
     if (busy) return
+    setSection(action === 'Edit' ? 'basic' : 'assignment')
     enable(true)
     patch({ operation: action })
     menu(false)
@@ -883,7 +957,12 @@ function Form({
   return (
     <div className="ap apProfile">
       <div className="apTop">
-        <button className="apBack" onClick={close}>
+        <button
+          className="apBack"
+          onClick={() => {
+            if (discard()) close()
+          }}
+        >
           <ArrowLeft size={16} />
           IT assets
         </button>
@@ -1022,11 +1101,14 @@ function Form({
         </div>
       </div>
       <div className="apNav">
-        {Object.entries(nav).map(([k, v]) => (
-          <button key={k} onClick={() => jump(k)}>
-            {v}
-          </button>
-        ))}
+        <ModuleNav
+          label="Asset sections"
+          links={Object.entries(nav).map(([k, name]) => ({
+            name,
+            active: k === section,
+            open: () => jump(k),
+          }))}
+        />
       </div>
       {notice && (
         <div className="apNotice" role="status">
@@ -1209,6 +1291,12 @@ function Form({
                   {editing && (
                     <button
                       onClick={() => {
+                        if (
+                          !confirm(
+                            'Remove this attachment from the asset form?',
+                          )
+                        )
+                          return
                         patch({ files: p.files.filter((_, x) => i !== x) })
                         look(-1)
                       }}
@@ -1325,7 +1413,28 @@ function Form({
               'timeline',
               'Asset activity timeline',
               Clock3,
-              timeline(entries, 'No activity recorded.'),
+              <>
+                <label>
+                  Activity type
+                  <select
+                    value={eventFilter}
+                    onChange={(e) => setEvent(e.target.value)}
+                  >
+                    <option value="">All events</option>
+                    {Array.from(new Set(entries.map((e) => e.action))).map(
+                      (a) => (
+                        <option key={a}>{a}</option>
+                      ),
+                    )}
+                  </select>
+                </label>
+                {timeline(
+                  entries
+                    .filter((e) => !eventFilter || e.action === eventFilter)
+                    .sort((a, b) => Date.parse(a.at) - Date.parse(b.at)),
+                  'No activity recorded.',
+                )}
+              </>,
               true,
             )}
           </>
@@ -1342,6 +1451,7 @@ function Form({
           <button
             disabled={busy}
             onClick={() => {
+              if (!discard()) return
               if (item) {
                 set(original.state)
                 profile(original.profile)
@@ -1357,6 +1467,7 @@ function Form({
           <button
             disabled={busy}
             onClick={() => {
+              if (!discard()) return
               set(original.state)
               profile(original.profile)
               show({})

@@ -267,33 +267,35 @@ export function Mobile({
   }
   const widget: AttendanceWidgetProps | undefined =
     !admin && v?.features?.includes('Attendance')
-    ? {
-        now,
-        started: isCurrentShift ? Date.parse(started.at) : undefined,
-        ended: endOfShift ? Date.parse(endOfShift.at) : undefined,
-        location:
-          isCurrentShift && started ? started.work_mode || 'Office' : undefined,
-        status:
-          last?.status === 'Pending'
-            ? 'Pending review'
-            : !isCurrentShift
-              ? 'Not checked in'
-              : last?.kind === 'Break'
-                ? 'On break'
-                : 'Present',
-        worked: todayTotal,
-        target,
-        breakTime,
-        duration,
-        actions,
-        busy,
-        gps: Boolean(v.gps),
-        workMode: selectedMode,
-        modes,
-        setWorkMode,
-        punch,
-      }
-    : undefined
+      ? {
+          now,
+          started: isCurrentShift ? Date.parse(started.at) : undefined,
+          ended: endOfShift ? Date.parse(endOfShift.at) : undefined,
+          location:
+            isCurrentShift && started
+              ? started.work_mode || 'Office'
+              : undefined,
+          status:
+            last?.status === 'Pending'
+              ? 'Pending review'
+              : !isCurrentShift
+                ? 'Not checked in'
+                : last?.kind === 'Break'
+                  ? 'On break'
+                  : 'Present',
+          worked: todayTotal,
+          target,
+          breakTime,
+          duration,
+          actions,
+          busy,
+          gps: Boolean(v.gps),
+          workMode: selectedMode,
+          modes,
+          setWorkMode,
+          punch,
+        }
+      : undefined
   const home = data.employeePortalOnly && !section && !admin
   if (compact)
     return (
@@ -361,6 +363,7 @@ export function Mobile({
               </div>
             </div>
             {admin &&
+              !r.details?.approver &&
               r.status === 'Pending' &&
               ['Approved', 'Rejected'].map((x) => (
                 <button

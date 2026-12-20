@@ -1,3 +1,6 @@
+import { Tickets, TicketForm } from './Tickets'
+import { PersonalAssets } from './PersonalAssets'
+import { ModuleNav } from './ModuleNav'
 import { TeamActivity } from './TeamActivity'
 import { Projects } from './Projects'
 import { EmployeeSpace, StaffInbox } from './EmployeeSpace'
@@ -113,6 +116,9 @@ type Item = {
   created: string
 }
 export type Workspace = {
+  supportAgent?: boolean
+  personalAssets?: boolean
+  portalCreate?: boolean
   portal?: boolean
   groups?: Record<string, string[]>
   sources?: Record<string, string[]>
@@ -1037,6 +1043,8 @@ function Home({
     'Personal settings',
     'Reports',
     appPage,
+    'Support queue',
+    'My Assets',
     'Employee app',
     'Company settings',
     'Archive',
@@ -1612,28 +1620,34 @@ function Home({
             <>
               <div className={'row heading' + (dashboard ? '' : ' pageTitle')}>
                 <div>
-                  {!(
-                    data.employeePortalOnly &&
-                    page === 'Employee app' &&
-                    !view
-                  ) && (
-                    <small>
-                      {showBrandName(data.company)
-                        ? companyName(data.company, 'Laya Tech') + ' / '
-                        : ''}
-                      {page}
-                    </small>
-                  )}
+                  {!(data.employeePortalOnly && page === 'Employee app') &&
+                    (showBrandName(data.company) ||
+                      selectedModule?.name ||
+                      activeMenu?.label) && (
+                      <small>
+                        {showBrandName(data.company)
+                          ? companyName(data.company, 'Laya Tech') + ' / '
+                          : ''}
+                        {activeMenu?.label && activeMenu.label !== page
+                          ? page
+                          : selectedModule?.name || page}
+                      </small>
+                    )}
                   <h1>
-                    {activeMenu?.label ||
-                      (dashboard
-                        ? profile.title
-                        : page === 'Employee app'
-                          ? data.employeePortalOnly
-                            ? 'Employee Dashboard'
-                            : 'Employee Self-Service'
-                          : page)}
+                    {activeMenu?.id === 'ess-assets-overview'
+                      ? 'My Assets'
+                      : activeMenu?.label ||
+                        (dashboard
+                          ? profile.title
+                          : page === 'Employee app'
+                            ? data.employeePortalOnly
+                              ? 'Employee Dashboard'
+                              : 'Employee Self-Service'
+                            : page)}
                   </h1>
+                  {location.pathname.includes('/org/layatech-demo/') && (
+                    <small className="demoFlag">Demo data</small>
+                  )}
                 </div>
                 <div className="pageActions">
                   {page === 'IT assets' && (
@@ -1692,6 +1706,7 @@ function Home({
                     </>
                   )}
                   {!special &&
+                    page !== 'Tickets' &&
                     page !== 'Audit log' &&
                     (page === 'Employees' ||
                       (dashboard
@@ -1726,33 +1741,9 @@ function Home({
                     )}
                 </div>
               </div>
-              {selectedModule &&
-                !(
-                  data.employeePortalOnly &&
-                  selectedModule.name === 'Dashboard' &&
-                  !view
-                ) &&
-                moduleLinks.length > 1 && (
-                  <div
-                    className="moduleLinks"
-                    role="navigation"
-                    aria-label={selectedModule.name}
-                  >
-                    {moduleLinks.map((item) => (
-                      <button
-                        type="button"
-                        key={item.name}
-                        aria-current={item.active ? 'page' : undefined}
-                        onClick={item.open}
-                      >
-                        {'unavailable' in item && item.unavailable ? (
-                          <LockKeyhole aria-label="Unavailable" size={13} />
-                        ) : null}{' '}
-                        {item.name}
-                      </button>
-                    ))}
-                  </div>
-                )}
+              {selectedModule && moduleLinks.length > 1 && (
+                <ModuleNav label={selectedModule.name} links={moduleLinks} />
+              )}
               {companyAdmin && attendanceCard}
               {!(companyAdmin && page === 'Projects') && (
                 <Operations
@@ -1765,7 +1756,64 @@ function Home({
                   refresh={refresh}
                 />
               )}
-              {page === 'Team activity' ? (
+              {page === 'Support queue' ? (
+                <Tickets
+                  records={[]}
+                  internal
+                  manager={data.mobile === 'manage'}
+                  userId={user.id}
+                  search={search}
+                />
+              ) : page === 'My Assets' ? (
+                <PersonalAssets data={data} open={selectPage} />
+              ) : page === 'Tickets' ? (
+                <>
+                  <Tickets
+                    records={list}
+                    add={can(page, 'Create') ? () => begin(page) : undefined}
+                    open={(r) => begin(page, r)}
+                  />
+                  <details className="card">
+                    <summary>Register, calendar &amp; board</summary>
+                    <Register
+                      rows={list}
+                      preset={view}
+                      stages={stages[page]}
+                      monetary={data.money}
+                      format={money}
+                      date={dateLabel}
+                      open={(r) => begin(page, r)}
+                    />
+                  </details>
+                </>
+              ) : data.employeePortalOnly && view === 'desk:assetTickets' ? (
+                <Tickets personal assetOnly records={[]} />
+              ) : data.employeePortalOnly && view === 'desk:tickets' ? (
+                <Tickets
+                  key={activeMenu?.id}
+                  search={search}
+                  records={visible.filter(
+                    (r) => r.kind === 'Tickets' && r.owner === user.id,
+                  )}
+                  personal
+                  open={(r) => begin('Tickets', r)}
+                />
+              ) : data.employeePortalOnly &&
+                view === 'desk:service' &&
+                [
+                  'IT Support',
+                  'Accounts Support',
+                  'HR Support',
+                  'Create Support Ticket',
+                ].includes(activeMenu!.label) ? (
+                <TicketForm
+                  key={activeMenu?.id}
+                  kind={activeMenu!.label}
+                  onSaved={() => {
+                    location.hash = 'menu/ess-support-my-tickets'
+                  }}
+                />
+              ) : page === 'Team activity' ? (
                 <TeamActivity
                   data={data}
                   refresh={refresh}
@@ -1872,6 +1920,7 @@ function Home({
                 />
               ) : page === 'IT assets' ? (
                 <Assets
+                  refresh={refresh}
                   key={activeMenu?.id || page}
                   initialView={view}
                   data={data}
@@ -2191,6 +2240,7 @@ function Portal({
         target === '@notices' ||
         (target === '@delivery' && Boolean(data.stages['Purchase orders'])) ||
         (target === '@request' &&
+          data.portalCreate &&
           data.stages[customer ? 'Tickets' : 'Quotations']) ||
         Boolean(target && data.stages[target])
       )
@@ -2239,13 +2289,14 @@ function Portal({
         </div>
         <h2>{data.user.role} dashboard</h2>Welcome, {data.user.name}
       </section>
-      <section className="card menuEntries" aria-label="Portal menus">
-        {portalMenus.map((item) => (
-          <button type="button" key={item.id} onClick={() => portalOpen(item)}>
-            {item.label}
-          </button>
-        ))}
-      </section>
+      <ModuleNav
+        label="Portal menus"
+        links={portalMenus.map((item) => ({
+          name: item.label,
+          active: item.route?.[0] === kind,
+          open: () => portalOpen(item),
+        }))}
+      />
       <div className="mMetrics">
         {Object.keys(data.stages).map((k) => (
           <button
@@ -2261,6 +2312,7 @@ function Portal({
       </div>
       {error && <p role="alert">{error}</p>}
       {!specialPortalPage &&
+        data.portalCreate &&
         data.stages[customer ? 'Tickets' : 'Quotations'] && (
           <form
             className="card"
@@ -2292,7 +2344,16 @@ function Portal({
             </button>
           </form>
         )}
-      {kind === '@profile' ? (
+      {customer && kind === 'Tickets' ? (
+        <Tickets
+          records={rows}
+          feedback={(r) =>
+            ['Resolved', 'Closed'].includes(r.stage) ? (
+              <TicketFeedback row={r} refresh={refresh} />
+            ) : null
+          }
+        />
+      ) : kind === '@profile' ? (
         <section className="card">
           <h3>My profile</h3>
           <p>{data.user.name}</p>

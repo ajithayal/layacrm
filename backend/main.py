@@ -151,7 +151,7 @@ def current(request: Request, db=Depends(database)):
             raise HTTPException(403,"IT assets access only.")
     if person.role in registers.PORTALS and request.url.path not in ("/api/v1/workspace","/api/v1/portal/request") and not request.url.path.startswith("/api/v1/portal/ticket/"):
         raise HTTPException(403,"Portal access only.")
-    if person.role==tenancy.ADMIN and not re.fullmatch(r"/api/v1/(?:records(?:/[0-9]+(?:/archive|/restore)?)?|archive|export/Projects|import/Projects)",request.url.path) and request.url.path not in ("/api/v1/workspace","/api/v1/employees","/api/v1/organization","/api/v1/organization/units","/api/v1/company","/api/v1/mobile","/api/v1/mobile/punch","/api/v1/mobile/report","/api/v1/mobile/leave","/api/v1/mobile/payslips","/api/v1/mobile/calendar","/api/v1/mobile/assets","/api/v1/mobile/policy","/api/v1/menu/shortcuts","/api/v1/people/holidays","/api/v1/people/designations") and not request.url.path.startswith(("/api/v1/company/files/","/api/v1/mobile/manage")):
+    if person.role==tenancy.ADMIN and not re.fullmatch(r"/api/v1/(?:records(?:/[0-9]+(?:/archive|/restore)?)?|archive|export/Projects|import/Projects)",request.url.path) and request.url.path not in ("/api/v1/workspace","/api/v1/employees","/api/v1/organization","/api/v1/organization/units","/api/v1/company","/api/v1/mobile","/api/v1/mobile/punch","/api/v1/mobile/report","/api/v1/mobile/leave","/api/v1/mobile/payslips","/api/v1/mobile/calendar","/api/v1/mobile/assets","/api/v1/mobile/assets/approvers","/api/v1/mobile/history","/api/v1/mobile/service","/api/v1/mobile/support","/api/v1/mobile/policy","/api/v1/menu/shortcuts","/api/v1/people/holidays","/api/v1/people/designations") and not request.url.path.startswith(("/api/v1/company/files/","/api/v1/mobile/manage","/api/v1/mobile/receipt/")):
         raise HTTPException(403,"Separate business authorization required.")
     return person
 
@@ -285,7 +285,7 @@ def workspace(user=Depends(current),db=Depends(database)):
         kinds=portal_kinds(db,user)
         rows=db.scalars(select(Record).where((Record.owner==user.id)|Record.id.in_(operations.shares(db,user.id)),Record.kind.in_(kinds),~Record.id.in_(select(access.Archived.record))).order_by(Record.id.desc()))
         return dict(portal=True,user=profile(user),company=tenancy.public_brand(db.info["company"]["profile"]),stages={k:stages[k] for k in kinds},
-            records=[dict(id=r.id,title=r.title,kind=r.kind,stage=r.stage,due=r.due,version=r.version) for r in rows])
+            portalCreate="Create" not in db.info["license"]["restrictions"],records=[dict(id=r.id,title=r.title,kind=r.kind,stage=r.stage,due=r.due,created=r.created,version=r.version) for r in rows])
     rights=access.effective(db,user)
     permissions=access.summary(rights)
     allowed=[k for k in stages if "View" in permissions[k]]
@@ -329,6 +329,8 @@ def workspace(user=Depends(current),db=Depends(database)):
             result['staff']=[dict(p,email='') for p in staff if p['role'] not in registers.PORTALS]
         result["mobile"]=None if user.role==asset_profiles.ADMIN else tenancy.mobile.access(db,user)
         result["selfService"]=tenancy.mobile.personal_access(db,user)
+        result["supportAgent"]=tenancy.mobile.technician(db,user)
+        result["personalAssets"]=bool(result["selfService"] and "IT assets" in db.info["enabled"] and "View" not in db.info["license"]["restrictions"] and tenancy.sql(db,"select 1 from mobile_grants where employee=:u and state='Active'",u=user.id).scalar())
         result["attendancePolicy"]=tenancy.mobile.policy_manager(db,user)
         if result["employeePortalOnly"]:
             grant = tenancy.sql(db, "select features, permission_minutes from mobile_grants where employee=:u and state='Active'", u=user.id).first()
@@ -498,6 +500,7 @@ if tenancy.ENABLED:
     assets.migrate(engine)
     asset_profiles.migrate(engine)
     asset_profiles.connect()
+    from . import handover
 from . import record_import, menu_shortcuts, people_settings, employee_leave, employee_space, team_activity
 
 if tenancy.ENABLED:

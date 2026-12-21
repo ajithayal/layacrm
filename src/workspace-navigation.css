@@ -1,0 +1,219 @@
+.mainLinks button span {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+}
+.mainLinks button:focus-visible,
+.workspaceActions :focus-visible,
+.portalLayout button:focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: -2px;
+}
+.workspaceActions.pageActions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin: 0 0 var(--ui-gap);
+  max-width: 100%;
+}
+.workspaceActions:empty {
+  display: none;
+}
+.workspaceActions :is(a, button) {
+  min-height: 36px;
+}
+.preadmin .content,
+.portalLayout main,
+.portalLayout .mainLinks {
+  min-width: 0;
+}
+.portalLayout {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  min-height: 100vh;
+  background: var(--base);
+  color: var(--ink);
+}
+.portalLayout .portalSidebar {
+  height: 100vh;
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 10px;
+  border-inline-end: 1px solid var(--border);
+  background: var(--sheet);
+  overflow-y: auto;
+  align-items: stretch;
+}
+.portalLayout .mainLinks {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  overflow: auto;
+  gap: 4px;
+  padding: 0;
+}
+.portalLayout .mainLinks button {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  text-align: start;
+  color: inherit;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  width: 100%;
+  font-size: 14px;
+}
+.portalLayout .mainLinks button:is(:hover, .active) {
+  background: var(--wash, #feebe7);
+  color: var(--accent, var(--red, #c52811));
+}
+.portalLayout .portalToggle {
+  display: none;
+}
+.portalLayout .partnerPortal {
+  padding: 20px;
+  max-width: 1300px;
+  margin: auto;
+}
+.workspaceSwitch {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--accent);
+  padding: 10px 14px;
+  font-size: 13px;
+  text-align: start;
+}
+.app.compact .workspaceSwitch span {
+  display: none;
+}
+.assetWork .workForm {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 12px;
+  align-items: end;
+}
+.assetWork .workForm label {
+  min-width: 0;
+}
+.assetWork .workForm :is(select, input, textarea) {
+  width: 100%;
+  min-width: 0;
+}
+.assetWork .workTable {
+  overflow: auto;
+  max-width: 100%;
+}
+.assetWork .workTable table {
+  width: 100%;
+  white-space: nowrap;
+}
+.assetWork .workTable .description {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  min-width: 180px;
+  max-width: 400px;
+}
+.assetWork .workTable button {
+  color: var(--accent);
+  text-align: start;
+}
+.assetWork .workMap {
+  position: relative;
+  height: 330px;
+  margin: 18px 0;
+  background: var(--ui-soft);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: auto;
+}
+.assetWork .workMap button {
+  position: absolute;
+  background: var(--sheet);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px;
+  transform: translate(-50%, -50%);
+  font-size: 12px;
+}
+.assetWork .workMap svg {
+  width: 100%;
+  height: 100%;
+}
+.assetWork .workMap line {
+  stroke: var(--ui-focus);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+.assetWork .workTable td,
+.assetWork .workTable th {
+  text-align: start;
+  padding: 12px;
+  border-bottom: 1px solid var(--border);
+}
+.assetWork .workTable th {
+  background: var(--ui-soft);
+  font-size: 13px;
+}
+.assetWork .workTable td {
+  font-size: 14px;
+}
+.assetWork .workTable tr:hover {
+  background: var(--ui-soft);
+}
+@media (max-width: 760px) {
+  .portalLayout {
+    display: block;
+  }
+  .portalLayout .portalToggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 8px;
+    padding: 8px;
+  }
+  .portalLayout .portalSidebar {
+    display: none;
+  }
+  .portalLayout .portalSidebar.visible {
+    display: flex;
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 105;
+    width: min(285px, 92vw);
+    height: 100dvh;
+  }
+  .portalLayout .portalShade {
+    position: fixed;
+    inset: 0;
+    background: #0006;
+    z-index: 104;
+  }
+  .portalLayout .partnerPortal {
+    padding: 12px;
+  }
+  .app.compact .workspaceSwitch span {
+    display: inline;
+  }
+  .workspaceActions.pageActions > * {
+    max-width: 100%;
+  }
+}
+
+.moduleLinks button svg {
+  vertical-align: middle;
+  margin-inline-end: 6px;
+}
+.ap .apCard[hidden] {
+  display: none;
+}
+.portalLayout .portalSidebar .mainLinks button {
+  min-height: 40px;
+}

@@ -12,6 +12,7 @@ import { api, type Workspace } from './main'
 import {
   config,
   designs,
+  deviceLabel,
   forRow,
   output,
   preset,
@@ -569,12 +570,16 @@ export function Designer({
 }
 
 export function Center({
+  mode,
+  selectedIds,
   data,
   c,
   setC,
   close,
   refresh,
 }: {
+  mode?: string
+  selectedIds?: number[]
   data: Workspace
   c: Config
   setC: (v: Config) => void
@@ -587,12 +592,15 @@ export function Center({
       (!r.asset || r.asset.mode === 'Device') &&
       r.actions.includes('View'),
   )
+  const [designId, selectDesign] = useState(0)
+  const [draft, customize] = useState<Partial<Profile>>({})
   const [opt, setOpt] = useState(c.settings),
     [sel, pick] = useState<number[]>(
-      rows
-        .filter((r) => r.assetKey)
-        .slice(0, 50)
-        .map((r) => r.id),
+      selectedIds ||
+        rows
+          .filter((r) => r.assetKey)
+          .slice(0, 50)
+          .map((r) => r.id),
     ),
     [copies, count] = useState(1)
   const [filter, update] = useState<Record<string, string>>({}),
@@ -670,6 +678,27 @@ export function Center({
   const missing = selected.filter(
     (r) => !r.assetKey && r.actions.includes('Edit'),
   )
+  const [bundle, setBundle] = useState(false)
+  const batch = labels.flatMap((sticker) => {
+    const parts = selected.find((r) => r.id === sticker.id)?.sheet?.parts || []
+    if (!bundle) return [sticker]
+    return [
+      sticker,
+      ...parts.map((part, index) => ({
+        ...sticker,
+        tag: sticker.tag + '/' + part.kind[0] + (index + 1),
+        category: [part.connection, part.kind, part.serial]
+          .filter(Boolean)
+          .join(' '),
+        serial: part.serial,
+        label: deviceLabel(
+          'Laptop',
+          { ...c.settings, templates: {}, defaults: {} },
+          true,
+        ),
+      })),
+    ]
+  })
   const canPrint =
     !!labels.length &&
     !loading &&
@@ -678,17 +707,20 @@ export function Center({
   let pages: Sheet[] = [],
     paperError = ''
   try {
-    pages = sheets(labels, opt.paper, copies, opt.margin, opt.gap)
+    pages = sheets(batch, opt.paper, copies, opt.margin, opt.gap)
+    if (batch.length > 250)
+      paperError = 'Choose at most 250 labels per batch, including accessories.'
   } catch (e) {
     paperError = (e as Error).message
   }
   const change = (v: Partial<Settings>) => setOpt({ ...opt, ...v })
+  const sample = labels.find((l) => l.id === designId) || labels[0]
   return (
     <div className="ap centerPage">
       <button className="apBack" onClick={close}>
         <ArrowLeft size={16} /> IT assets
       </button>
-      <h1>Sticker center</h1>
+      {!mode && <h1>Sticker center</h1>}
       <div className="labelCounts">
         {Object.entries({
           'Registered devices': rows.length,
@@ -709,7 +741,66 @@ export function Center({
           </div>
         ))}
       </div>
-      <section className="apCard">
+      {mode === 'design' && c.admin && (
+        <section className="apCard">
+          <h2>Label Designer</h2>
+          {sample ? (
+            <>
+              <label>
+                Preview device
+                <select
+                  value={sample.id}
+                  onChange={(e) => {
+                    selectDesign(+e.target.value)
+                    customize({})
+                  }}
+                >
+                  {labels.map((l) => (
+                    <option key={l.id} value={l.id}>
+                      {l.tag}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <Designer
+                key={sample.id}
+                s={{ ...sample, label: draft.label || sample.label }}
+                c={c}
+                p={{
+                  key: sample.key,
+                  files: [],
+                  facts: {},
+                  operation: '',
+                  printer: opt.printer,
+                  auto: opt.auto,
+                  copies,
+                  label: sample.label,
+                  ...draft,
+                }}
+                patch={(v) => customize((old) => ({ ...old, ...v }))}
+                editable
+                exportable={
+                  !!rows
+                    .find((r) => r.id === sample.id)
+                    ?.actions.includes('Export')
+                }
+                saveSettings={async (v) => {
+                  const settings = await api('assets/config', v, 'PUT')
+                  setOpt(settings)
+                  setC({ ...c, settings })
+                }}
+              />
+            </>
+          ) : (
+            <p>
+              {loading
+                ? 'Loading devices�'
+                : 'Select a device with a registered QR link in Generate & bulk print.'}
+            </p>
+          )}
+        </section>
+      )}
+      <section className="apCard" hidden={mode === 'history'}>
         <h2>
           <Settings2 /> Asset settings
         </h2>
@@ -797,7 +888,7 @@ export function Center({
           </button>
         </div>
       </section>
-      <section className="apCard">
+      <section className="apCard" hidden={!!mode && mode !== 'generate'}>
         <h2>
           <Layers3 /> Bulk label preview
         </h2>
@@ -857,6 +948,16 @@ export function Center({
             Clear selection
           </button>
           <span>{selected.length} selected</span>
+          {selected.some((r) => r.sheet?.parts.length) && (
+            <label>
+              <input
+                type="checkbox"
+                checked={bundle}
+                onChange={(e) => setBundle(e.target.checked)}
+              />
+              Include accessory labels · scan to open parent device
+            </label>
+          )}
           {missing.length > 0 && (
             <button
               disabled={busy}
@@ -927,8 +1028,8 @@ export function Center({
         )}
         {loading && <p>Generating previews…</p>}
         <div className="labelBatch">
-          {labels.map((l) => (
-            <div key={l.key}>
+          {batch.map((l) => (
+            <div key={l.key + l.tag}>
               <Preview s={l} />
               <strong>{l.tag}</strong>
               <small>
@@ -967,9 +1068,9 @@ export function Center({
             disabled={!labels.length || busy}
             onClick={() =>
               run(async () => {
-                for (const l of labels) await scan(l)
+                for (const l of batch) await scan(l)
                 say(
-                  labels.length +
+                  batch.length +
                     ' QR codes verified against their asset links.',
                 )
               })
@@ -981,7 +1082,7 @@ export function Center({
             className="primary"
             disabled={!canPrint || busy || !!paperError}
             onClick={() =>
-              run(async () => say(await printLabels(labels, opt, copies)))
+              run(async () => say(await printLabels(batch, opt, copies)))
             }
           >
             <Printer size={16} /> Print selected
@@ -992,7 +1093,7 @@ export function Center({
               disabled={!canPrint || busy || !!paperError}
               onClick={() =>
                 run(async () => {
-                  for (const l of labels) await scan(l)
+                  for (const l of batch) await scan(l)
                   await output(pages, fmt)
                 })
               }
@@ -1002,7 +1103,7 @@ export function Center({
           ))}
         </div>
       </section>
-      <section className="apCard">
+      <section className="apCard" hidden={!!mode && mode !== 'history'}>
         <h2>
           <Printer /> Print queue and history
         </h2>

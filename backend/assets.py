@@ -196,6 +196,19 @@ def attach(db, visible):
                 for k, v in asset.items()
                 if k not in PRIVATE or "Notes" in row["actions"]
             }
+    for key, source in db.execute(text(
+        "select key,data from asset_store where key like 'equipment/%'"
+    )):
+        row = visible.get(int(key.split('/')[1]))
+        if not row or "asset" not in row:
+            continue
+        row["imported"] = True
+        row["sheet"] = {k: source[k] for k in (
+            "legacy", "originalTag", "row", "status", "ownership", "parts"
+        )}
+        # A manual change to accessories supersedes their original label list.
+        if any(row["asset"].get(k, "") != source[k] for k in ("mouse", "bag")):
+            row["sheet"]["parts"] = []
 
 
 def save_detail(
@@ -212,6 +225,9 @@ def save_detail(
     old = db.execute(
         text("select asset from records where id=:r"), dict(r=rid)
     ).scalar()
+    if not is_new and data.stage != "In stock":
+        from .asset_navigation import reserved
+        check(not reserved(db, rid), "Release this reservation before changing state.", 409)
     if not a:
         check(
             not old and data.stage != "Balance" and not data.draw and not data.profile,
@@ -285,6 +301,7 @@ def export_rows(records):
         "Record",
         "Name",
         *COLUMNS.values(),
+        "Legacy ID", "Source status", "Ownership",
         "Status",
         "Total",
         "Live",
@@ -326,6 +343,7 @@ def export_rows(records):
             row["id"],
             row["title"],
             *[a.get(k, "") for k in COLUMNS],
+            *[row.get("sheet", {}).get(k, "") for k in ("legacy", "status", "ownership")],
             STATES.get(stage, stage),
             *counts,
             *[row.get(k, "") for k in ("branch", "person", "due", "amount", "notes")],

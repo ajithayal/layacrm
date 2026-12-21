@@ -1,3 +1,4 @@
+import { ModuleNav, useSection } from './ModuleNav'
 import { EmployeeSpace } from './EmployeeSpace'
 import { BrandingControls, CompanyBrand, companyName } from './CompanyBrand'
 import PlatformConsole, { Activate } from './Platform'
@@ -827,9 +828,21 @@ export function Company({
   refresh: () => Promise<void>
   initialTab?: string
 }) {
+  const tabs = [
+    'Profile',
+    'Branding',
+    'Branches',
+    'Departments',
+    'Business',
+    'Modules',
+    'Documents',
+    'Employee publishing',
+    'History',
+    'Subscription',
+  ]
+  const [tab, go] = useSection(tabs, initialTab || 'Profile')
   const [cfg, set] = useState<Config>(),
     [info, load] = useState<any>(),
-    [tab, go] = useState(initialTab || 'Profile'),
     [newBranch, editBranch] = useState<Fields>({}),
     [department, editDepartment] = useState(''),
     [message, tell] = useState('')
@@ -845,28 +858,14 @@ export function Company({
   if (!cfg) return <p>{message || 'Loading company settings…'}</p>
   return (
     <div className="portal company">
-      <div className="tabs">
-        {[
-          'Profile',
-          'Branding',
-          'Branches',
-          'Departments',
-          'Business',
-          'Modules',
-          'Documents',
-          'Employee publishing',
-          'History',
-          'Subscription',
-        ].map((t) => (
-          <button
-            key={t}
-            className={tab === t ? 'subtle' : ''}
-            onClick={() => go(t)}
-          >
-            {t}
-          </button>
-        ))}
-      </div>
+      <ModuleNav
+        label="Company settings"
+        links={tabs.map((name) => ({
+          name,
+          active: name === tab,
+          open: () => go(name),
+        }))}
+      />
       {tab === 'Employee publishing' ? (
         <EmployeeSpace label="Employee publishing" />
       ) : (
@@ -1271,7 +1270,11 @@ function CodeStatus({ initial }: { initial: Delivery }) {
 
 export default function Entry({ refresh }: { refresh: () => Promise<void> }) {
   const [mode, go] = useState(
-      /^#(activate|reset)(\/|$)/.test(location.hash) ? 'activate' : 'login',
+      /^#(activate|reset)(\/|$)/.test(location.hash)
+        ? 'activate'
+        : location.hash.startsWith('#platform/')
+          ? 'platform'
+          : 'login',
     ),
     [options, set] = useState<any>({ loading: true }),
     [reg, register] = useState<Registration>(),
@@ -1309,8 +1312,11 @@ export default function Entry({ refresh }: { refresh: () => Promise<void> }) {
     terms: 'Terms of use',
     organization: 'Create new organization',
   }
-  const acceptsUsername = mode === 'platform' || (mode === 'login' && !!signInWorkspace.trim())
+  const acceptsUsername =
+    mode === 'platform' || (mode === 'login' && !!signInWorkspace.trim())
   function move(m: string) {
+    if (m === 'login' && location.hash.startsWith('#platform/'))
+      history.replaceState(null, '', location.pathname + location.search)
     go(m)
     fail('')
     tell('')
@@ -1324,6 +1330,10 @@ export default function Entry({ refresh }: { refresh: () => Promise<void> }) {
   }
   useEffect(() => {
     load()
+    if (location.hash.startsWith('#platform/'))
+      api('admin/dashboard/overview')
+        .then(() => go('admin'))
+        .catch(() => go('platform'))
   }, [])
   useEffect(() => {
     let active = true
@@ -1387,6 +1397,8 @@ export default function Entry({ refresh }: { refresh: () => Promise<void> }) {
           requirePasswordChange(true)
           return
         }
+        if (!location.hash.startsWith('#platform/'))
+          location.hash = 'platform/Dashboard'
         move('admin')
       } else if (mode === 'bootstrap') {
         await api('platform/bootstrap', fields)
@@ -1577,7 +1589,19 @@ export default function Entry({ refresh }: { refresh: () => Promise<void> }) {
               {requiresWorkspace && (
                 <label>
                   Workspace code
-                  {listedWorkspaces ? (
+                  {options.loading || options.offline ? (
+                    <input
+                      readOnly
+                      disabled
+                      value={options.offline ? 'Workspace unavailable' : 'Loading workspace...'}
+                    />
+                  ) : listedWorkspaces?.length === 1 ? (
+                    <input
+                      value={listedWorkspaces[0].name}
+                      title={signInWorkspace}
+                      readOnly
+                    />
+                  ) : listedWorkspaces ? (
                     <select
                       value={signInWorkspace}
                       disabled={workspaceUnavailable}
@@ -1662,7 +1686,10 @@ export default function Entry({ refresh }: { refresh: () => Promise<void> }) {
                 </label>
               )}
               {mode === 'platform' && (
-                <small>Use the platform email or username admin. For CRM Projects, go back to workspace sign-in.</small>
+                <small>
+                  Use the platform email or username admin. For CRM Projects, go
+                  back to workspace sign-in.
+                </small>
               )}
               {auth && (
                 <label>

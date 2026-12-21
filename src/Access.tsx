@@ -1,3 +1,4 @@
+import { ModuleNav, useSection } from './ModuleNav'
 import { useEffect, useState, FormEvent } from 'react'
 import {
   Check,
@@ -59,6 +60,10 @@ export default function AccessPanel({
   search: string
 }) {
   const md = data.user.role === 'MD'
+  const tabs = md
+    ? ['Roles', 'Role designer', 'Assignments', 'Departments', 'History']
+    : ['Roles', 'Role designer', 'History']
+  const [tab, go] = useSection(tabs, 'Roles')
   const blank = (): Role => ({
     name: '',
     code: '',
@@ -74,7 +79,6 @@ export default function AccessPanel({
   const [info, set] = useState<Panel>(),
     [role, edit] = useState<Role>(blank),
     [id, pick] = useState(0),
-    [tab, go] = useState('Roles'),
     [uid, select] = useState(0),
     [grants, bind] = useState<Grant[]>([]),
     [preview, simulate] = useState<Preview[]>([]),
@@ -196,39 +200,30 @@ export default function AccessPanel({
     </div>
   )
   const filter = (s: string) => s.toLowerCase().includes(search.toLowerCase())
-  const tabs = md
-    ? ['Roles', 'Role designer', 'Assignments', 'Departments', 'History']
-    : ['Roles', 'Role designer', 'History']
   return (
     <div className="enterprise accessPanel">
-      <div className="tabs">
-        {tabs.map((t) => {
-          const Icon =
-            t === 'Roles'
+      <ModuleNav
+        label="Access management"
+        links={tabs.map((name) => ({
+          name,
+          active: name === tab,
+          icon:
+            name === 'Roles'
               ? ShieldCheck
-              : t === 'Role designer'
+              : name === 'Role designer'
                 ? Layers
-                : t === 'Assignments'
+                : name === 'Assignments'
                   ? Users
-                  : t === 'History'
+                  : name === 'History'
                     ? History
-                    : Building2
-          return (
-            <button
-              key={t}
-              aria-pressed={tab === t}
-              onClick={() => {
-                go(t)
-                fail('')
-                tell('')
-              }}
-            >
-              <Icon size={16} />
-              {t}
-            </button>
-          )
-        })}
-      </div>
+                    : Building2,
+          open: () => {
+            go(name)
+            fail('')
+            tell('')
+          },
+        }))}
+      />
       {tab === 'Roles' && (
         <section className="card">
           <div className="row">

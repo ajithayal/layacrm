@@ -27,7 +27,7 @@
   background: var(--sheet);
   color: var(--ink);
 }
-.assetGroups button[aria-pressed="true"] {
+.assetGroups button[aria-pressed='true'] {
   background: #1c3257;
   color: #fff;
   border-color: #1c3257;
@@ -42,7 +42,7 @@
   border-radius: 0;
   border-bottom: 2px solid transparent;
 }
-.assetTabs button[aria-pressed="true"] {
+.assetTabs button[aria-pressed='true'] {
   color: var(--accent);
   border-bottom-color: currentColor;
 }
@@ -96,6 +96,93 @@
 }
 .assetSheet {
   min-width: 0;
+}
+.assetSheet .assetActionsCell {
+  width: 1%;
+  background: var(--sheet);
+  border-inline-start: 1px solid var(--border);
+}
+@media (min-width: 960px) {
+  .assetSheet .assetActionsCell {
+    position: sticky;
+    inset-inline-end: 0;
+    z-index: 1;
+  }
+}
+.assetRowActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.assetActionsCell .assetRowActions {
+  flex-wrap: nowrap;
+  width: max-content;
+}
+.assetSheet .deviceCard .assetRowActions {
+  margin-top: 12px;
+}
+.assetSheet .assetRowActions button,
+.deleteAssetDialog button {
+  flex-shrink: 0;
+  white-space: nowrap;
+  overflow-wrap: normal;
+  display: inline-flex;
+  gap: 5px;
+  justify-content: center;
+  align-items: center;
+  padding: 7px 9px;
+  margin: 0;
+  min-height: 34px;
+  color: var(--ink);
+  background: var(--sheet);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-weight: 500;
+  font-size: 13px;
+}
+.assetSheet .assetRowActions button + button {
+  margin-left: 0;
+}
+.assetSheet .assetRowActions button:hover,
+.deleteAssetDialog button:hover {
+  background: var(--base);
+}
+.assetSheet .assetRowActions .erase,
+.apHero .apButtons .erase {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 5%, var(--sheet));
+}
+.deleteAssetDialog {
+  width: min(420px, calc(100vw - 32px));
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--sheet);
+  color: var(--ink);
+  padding: 24px;
+  overflow-wrap: anywhere;
+  box-shadow: 0 12px 48px #10182824;
+}
+.deleteAssetDialog::backdrop {
+  background: #10182880;
+}
+.deleteAssetDialog h2 {
+  margin: 0 0 12px;
+}
+.deleteAssetDialog [role='alert'] {
+  color: var(--accent);
+}
+.deleteAssetDialog p {
+  margin: 10px 0;
+  line-height: 1.5;
+}
+.deleteAssetDialog .assetRowActions {
+  margin-top: 18px;
+  justify-content: end;
+}
+.deleteAssetDialog .assetRowActions .erase {
+  background: #b42318;
+  color: white;
 }
 .preadmin .assetSheet.card {
   padding: 6px 18px 18px;

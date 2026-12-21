@@ -246,8 +246,7 @@ async function run() {
         { id: managed.id, kind: 'reports', result: 'Approved' },
         403,
       )
-      await md.goto(base + '/org/layatech-demo/login#IT%20assets')
-      await md.getByText('Asset approvals', { exact: true }).first().click()
+      await md.goto(base + '/org/layatech-demo/login#it/approvals/pending')
       const review = md
         .locator('form.ticketForm')
         .filter({ hasText: 'Managed device ' + title })
@@ -260,7 +259,11 @@ async function run() {
           .status,
         'Rejected',
       )
-      console.log('PASS independent manager routing and admin bypass denial')
+      await md.goto(base + '/org/layatech-demo/login#it/approvals/rejected')
+      await md.getByText('Managed device ' + title, { exact: true }).waitFor()
+      console.log(
+        'PASS independent manager routing, rejection history and admin bypass denial',
+      )
       const refs = []
       for (let i = 0; i < 2; i++) {
         const result = await api(employee, 'service', {
@@ -274,8 +277,7 @@ async function run() {
           result: 'Approved',
         })
       }
-      await md.goto(base + '/org/layatech-demo/login#IT%20assets')
-      await md.getByText('Issue & handover', { exact: true }).first().click()
+      await md.goto(base + '/org/layatech-demo/login#it/issue/issue')
       await md.locator('article').filter({ hasText: 'Monitor 0' }).waitFor()
       const workspace = await (
         await md.request.get(base + '/api/v1/workspace')
@@ -334,6 +336,12 @@ async function run() {
       await p.locator('.ticketBoard').waitFor()
     }
     const nav = p.locator('div.moduleLinks')
+    if (!(await nav.count())) {
+      await p.locator('.mainLinks [aria-current=page]').waitFor()
+      console.log(alias, 'vertical main menu, no redundant tabs')
+      await p.close()
+      continue
+    }
     await nav.first().waitFor()
     const buttons = nav.first().locator('button:enabled')
     await buttons.first().focus()

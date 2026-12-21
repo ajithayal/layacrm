@@ -49,6 +49,13 @@ export const employeeIcons: Record<string, LucideIcon> = {
   Settings,
 }
 type Row = Record<string, string | number | boolean | null>
+function modelName(r: Row) {
+  const make = String(r.make || '').trim()
+  const model = String(r.model || '').trim()
+  return model.toLowerCase().startsWith(make.toLowerCase() + ' ')
+    ? model
+    : [make, model].filter(Boolean).join(' ')
+}
 const date = (value: unknown) =>
   new Date(String(value)).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })
 export function EmployeeDesk({
@@ -284,7 +291,32 @@ export function EmployeeDesk({
                 : 'No matching records.'}
             </p>
           )}
-          {mode === 'assets' ? (
+          {mode === 'assets' && label === 'My Assigned Assets' ? (
+            <div className="scroll">
+              <table className="directory">
+                <thead>
+                  <tr>
+                    <th>Asset ID</th>
+                    <th>Equipment</th>
+                    <th>Category</th>
+                    <th>Issued</th>
+                    <th>Condition</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filtered.map((r) => (
+                    <tr key={String(r.id)}>
+                      <td>{r.tag}</td>
+                      <td>{r.title}</td>
+                      <td>{r.category}</td>
+                      <td>{r.issued}</td>
+                      <td>{r.condition}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : mode === 'assets' ? (
             <div className="deviceCards">
               {filtered.map((r) => {
                 const active = selected?.id === r.id ? selected.action : ''
@@ -303,28 +335,36 @@ export function EmployeeDesk({
                         <small>
                           {r.tag} · {r.category}
                         </small>
-                        <strong>{r.title}</strong>
+                        <strong>
+                          {r.title === [r.make, r.model].join(' ')
+                            ? modelName(r)
+                            : r.title}
+                        </strong>
                       </div>
                       <span className="uiBadge">Assigned</span>
                     </header>
                     <dl>
                       {[
-                        [
-                          'Make & model',
-                          [r.make, r.model].filter(Boolean).join(' '),
-                        ],
+                        ['Make & model', modelName(r)],
                         ['Serial number', r.serial],
                         ['Condition', r.condition],
                         ['Issued', r.issued],
                         ['Warranty ends', r.warranty],
                         [
                           'Configuration',
-                          [r.cpu, r.ram, r.os].filter(Boolean).join(' / '),
+                          [r.cpu, r.ram, r.ssd, r.hdd]
+                            .filter(Boolean)
+                            .join(' / '),
+                        ],
+                        ['Operating system', r.os],
+                        [
+                          'Location',
+                          [r.location, r.floor].filter(Boolean).join(' · '),
                         ],
                         [
                           'Accessories',
                           [
-                            r.mouse && 'Mouse: ' + r.mouse,
+                            r.mouse && !/^no/i.test(String(r.mouse)) && r.mouse,
                             r.bag && 'Bag: ' + r.bag,
                           ]
                             .filter(Boolean)
@@ -339,6 +379,19 @@ export function EmployeeDesk({
                         ) : null,
                       )}
                     </dl>
+                    <details>
+                      <summary>My asset history</summary>
+                      {r.issued && <p>Issued · {r.issued}</p>}
+                      {Array.isArray(r.history) && r.history.length ? (
+                        r.history.map((event, i) => (
+                          <p key={i}>
+                            {event.kind} · {event.status} · {date(event.at)}
+                          </p>
+                        ))
+                      ) : (
+                        <p>No requests for this device yet.</p>
+                      )}
+                    </details>
                     <div className="uiActions">
                       {[
                         'Raise support ticket',

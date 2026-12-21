@@ -207,6 +207,23 @@ def connect():
 
         return allowed(db.info["tenant"])
 
+    from . import asset_navigation, delivery
+
+    @app.post("/api/v1/assets/{rid}/work")
+    def save_work(rid: int, data: asset_navigation.Entry, u=Depends(current), db=Depends(database)):
+        return asset_navigation.save(db, u, rid, data, device, put)
+
+    @app.get("/api/v1/assets/{rid}/backups/{revision}")
+    def read_backup(rid: int, revision: uuid.UUID, u=Depends(current), db=Depends(database)):
+        check(admin(u))
+        device(db, u, rid, "Edit", "Notes", "Export")
+        entry = stored(db, f"work/{rid}/backup/{revision}")
+        check(entry, "Snapshot not found.", 404)
+        log(db, u, f"Downloaded asset configuration #{rid}")
+        result = delivery.unseal(entry["sealed"])
+        db.commit()
+        return {"snapshot": result}
+
     @app.get("/api/v1/assets/config")
     def config(u=Depends(current), db=Depends(database)):
         auth(db, u)
@@ -364,8 +381,16 @@ def connect():
                 f for f in meta.get("files", []) if f["kind"] == "Asset photograph"
             ]
             history = [{**e, "note": ""} for e in history]
+        # Restricted import metadata never enters the workspace feed or spreadsheet.
+        sheet = None
+        if admin(u) and access.allowed(db, u, KIND, "Notes", owner):
+            source = stored(db, f"equipment/{rid}")
+            if source:
+                sheet = {k:source.get(k,"") for k in (
+                    "previous", "userAccount", "adminAccount", "sourceSerial", "sourceHolder"
+                )}
         return dict(
-            profile={**meta, "facts": facts},
+            sheet=sheet, profile={**meta, "facts": facts},
             key=row.asset_key,
             history=history,
             version=r.version,

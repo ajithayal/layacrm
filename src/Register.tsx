@@ -1,5 +1,5 @@
 import { Schedule } from './WorkspaceTools'
-import { useState } from 'react'
+import { Fragment, useState, type ReactNode } from 'react'
 import {
   Columns3,
   ChevronRight,
@@ -27,6 +27,7 @@ export function Register({
   date,
   stages,
   monetary,
+  rowActions,
 }: {
   preset?: string
   rows: RecordRow[]
@@ -35,6 +36,7 @@ export function Register({
   date: (s: string) => string
   stages?: string[]
   monetary: string[]
+  rowActions?: (r: RecordRow) => ReactNode
 }) {
   const [stage, setStage] = useState(
       stages?.includes(preset || '') ? preset || '' : '',
@@ -199,12 +201,16 @@ export function Register({
               {filtered
                 .filter((r) => r.stage === s)
                 .map((r) => (
-                  <button className="card" key={r.id} onClick={() => open(r)}>
-                    {r.title}
-                    <small>
-                      {r.person} · {date(r.due)}
-                    </small>
-                  </button>
+                  <Fragment key={r.id}>
+                    <button className="card" onClick={() => open(r)}>
+                      {r.title}
+                      {r.asset?.tag && <small>{r.asset.tag}</small>}
+                      <small>
+                        {r.person} · {date(r.due)}
+                      </small>
+                    </button>
+                    {rowActions?.(r)}
+                  </Fragment>
                 ))}
             </section>
           ))}
@@ -297,7 +303,7 @@ export function Register({
                       </button>
                     </th>
                   ))}
-                  <th />
+                  {rowActions ? <th className="assetActionsCell">Actions</th> : <th />}
                 </tr>
               </thead>
               <tbody>
@@ -323,7 +329,7 @@ export function Register({
                           <>
                             <button>{r.title}</button>
                             <small>
-                              {r.kind} · #{r.id}
+                              {r.asset?.tag || r.kind} · #{r.id}
                             </small>
                           </>
                         ) : k === 'stage' ? (
@@ -343,8 +349,8 @@ export function Register({
                         )}
                       </td>
                     ))}
-                    <td>
-                      <ChevronRight size={16} />
+                    <td className={rowActions ? 'assetActionsCell' : undefined}>
+                      {rowActions ? rowActions(r) : <ChevronRight size={16} />}
                     </td>
                   </tr>
                 ))}

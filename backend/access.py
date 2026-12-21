@@ -88,7 +88,9 @@ def effective(db,user):
 def raw_rights(db,user):
     from .registers import PORTALS
     if user.role in PORTALS:return [(0,{k:["View"] for k in PORTALS[user.role]},user.role)]
-    if user.role=="Asset Manager":return [(4,{"IT assets":["View","Create","Edit","Assign","Export","Value","Notes"]},user.role)]
+    if user.role=="Asset Manager":
+        actions=["View","Create","Edit","Delete","Restore","Assign","Export","Value","Notes"]
+        return [(4,{"IT assets":actions},user.role)]
     binding=db.get(Binding,user.id)
     if user.role=="MD" or not binding:
         return [(maximum(user),base(user),user.role)]
@@ -395,7 +397,12 @@ def archive(rid:int,data:Version,request:Request,user=Depends(current),db=Depend
 def archived(user=Depends(current),db=Depends(database)):
     from .main import Record
     rights=effective(db,user)
-    return [dict(id=r.id,title=r.title,kind=r.kind,version=r.version,at=a.at)
+    tags={}
+    if db.info.get("tenant") and allowed(db,user,"IT assets","Restore"):
+        from .tenancy import sql
+        tags=dict(sql(db,"""select id,asset->>'tag' from records
+            where kind='IT assets' and id in (select record from archived_records)""").all())
+    return [dict(id=r.id,title=r.title,kind=r.kind,version=r.version,at=a.at,tag=tags.get(r.id))
         for r,o,a in db.execute(select(Record,Employee,Archived).join(Employee,Employee.id==Record.owner).join(Archived,Archived.record==Record.id))
         if permits(rights,user,r.kind,"Restore",o) and (r.kind!="Leave requests" or user.department=="HR" or user.id==o.id or user.role=="MD")]
 

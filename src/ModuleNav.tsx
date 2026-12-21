@@ -1,9 +1,10 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight, LockKeyhole } from 'lucide-react'
 import './module-nav.css'
 type Link = {
   name: string
   active: boolean
+  icon?: typeof ChevronLeft
   unavailable?: boolean
   open: () => void
 }
@@ -110,6 +111,7 @@ export function ModuleNav({ label, links }: { label: string; links: Link[] }) {
             aria-current={i === current ? 'page' : undefined}
             onClick={link.open}
           >
+            {link.icon && <link.icon size={16} />}
             {link.unavailable && <LockKeyhole size={13} />}
             {link.name}
           </button>
@@ -127,4 +129,33 @@ export function ModuleNav({ label, links }: { label: string; links: Link[] }) {
       )}
     </div>
   )
+}
+
+// A section lives inside an already authorized parent hash. Only accept
+// sections supplied by the caller for the current principal.
+export function useSection(names: string[], fallback: string) {
+  const read = () => {
+    const value = new URLSearchParams(location.hash.split('?')[1]).get(
+      'section',
+    )
+    return value && names.includes(value) ? value : fallback
+  }
+  const [current, set] = useState(read)
+  useEffect(() => {
+    const sync = () => set(read())
+    sync()
+    window.addEventListener('hashchange', sync)
+    return () => window.removeEventListener('hashchange', sync)
+  }, [JSON.stringify(names), fallback])
+  return [
+    current,
+    (tab: string) => {
+      if (!names.includes(tab)) return
+      const [parent, query] = location.hash.slice(1).split('?')
+      const params = new URLSearchParams(query)
+      params.set('section', tab)
+      location.hash = parent + '?' + params
+      set(tab)
+    },
+  ] as const
 }

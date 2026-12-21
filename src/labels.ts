@@ -237,6 +237,26 @@ export function preset(
     logo: '',
   }
 }
+export function deviceLabel(
+  type: string,
+  settings: Settings,
+  imported: boolean,
+) {
+  const label = preset(type, settings)
+  if (
+    !imported ||
+    settings.templates[label.design] ||
+    !['Laptop', 'Desktop'].includes(type)
+  )
+    return label
+  // Reserve a full-width strip below the QR quiet zone for Code 128.
+  label.qr = label.height - 8
+  label.positions.qr = [0.8, 0.8]
+  label.positions.barcode = [2, label.height - 6]
+  label.visible = ['tag', 'org', 'category', 'barcode']
+  return label
+}
+
 export function forRow(
   r: AssetRow,
   data: Workspace,
@@ -255,7 +275,7 @@ export function forRow(
     serial: String(a?.serial || ''),
     category,
     support: profile?.facts?.support || '',
-    label: profile?.label || preset(category, c.settings),
+    label: profile?.label || deviceLabel(category, c.settings, !!r.sheet),
   }
 }
 const esc = (t: string) =>

@@ -19,7 +19,7 @@ export async function verify({
   const btn = async (n) => click(n, p.locator('.apProfile'))
   const fill = (k, v) => field(k).fill(String(v))
   const add = async () => {
-    await click('Add asset')
+    await click('Add New Asset')
     await field('title').waitFor()
   }
   await add()
@@ -28,9 +28,11 @@ export async function verify({
   await fill('title', 'Atlas engineering laptop')
   await btn('Save draft')
   await visible('Draft saved. Resume it from IT assets.')
+  p.once('dialog', d=>d.message()==='Discard unsaved asset changes?'?d.accept():d.dismiss())
   await btn('Cancel')
   await click('Resume draft')
   assert.equal(await field('title').inputValue(), 'Atlas engineering laptop')
+  p.once('dialog', d=>d.message()==='Discard unsaved asset changes?'?d.accept():d.dismiss())
   await btn('Reset form')
   assert.equal(await field('title').inputValue(), '')
   const types = [
@@ -112,15 +114,18 @@ export async function verify({
   await p.locator('[aria-label="Template name"]').fill('QA Blue')
   await btn('Set category default')
   await visible('Template saved.')
+  if(!await field('custom:Dock serial').count()){
   await p.locator('[aria-label="Custom field name"]').fill('Dock serial')
   await btn('Add custom field')
+  }
+  const serial='QA-'+Date.now()
   const values = {
     title: 'Atlas engineering laptop',
     group: 'Office',
     subcategory: 'Ultrabook',
     make: 'Sample',
     model: 'Air',
-    serial: 'QA-1102',
+    serial: serial,
     description: 'Design workstation',
     cpu: '8 cores',
     ram: '16 GB',
@@ -251,18 +256,19 @@ export async function verify({
   await p.reload()
   await btn('More actions')
   await btn('Sticker center')
+  await click('Print History',p.locator('.moduleRail'))
   await p.locator('.apJob').first().waitFor()
   await click('Failed')
   await click('Retry')
   await p.waitForFunction(() => window.__printChecks === 1)
-  await click('IT assets', p.locator('.centerPage'))
+  await click('Asset Inventory',p.locator('.mainLinks'))
   await add()
   await fill('title', 'Sample printer')
   await field('type').selectOption('Printer')
-  await fill('serial', 'QA-1102')
+  await fill('serial', serial)
   await btn('Save asset')
   await visible('Serial number already registered.')
-  await fill('serial', 'QA-1103')
+  await fill('serial', serial+'-B')
   await p.locator('.labelControls input[type=checkbox]').check()
   const printerTag = await field('tag').inputValue()
   await btn('Save & auto print')

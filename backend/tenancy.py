@@ -22,6 +22,10 @@ if ENABLED:
         conn.execute(text("select pg_advisory_xact_lock(739125101)"))
         conn.execute(text("""create table if not exists laya_control.password_change_required
             (identity text primary key, created timestamptz not null default now())"""))
+        if not conn.scalar(text("""select 1 from information_schema.columns where table_schema='laya_control'
+                and table_name='password_change_required' and column_name='expires_at'""")):
+            conn.execute(text("""alter table laya_control.password_change_required
+                add column if not exists expires_at timestamptz"""))
         if not conn.scalar(text("select count(*) from laya_control.platform")) and not KEY.exists() and not os.getenv("CRM_BOOTSTRAP"):
             with KEY.open("x") as f:f.write(secrets.token_urlsafe(36))
 
@@ -130,11 +134,13 @@ def matches(row,data):
 
 
 def complete_password_change(db, identity, data, employee=None, tid=None):
-    required = sql(db, """select 1 from laya_control.password_change_required
-        where identity=:identity for update""", identity=identity).scalar()
-    if not required:
+    required = sql(db, """select expires_at is not null and expires_at<=clock_timestamp() as expired
+        from laya_control.password_change_required where identity=:identity for update""",
+        identity=identity).first()
+    if required is None:
         check(data.newPassword is None, "Password change has already been completed.",409)
         return True
+    check(not required.expired, "Activation expired. Contact your workspace administrator.",403)
     if data.newPassword is None:
         return False
     password = data.newPassword.get_secret_value()

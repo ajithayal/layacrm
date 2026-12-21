@@ -1,6 +1,6 @@
 import { Handover, AssetReviews } from './Handover'
 import { ModuleNav } from './ModuleNav'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   Boxes,
   Laptop,
@@ -10,8 +10,10 @@ import {
   Tag,
   KeyRound,
   Warehouse,
+  PencilLine,
+  Trash2,
 } from 'lucide-react'
-import type { Workspace } from './main'
+import { api, type Workspace } from './main'
 import { Register } from './Register'
 import './assets.css'
 
@@ -84,6 +86,21 @@ function sum(rows: Row[]) {
     (s, r) => quantities(r).map((n, i) => s[i] + n),
     [0, 0, 0, 0],
   )
+}
+function inventoryState(r: Row) {
+  if (r.stage === 'Retired' && r.sheet?.status === 'SOLD') return 'Sold'
+  if (r.stage === 'Retired' && r.sheet?.status === 'SCRAP') return 'Scrap'
+  return states[r.stage] || r.stage
+}
+function assetSite(r: Row) {
+  return String(r.asset?.location || (!r.sheet && r.branch) || 'Unspecified')
+}
+function equipmentModel(r: Row) {
+  const make = String(r.asset?.make || '')
+  const model = String(r.asset?.model || '')
+  return model.toLowerCase().startsWith(make.toLowerCase() + ' ')
+    ? model
+    : [make, model].filter(Boolean).join(' ')
 }
 export function assetPayload(
   fields: Record<string, FormDataEntryValue>,
@@ -338,41 +355,164 @@ export function AssetFields({
   )
 }
 
+export function DeleteAsset({
+  item,
+  cancel,
+  saved,
+}: {
+  item: Row
+  cancel: () => void
+  saved: () => Promise<void>
+}) {
+  const dialog = useRef<HTMLDialogElement>(null)
+  const [busy, setBusy] = useState(false)
+  const [error, fail] = useState('')
+  useEffect(() => {
+    const target = dialog.current!
+    target.showModal()
+    return () => target.close()
+  }, [])
+  const name = item.asset?.tag || item.title
+  return (
+    <dialog
+      ref={dialog}
+      className="deleteAssetDialog"
+      aria-labelledby="confirmAssetTitle"
+      onCancel={(event) => {
+        event.preventDefault()
+        if (!busy) cancel()
+      }}
+    >
+      <h2 id="confirmAssetTitle">Delete asset?</h2>
+      <strong>{name}</strong>
+      {item.asset?.serial && <p>Serial number · {item.asset.serial}</p>}
+      {item.stage === 'Assigned' && (
+        <p>This device will disappear from the employee’s My Assets page.</p>
+      )}
+      {item.stage === 'Balance' && (
+        <p>This includes all units in the selected balance.</p>
+      )}
+      <p>
+        The record and its history will move to Deleted assets. You can restore
+        it there.
+      </p>
+      {error && <p role="alert">{error}</p>}
+      <div className="assetRowActions">
+        <button type="button" autoFocus disabled={busy} onClick={cancel}>
+          Cancel
+        </button>
+        <button
+          type="button"
+          className="erase"
+          disabled={busy}
+          onClick={async () => {
+            setBusy(true)
+            try {
+              await api('records/' + item.id + '/archive', {
+                version: item.version,
+              })
+              await saved()
+            } catch (e) {
+              fail((e as Error).message)
+              setBusy(false)
+            }
+          }}
+        >
+          Confirm delete
+        </button>
+      </div>
+    </dialog>
+  )
+}
+
 export function Assets({
+  managed = false,
+  printSelection,
+  navigate,
   refresh,
   initialView,
   rows,
   data,
   open,
+  update,
   tag,
   format,
   date,
 }: {
   refresh: () => Promise<void>
+  managed?: boolean
+  printSelection?: (ids: number[]) => void
+  navigate?: (hash: string) => void
   initialView?: string
   rows: Row[]
   data: Workspace
   open: (r: Row) => void
+  update: (r: Row) => void
   tag: (r: Row) => void
   format: (n: number) => string
   date: (s: string) => string
 }) {
+  const stages: Record<string, string> = {
+    available: 'In stock',
+    assigned: 'Assigned',
+    repairing: 'Under repair',
+    retired: 'Retired',
+    faults: 'Stock fault',
+  }
+  const initialStatus = stages[initialView || '']
+  const [checked, check] = useState<number[]>([])
   const [cards, setCards] = useState(false)
-  const [group, setGroup] = useState(''),
-    [type, setType] = useState(''),
-    [view, setView] = useState(initialView || 'Summary'),
-    [status, setStatus] = useState(''),
-    [page, go] = useState(0)
-  const [site, setSite] = useState(''),
-    [since, setSince] = useState('')
-  const sites = unique(
-    rows.map((r) => String(r.asset?.location || r.branch || '')),
+  const [deleting, setDeleting] = useState<Row>()
+  const [message, notify] = useState('')
+  const mayChange = rows.some(
+    (r) => r.actions.includes('Edit') || r.actions.includes('Delete'),
   )
+  function controls(r: Row) {
+    const name = r.asset?.tag || r.title
+    return (
+      <div className="assetRowActions" onClick={(e) => e.stopPropagation()}>
+        {r.actions.includes('Edit') && (
+          <button
+            type="button"
+            aria-label={'Update ' + name}
+            onClick={() => update(r)}
+          >
+            <PencilLine size={14} />
+            Update
+          </button>
+        )}
+        {r.actions.includes('Delete') && (
+          <button
+            type="button"
+            className="erase"
+            aria-label={'Delete ' + name}
+            onClick={() => setDeleting(r)}
+          >
+            <Trash2 size={14} />
+            Delete
+          </button>
+        )}
+      </div>
+    )
+  }
+  const filters = new URLSearchParams(
+    managed ? location.hash.split('?')[1] : '',
+  )
+  const [group, setGroup] = useState(filters.get('group') || ''),
+    [type, setType] = useState(filters.get('type') || ''),
+    [view, setView] = useState(
+      initialStatus ? 'Devices' : initialView || 'Summary',
+    ),
+    [status, setStatus] = useState(initialStatus || ''),
+    [page, go] = useState(0)
+  const [site, setSite] = useState(filters.get('site') || ''),
+    [since, setSince] = useState(filters.get('since') || '')
+  const sites = unique(rows.map(assetSite))
   const groups = unique(rows.map((r) => r.asset?.group || 'Unspecified'))
   const shown = rows.filter(
     (r) =>
       (!group || (r.asset?.group || 'Unspecified') === group) &&
-      (!site || String(r.asset?.location || r.branch) === site) &&
+      (!site || assetSite(r) === site) &&
       (!since || r.created?.slice(0, 10) >= since),
   )
   const hardware = shown.filter((r) => r.asset?.mode !== 'License'),
@@ -390,6 +530,7 @@ export function Assets({
   )
   const selected = shown.filter(
     (r) =>
+      !(initialView === 'available' && r.reserved) &&
       (!type || (r.asset?.type || 'Unspecified') === type) &&
       (view === 'Licenses'
         ? r.asset?.mode === 'License'
@@ -407,7 +548,9 @@ export function Assets({
               ? quantities(r)[2] > 0
               : status === 'faults'
                 ? quantities(r)[3] > 0
-                : r.stage === status)),
+                : status === 'SCRAP' || status === 'SOLD'
+                  ? r.stage === 'Retired' && r.sheet?.status === status
+                  : r.stage === status)),
   )
   const choices = ['Summary', 'Devices', 'Balances', 'Licenses', 'All records']
   const statusLinks: Record<string, string> = {
@@ -418,19 +561,46 @@ export function Assets({
   }
   const bySite = new Map<string, number>()
   for (const row of hardware) {
-    const name = String(row.asset?.location || row.branch || 'Unspecified')
+    const name = assetSite(row)
     bySite.set(name, (bySite.get(name) || 0) + quantities(row)[0])
   }
   if (
     data.company &&
-    ['MD', 'Asset Manager'].includes(data.user.role) &&
+    data.assetWorkspace?.issue &&
     data.permissions['IT assets']?.includes('Assign') &&
     data.permissions['IT assets']?.includes('Edit')
   )
     choices.push('Issue & handover')
   if (data.company && data.permissions['IT assets']?.includes('Approve'))
     choices.push('Asset approvals')
-  const switchTo = (v: string, t = '', s = '') => {
+  const switchTo = (v: string, t = '', s = '', g = group, place = site) => {
+    if (managed && navigate && v !== view) {
+      const links: Record<string, string> = {
+        'In stock': 'available',
+        'Under repair': 'under-repair',
+        Assigned: 'assigned',
+        Retired: 'retired',
+        'Stock fault': 'stock-faults',
+      }
+      const routes: Record<string, string> = {
+        Devices: 'inventory/' + (links[s] || 'all-assets'),
+        Licenses: 'licenses/licenses',
+        Balances: 'stock/stock-balance',
+        'All records': 'inventory/all-records',
+      }
+      if (routes[v]) {
+        const query = new URLSearchParams()
+        for (const [k, value] of Object.entries({
+          group: g,
+          type: t,
+          site: place,
+          since,
+        }))
+          if (value) query.set(k, value)
+        navigate('it/' + routes[v] + (query.size ? '?' + query : ''))
+        return
+      }
+    }
     setView(v)
     setType(t)
     setStatus(s)
@@ -484,6 +654,26 @@ export function Assets({
   ]
   return (
     <section className="assetModule">
+      {deleting && (
+        <DeleteAsset
+          item={deleting}
+          cancel={() => setDeleting(undefined)}
+          saved={async () => {
+            setDeleting(undefined)
+            check(checked.filter((id) => id !== deleting.id))
+            notify(
+              String(deleting.asset?.tag || deleting.title) +
+                ' moved to Deleted assets.',
+            )
+            await refresh()
+          }}
+        />
+      )}
+      {message && (
+        <p className="assetHint" role="status">
+          {message}
+        </p>
+      )}
       <div className="inventoryTools">
         <label>
           Site
@@ -518,7 +708,7 @@ export function Assets({
               setSite('')
               setSince('')
               setGroup('')
-              switchTo('Summary')
+              switchTo(managed ? view : 'Summary', '', initialStatus || '')
             }}
           >
             Clear filters
@@ -531,7 +721,7 @@ export function Assets({
               aria-pressed={group === g}
               onClick={() => {
                 setGroup(g)
-                switchTo('Summary')
+                switchTo(managed ? view : 'Summary', '', initialStatus || '')
               }}
             >
               {g || 'All groups'}
@@ -542,57 +732,61 @@ export function Assets({
           )}
         </div>
       </div>
-      <div className="assetMetrics">
-        {tiles.map(({ label, n, sub, icon: Icon }) => (
-          <button
-            type="button"
-            className="card"
-            key={label}
-            onClick={() =>
-              switchTo(
-                label === 'License seats' ? 'Licenses' : 'Summary',
-                '',
-                label === 'Stock faults'
-                  ? 'faults'
-                  : label === 'Live'
-                    ? 'live'
-                    : label === 'In stock'
-                      ? 'stock'
-                      : '',
-              )
-            }
-          >
-            <div>
-              <Icon size={17} />
-              {label}
-            </div>
-            <strong>{n.toLocaleString('en-IN')}</strong>
-            <small>{sub}</small>
-          </button>
-        ))}
-      </div>
+      {(!managed || view === 'Summary') && (
+        <div className="assetMetrics">
+          {tiles.map(({ label, n, sub, icon: Icon }) => (
+            <button
+              type="button"
+              className="card"
+              key={label}
+              onClick={() =>
+                switchTo(
+                  label === 'License seats' ? 'Licenses' : 'Summary',
+                  '',
+                  label === 'Stock faults'
+                    ? 'faults'
+                    : label === 'Live'
+                      ? 'live'
+                      : label === 'In stock'
+                        ? 'stock'
+                        : '',
+                )
+              }
+            >
+              <div>
+                <Icon size={17} />
+                {label}
+              </div>
+              <strong>{n.toLocaleString('en-IN')}</strong>
+              <small>{sub}</small>
+            </button>
+          ))}
+        </div>
+      )}
       <section className="card assetSheet">
-        <ModuleNav
-          label="Inventory"
-          links={[
-            ...choices.slice(0, 2),
-            ...Object.keys(statusLinks),
-            ...choices.slice(2),
-          ].map((name) => ({
-            name: name === 'Summary' ? 'Overview' : name,
-            active: statusLinks[name]
-              ? view === 'Devices' && status === statusLinks[name]
-              : view === name &&
-                !(
-                  view === 'Devices' &&
-                  Object.values(statusLinks).includes(status)
-                ),
-            open: () =>
-              statusLinks[name]
-                ? switchTo('Devices', '', statusLinks[name])
-                : switchTo(name),
-          }))}
-        />
+        {!managed && (
+          <ModuleNav
+            label="Inventory"
+            links={[
+              ...choices.slice(0, 2),
+              ...Object.keys(statusLinks),
+              ...choices.slice(2),
+            ].map((name) => ({
+              name: name === 'Summary' ? 'Overview' : name,
+              active: statusLinks[name]
+                ? view === 'Devices' && status === statusLinks[name]
+                : view === name &&
+                  !(
+                    view === 'Devices' &&
+                    Object.values(statusLinks).includes(status)
+                  ),
+              open: () =>
+                statusLinks[name]
+                  ? switchTo('Devices', '', statusLinks[name])
+                  : switchTo(name),
+            }))}
+          />
+        )}
         {view === 'Asset approvals' && choices.includes(view) ? (
           <AssetReviews />
         ) : view === 'Issue & handover' && choices.includes(view) ? (
@@ -601,6 +795,7 @@ export function Assets({
           <Register
             rows={shown}
             open={open}
+            rowActions={mayChange ? controls : undefined}
             monetary={data.money}
             stages={data.stages['IT assets']}
             format={format}
@@ -667,7 +862,7 @@ export function Assets({
                         disabled={!sites.includes(name)}
                         onClick={() => {
                           setSite(name)
-                          switchTo('All records')
+                          switchTo('All records', '', '', group, name)
                         }}
                       >
                         <span>{name}</span>
@@ -693,6 +888,25 @@ export function Assets({
                       ? 'Software licenses'
                       : 'Individual devices'}
               </h3>
+              {view === 'Devices' &&
+                printSelection &&
+                data.permissions['IT assets']?.includes('Export') &&
+                !cards && (
+                  <button
+                    className="uiControl"
+                    disabled={!selected.some((r) => checked.includes(r.id))}
+                    onClick={() =>
+                      printSelection(
+                        selected
+                          .filter((r) => checked.includes(r.id))
+                          .map((r) => r.id),
+                      )
+                    }
+                  >
+                    Print selected (
+                    {selected.filter((r) => checked.includes(r.id)).length})
+                  </button>
+                )}
               {view === 'Devices' && (
                 <button
                   className="uiControl"
@@ -715,7 +929,7 @@ export function Assets({
                   <option key={t}>{t}</option>
                 ))}
               </select>
-              {view !== 'Licenses' && (
+              {view !== 'Licenses' && !initialStatus && (
                 <select
                   aria-label="Filter asset status"
                   value={status}
@@ -726,7 +940,7 @@ export function Assets({
                 >
                   <option value="">All statuses</option>
                   {view === 'Devices' ? (
-                    Object.entries(states)
+                    Object.entries({ ...states, SCRAP: 'Scrap', SOLD: 'Sold' })
                       .filter(([k]) => k !== 'Balance')
                       .map(([k, v]) => (
                         <option key={k} value={k}>
@@ -758,9 +972,8 @@ export function Assets({
             ) : view === 'Devices' && cards ? (
               <div className="deviceCards">
                 {selected.slice(index * 12, index * 12 + 12).map((r) => (
-                  <button
+                  <article
                     key={r.id}
-                    type="button"
                     className="deviceCard"
                     onClick={() => open(r)}
                   >
@@ -776,14 +989,14 @@ export function Assets({
                         className="uiBadge"
                         data-wait={r.stage !== 'Assigned'}
                       >
-                        {states[r.stage] || r.stage}
+                        {inventoryState(r)}
                       </span>
                     </header>
                     <dl>
                       {[
                         ['Model', r.asset?.model],
                         ['Serial number', r.asset?.serial],
-                        ['Site', r.asset?.location || r.branch],
+                        ['Site', assetSite(r)],
                         ['Custodian', r.asset?.custodian],
                         ['Condition', r.asset?.condition],
                       ].map(([k, v]) =>
@@ -795,10 +1008,17 @@ export function Assets({
                         ) : null,
                       )}
                     </dl>
-                    <span>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        open(r)
+                      }}
+                    >
                       View details <ChevronRight size={14} />
-                    </span>
-                  </button>
+                    </button>
+                    {controls(r)}
+                  </article>
                 ))}
               </div>
             ) : (
@@ -833,7 +1053,7 @@ export function Assets({
                           const tagged = list.filter(unit).length
                           const drill = (v: string) => {
                             setGroup(g)
-                            switchTo(v, kind)
+                            switchTo(v, kind, '', g)
                           }
                           return (
                             <tr key={JSON.stringify([g, kind])}>
@@ -899,6 +1119,40 @@ export function Assets({
                     <>
                       <thead>
                         <tr>
+                          {view === 'Devices' &&
+                            printSelection &&
+                            data.permissions['IT assets']?.includes(
+                              'Export',
+                            ) && (
+                              <th>
+                                <input
+                                  type="checkbox"
+                                  aria-label="Select eligible devices on this page"
+                                  checked={selected
+                                    .slice(index * 12, index * 12 + 12)
+                                    .every(
+                                      (r) =>
+                                        checked.includes(r.id) ||
+                                        !r.actions.includes('Export'),
+                                    )}
+                                  onChange={(e) => {
+                                    const ids = selected
+                                      .slice(index * 12, index * 12 + 12)
+                                      .filter((r) =>
+                                        r.actions.includes('Export'),
+                                      )
+                                      .map((r) => r.id)
+                                    check(
+                                      e.target.checked
+                                        ? [...new Set([...checked, ...ids])]
+                                        : checked.filter(
+                                            (i) => !ids.includes(i),
+                                          ),
+                                    )
+                                  }}
+                                />
+                              </th>
+                            )}
                           {(view === 'Devices'
                             ? [
                                 'Asset ID / Serial',
@@ -922,6 +1176,9 @@ export function Assets({
                           ).map((k) => (
                             <th key={k}>{k}</th>
                           ))}
+                          {mayChange && (
+                            <th className="assetActionsCell">Actions</th>
+                          )}
                         </tr>
                       </thead>
                       <tbody>
@@ -931,7 +1188,43 @@ export function Assets({
                             const a = r.asset,
                               [n, l, s, f] = quantities(r)
                             return (
-                              <tr key={r.id} onClick={() => open(r)}>
+                              <tr
+                                key={r.id}
+                                tabIndex={0}
+                                onKeyDown={(e) => {
+                                  if (
+                                    e.key === 'Enter' &&
+                                    e.target === e.currentTarget
+                                  )
+                                    open(r)
+                                }}
+                                onClick={() => open(r)}
+                              >
+                                {view === 'Devices' &&
+                                  printSelection &&
+                                  data.permissions['IT assets']?.includes(
+                                    'Export',
+                                  ) && (
+                                    <td onClick={(e) => e.stopPropagation()}>
+                                      <input
+                                        type="checkbox"
+                                        disabled={!r.actions.includes('Export')}
+                                        aria-label={
+                                          'Select ' + (r.asset?.tag || r.title)
+                                        }
+                                        checked={checked.includes(r.id)}
+                                        onChange={(e) =>
+                                          check(
+                                            e.target.checked
+                                              ? [...checked, r.id]
+                                              : checked.filter(
+                                                  (id) => id !== r.id,
+                                                ),
+                                          )
+                                        }
+                                      />
+                                    </td>
+                                  )}
                                 {view === 'Devices' ? (
                                   <>
                                     <td>
@@ -940,14 +1233,13 @@ export function Assets({
                                         {a?.tag || r.title}
                                       </button>
                                       <small>{a?.serial}</small>
+                                      {r.sheet && (
+                                        <small>{r.sheet.legacy}</small>
+                                      )}
                                     </td>
                                     <td>
                                       {a?.type || '—'}
-                                      <small>
-                                        {[a?.make, a?.model]
-                                          .filter(Boolean)
-                                          .join(' ')}
-                                      </small>
+                                      <small>{equipmentModel(r)}</small>
                                     </td>
                                     <td>
                                       <span
@@ -960,7 +1252,7 @@ export function Assets({
                                               : '')
                                         }
                                       >
-                                        {states[r.stage]}
+                                        {inventoryState(r)}
                                       </span>
                                       <small>{a?.issue}</small>
                                     </td>
@@ -979,7 +1271,8 @@ export function Assets({
                                 ) : (
                                   <>
                                     <td>
-                                      <button>{a?.type}</button>
+                                      <button>{a?.tag || a?.type || r.title}</button>
+                                      {a?.tag && <small>{a.type} · {a.serial}</small>}
                                     </td>
                                     <td>{a?.group}</td>
                                     <td>{n}</td>
@@ -1005,6 +1298,11 @@ export function Assets({
                                         )}
                                     </td>
                                   </>
+                                )}
+                                {mayChange && (
+                                  <td className="assetActionsCell">
+                                    {controls(r)}
+                                  </td>
                                 )}
                               </tr>
                             )

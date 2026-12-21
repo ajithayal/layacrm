@@ -75,6 +75,8 @@ def issue(reference: UUID, data: Issue, user=Depends(current), db=Depends(databa
     record = db.get(Record, data.device, with_for_update=True)
     check(record and record.kind == "IT assets")
     operations.require(db, user, record, "Edit", "Assign")
+    from .asset_navigation import reserved
+    check(not reserved(db, record.id), "Release this reservation before issue.", 409)
     enterprise.guard_edit(db, record)
     check(
         not db.query(enterprise.Policy)
@@ -224,6 +226,25 @@ def pending(user=Depends(current), db=Depends(database)):
         dict(r)
         for r in rows.mappings()
         if any(a["id"] == user.id for a in approvers(db, db.get(Employee, r.employee)))
+    ]
+
+
+@app.get("/api/v1/assets/requests/history")
+def decisions(user=Depends(current), db=Depends(database)):
+    check(mobile.allowed(db) and access.allowed(db, user, "IT assets", "Approve"))
+    rows = sql(
+        db,
+        """select r.id,r.at,r.employee,e.name,r.summary,r.status
+             from mobile_reports r join employees e on e.id=r.employee
+             where r.status in ('Approved','Issued','Acknowledged','Rejected')
+             and r.kind='Request New Asset' and r.reviewer=:actor
+             and r.employee<>:actor order by r.at desc""",
+        actor=user.id,
+    )
+    return [
+        dict(r)
+        for r in rows.mappings()
+        if access.allowed(db, user, "IT assets", "Approve", db.get(Employee, r.employee))
     ]
 
 

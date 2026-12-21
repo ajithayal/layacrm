@@ -718,6 +718,12 @@ def personal_assets(user=Depends(current), db=Depends(database)):
                 asset->>'make' as make,asset->>'condition' as condition,
                 asset->>'cpu' as cpu,asset->>'ram' as ram,asset->>'os' as os,
                 asset->>'mouse' as mouse,asset->>'bag' as bag,
+                asset->>'ssd' as ssd,asset->>'hdd' as hdd,
+                asset->>'location' as location,asset->>'floor' as floor,
+                (select coalesce(jsonb_agg(jsonb_build_object(
+                    'status',m.status,'kind',m.kind,'at',m.at) order by m.at desc),'[]'::jsonb)
+                  from mobile_reports m where m.employee=:employee
+                  and m.details->>'asset'=records.id::text) as history,
                 asset_profile->'facts'->>'assignedDate' as issued,
                 asset_profile->'facts'->>'warrantyEnd' as warranty
             from records where kind='IT assets' and stage='Assigned'

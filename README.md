@@ -1,6 +1,10 @@
 # Laya CRM
 
-Run locally from D:/LayaCRM with Docker Desktop running. Use `./start.ps1` and open [LAYA CRM](http://127.0.0.1:8010). To use the TLS development server run `./start.ps1 -Https` and open the local HTTPS origin on port 8443. The default PostgreSQL host port is 15432.
+Run locally from D:/LayaCRM with Docker Desktop running. Use `./start.ps1` and open [LAYA CRM](http://localhost). To use the TLS development server run `./start.ps1 -Https` and open the local HTTPS origin on port 8443. The default PostgreSQL host port is 15432.
+
+The default HTTP launcher listens on loopback port 80. This laptop opens [Laya Tech Pvt Ltd](http://localhost/org/layatech/login) with the existing `layatech` tenant selected. A single configured workspace is read-only on the sign-in and password reset forms. A different installation can set CRM_SIGNIN_WORKSPACE and CRM_SIGNIN_WORKSPACE_LABEL before launching. Use `./start.ps1 -Port 8010` to run manually on the former port instead.
+
+For this Windows account, the Startup shortcut named Laya CRM runs `start.ps1 -AtSignIn` at sign-in. It waits for Docker Desktop and starts only the existing local database container. If another program owns port 80, the launcher leaves it alone and records the problem in `.local/localhost-start.log`. The standard loopback launcher redirects older port 8010 bookmarks when that port is free. To disable automatic launch, remove only the Laya CRM shortcut from the current user's Startup folder. The database and manual launcher are unaffected.
 
 For a new multi-tenant deployment, use Platform administrator login and First-time setup. The platform administrator provisions licensed organizations. Each company administrator activates their account before creating employee accounts and the first managing director. Existing installations keep their credentials.
 

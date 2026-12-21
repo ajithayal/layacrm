@@ -1,3 +1,13 @@
+import { employeeTabKey } from './employeeMenu'
+import { MainLinks, PageActions, PortalShell } from './WorkspaceNavigation'
+import {
+  assetMenu,
+  resolveAsset,
+  assetIcon,
+  type Work,
+  type AssetCapabilities,
+} from './assetNavigation'
+import { AssetWork } from './AssetWork'
 import { Tickets, TicketForm } from './Tickets'
 import { PersonalAssets } from './PersonalAssets'
 import { ModuleNav } from './ModuleNav'
@@ -88,7 +98,7 @@ export type Person = {
   department: string
   team: string
 }
-type Item = {
+export type Item = {
   project?: {
     client: string
     start?: string
@@ -96,9 +106,26 @@ type Item = {
     priority: string
     pipeline: string
   }
+  reserved?: boolean
+  coverage?: Record<string, string>
+  recentEvents?: {
+    at: string
+    actor: string
+    action: string
+    operation: string
+  }[]
+  work?: Work[]
   asset?: Detail
   assetKey?: string
   imported?: boolean
+  sheet?: {
+    legacy: string
+    originalTag: string
+    status: string
+    ownership: string
+    row: string
+    parts: { kind: string; connection: string; serial: string }[]
+  }
   source?: number
   actions: string[]
   caseId?: number
@@ -117,6 +144,7 @@ type Item = {
 }
 export type Workspace = {
   supportAgent?: boolean
+  assetWorkspace?: AssetCapabilities
   personalAssets?: boolean
   portalCreate?: boolean
   portal?: boolean
@@ -949,6 +977,22 @@ function Home({
   }
   const pages = workspacePages(data)
   const directory = workspaceMenu(data, pages)
+  const shortcuts = (data.menuShortcuts || []).filter((item) =>
+    pages.includes(item.target),
+  )
+  if (shortcuts.length && !data.employeePortalOnly)
+    directory.push({
+      name: 'Workspace shortcuts',
+      id: 'shortcuts',
+      items: shortcuts.map((item, i) => ({
+        label: item.label,
+        id: 'shortcut-' + i + '-' + encodeURIComponent(item.target),
+        route: [item.target],
+      })),
+    })
+  const itGroups = assetMenu(data, pages)
+  const [printIds, setPrintIds] = useState<number[] | undefined>()
+  const [personalKey, setPersonalKey] = useState(location.hash.slice(1))
   // Resolve project deep links before mounting a dashboard that would immediately unmount.
   const [activeMenu, setActiveMenu] = useState<MenuItem | undefined>(() =>
     directory
@@ -980,6 +1024,7 @@ function Home({
     assignedTo?: number
     origin?: Item
     center?: boolean
+    startEditing?: boolean
     resume?: boolean
     balance?: boolean
   }>()
@@ -991,13 +1036,21 @@ function Home({
     editor?.kind === 'IT assets' &&
     !editor.balance &&
     (!editor.item?.asset || editor.item.asset.mode === 'Device')
+  const lastAssetList = useRef('it/inventory/all-assets')
   const assetClose = () => {
     edit(undefined)
-    location.hash = encodeURIComponent('IT assets')
+    location.hash = itGroups.length
+      ? lastAssetList.current
+      : encodeURIComponent('IT assets')
     go('IT assets')
     window.scrollTo(0, 0)
   }
   const assetCenter = () => {
+    setPrintIds(undefined)
+    if (itGroups.length) {
+      location.hash = 'it/qr/generate-bulk-print'
+      return
+    }
     location.hash = 'stickers'
     edit({ kind: 'IT assets', center: true })
   }
@@ -1025,6 +1078,10 @@ function Home({
         r.branch,
         '#' + r.id,
         ...Object.values(r.asset || {}).map(String),
+        r.sheet?.legacy || '',
+        r.sheet?.originalTag || '',
+        r.sheet?.status || '',
+        r.sheet?.ownership || '',
       ),
   )
   const can = (k: string, a: string) => data.permissions[k]?.includes(a)
@@ -1102,9 +1159,41 @@ function Home({
   const showReviews = Object.values(data.permissions).some(
     (v) => v.includes('Submit') || v.includes('Approve'),
   )
-  const view = activeMenu?.route?.[1]
+  const assetMode =
+    itGroups.length > 0 &&
+    (page === 'IT assets' || !!activeMenu?.id.startsWith('it/'))
+  const assetTab = assetMode
+    ? resolveAsset(
+        itGroups,
+        activeMenu?.id.startsWith('it/')
+          ? activeMenu.id
+          : location.hash.slice(1),
+        activeMenu,
+      )
+    : undefined
+  const view = (assetTab || activeMenu)?.route?.[1]
+  const inventoryView = assetMode && assetTab?.id.startsWith('it/inventory/')
+  const isExchange = assetTab?.id.startsWith('it/exchange/')
+  const assetNav = (hash: string) => {
+    location.hash = hash
+    toggle(false)
+    openPanel('')
+    setQuick(false)
+  }
+  const printSelection = (ids: number[]) => {
+    setPrintIds(ids)
+    assetNav('it/qr/generate-bulk-print')
+  }
+  const assetOnly = pages.every(
+    (p) => p === 'IT assets' || p === 'Menu directory',
+  )
   function openMenu(item: MenuItem) {
     const [target, preset] = item.route || []
+    if (item.id.startsWith('it/')) {
+      setPrintIds(undefined)
+      assetNav(item.id)
+      return
+    }
     if (preset === 'desk:logout') {
       void signOut()
       return
@@ -1155,13 +1244,30 @@ function Home({
 
   useEffect(() => {
     function route() {
-      const key = location.hash.slice(1)
-      const shortcut = key.startsWith('menu/')
-        ? directory
-            .flatMap((group) => group.items)
-            .find((item) => item.id === key.slice(5))
-        : undefined
+      const key = location.hash.slice(1).split('?')[0]
+      setPersonalKey(location.hash.slice(1))
+      const shortcut = key.startsWith('it/')
+        ? resolveAsset(itGroups, key)
+        : key.startsWith('menu/')
+          ? directory
+              .flatMap((group) => group.items)
+              .find((item) => item.id === key.slice(5))
+          : undefined
+      if (shortcut?.id.startsWith('it/') && shortcut.route?.[0] === 'IT assets')
+        lastAssetList.current = location.hash.slice(1)
       setActiveMenu(shortcut)
+      setExitError('')
+      if (!key.startsWith('it/qr/')) setPrintIds(undefined)
+      if (key === 'stickers' && itGroups.length) {
+        go('IT assets')
+        edit(undefined)
+        toggle(false)
+        openPanel('')
+        showFinder(false)
+        setQuick(false)
+        window.scrollTo(0, 0)
+        return
+      }
       if (
         pages.includes('IT assets') &&
         (key.startsWith('asset/') || key === 'stickers' || key === 'asset-new')
@@ -1179,13 +1285,27 @@ function Home({
           setExitError(
             'Asset unavailable in this workspace or outside your permission scope.',
           )
-        } else if (key !== 'asset-new' || can('IT assets', 'Create'))
-          edit({ kind: 'IT assets', item, center: key === 'stickers' })
+        } else if (key === 'asset-new' && !can('IT assets', 'Create')) {
+          edit(undefined)
+          setExitError('You do not have permission to add assets.')
+        } else
+          edit({
+            kind: 'IT assets',
+            item,
+            center: key === 'stickers',
+            startEditing:
+              !!item?.actions.includes('Edit') &&
+              new URLSearchParams(location.hash.split('?')[1]).get('edit') ===
+                '1',
+          })
         window.scrollTo(0, 0)
         return
       }
       const target =
-        shortcut?.route?.[0] || pages.find((p) => encodeURIComponent(p) === key)
+        shortcut?.route?.[0] ||
+        (key.startsWith('personal-assets/') && pages.includes('My Assets')
+          ? 'My Assets'
+          : pages.find((p) => encodeURIComponent(p) === key))
       if (!target && key)
         history.replaceState(null, '', location.pathname + location.search)
       go(target || pages[0] || 'Dashboard')
@@ -1207,6 +1327,12 @@ function Home({
     return () => window.removeEventListener('hashchange', route)
   }, [
     JSON.stringify(pages),
+    JSON.stringify(
+      [itGroups, directory].map((groups) =>
+        groups.flatMap((g) => g.items.map((i) => i.id)),
+      ),
+    ),
+    JSON.stringify(data.permissions),
     data.user.role,
     data.user.department,
     data.personalPayroll,
@@ -1228,69 +1354,89 @@ function Home({
     find('')
     toggle(false)
   }
-  const primaryModules = data.employeePortalOnly
-    ? directory.map((group) => {
-        const first =
-          group.items.find((item) => item.route?.[1] !== 'desk:unavailable') ||
-          group.items[0]
-        return {
-          name: group.name,
-          target: first.route?.[0] || 'Employee app',
-          active:
-            group.items.some((item) => item.id === activeMenu?.id) ||
-            (!activeMenu &&
-              ((group.id === 'ess-dashboard-menu' && page === 'Employee app') ||
-                group.items.some(
-                  (item) => item.route?.[0] === page && page !== 'Employee app',
-                ))),
-          open: () => openMenu(first),
-          items: group.items.map((item) => ({
-            name: item.label,
-            target: item.route?.[0],
-            active:
-              activeMenu?.id === item.id ||
-              (!activeMenu && !item.route?.[1] && item.route?.[0] === page),
-            unavailable: item.route?.[1] === 'desk:unavailable',
-            open: () => openMenu(item),
-          })),
-        }
-      })
-    : sidebarGroups(pages).map((group) => ({
-        name: group.name,
-        target: group.pages.includes('Dashboard')
-          ? 'Dashboard'
-          : group.pages[0],
-        active: group.pages.includes(page),
-        open: () =>
-          selectPage(
-            group.pages.includes('Dashboard') ? 'Dashboard' : group.pages[0],
-          ),
-        items: group.pages.map((target) => ({
-          name: target,
-          target,
-          active: page === target,
-          open: () => selectPage(target),
+  const primaryModules = assetMode
+    ? itGroups.map((g) => ({
+        name: g.name,
+        target: g.id,
+        active: g.items.some((i) => i.id === assetTab?.id),
+        open: () => openMenu(g.items[0]),
+        items: g.items.map((i) => ({
+          name: i.label,
+          target: i.route?.[0],
+          active: assetTab?.id === i.id,
+          open: () => openMenu(i),
         })),
       }))
+    : data.employeePortalOnly
+      ? directory.map((group) => {
+          const first =
+            group.items.find(
+              (item) => item.route?.[1] !== 'desk:unavailable',
+            ) || group.items[0]
+          return {
+            name: group.name,
+            target: first.route?.[0] || 'Employee app',
+            active:
+              group.items.some((item) => item.id === activeMenu?.id) ||
+              (!activeMenu &&
+                ((group.id === 'ess-dashboard-menu' &&
+                  page === 'Employee app') ||
+                  group.items.some(
+                    (item) =>
+                      item.route?.[0] === page && page !== 'Employee app',
+                  ))),
+            open: () => openMenu(first),
+            items: group.items
+              .filter(
+                (item, i) =>
+                  !['create', 'desk:logout', 'desk:unavailable'].includes(
+                    item.route?.[1] || '',
+                  ) &&
+                  group.items.findIndex(
+                    (other) => employeeTabKey(item) === employeeTabKey(other),
+                  ) === i,
+              )
+              .map((item) => ({
+                name: item.label,
+                target: item.route?.[0],
+                active:
+                  (activeMenu &&
+                    group.items.some((i) => i.id === activeMenu.id) &&
+                    employeeTabKey(activeMenu) === employeeTabKey(item)) ||
+                  (!activeMenu &&
+                    ((page === 'Employee app' &&
+                      item.id === 'ess-dashboard-menu-employee-dashboard') ||
+                      (page !== 'Employee app' &&
+                        !item.route?.[1] &&
+                        item.route?.[0] === page))),
+                unavailable: item.route?.[1] === 'desk:unavailable',
+                open: () => openMenu(item),
+              })),
+          }
+        })
+      : sidebarGroups(pages).map((group) => ({
+          name: group.name,
+          target: group.pages.includes('Dashboard')
+            ? 'Dashboard'
+            : group.pages[0],
+          active: group.pages.includes(page),
+          open: () =>
+            selectPage(
+              group.pages.includes('Dashboard') ? 'Dashboard' : group.pages[0],
+            ),
+          items: group.pages.map((target) => ({
+            name: target,
+            target,
+            active: page === target,
+            open: () => selectPage(target),
+          })),
+        }))
   const selectedModule = primaryModules.find((module) => module.active)
   const moduleLinks = [...(selectedModule?.items || [])]
-  const labels = new Set(moduleLinks.map((item) => item.name.toLowerCase()))
-  for (const item of data.menuShortcuts || []) {
-    const label = item.label.toLowerCase()
-    if (
-      !pages.includes(item.target) ||
-      labels.has(label) ||
-      !selectedModule?.items.some((link) => link.target === item.target)
-    )
-      continue
-    labels.add(label)
-    moduleLinks.push({
-      name: item.label,
-      target: item.target,
-      active: false,
-      open: () => selectPage(item.target),
-    })
-  }
+  const groupActions =
+    directory
+      .find((g) => g.name === selectedModule?.name)
+      ?.items.filter((i) => i.route?.[1] === 'create') || []
   const commonAttendance =
     data.selfService &&
     !data.employeePortalOnly &&
@@ -1348,25 +1494,35 @@ function Home({
       )}
       <nav className={menu ? 'open' : ''}>
         <CompanyBrand profile={data.company} />
-        <div className="links">
-          {primaryModules.map((module) => {
-            const Icon =
-              (data.employeePortalOnly && employeeIcons[module.name]) ||
-              icons[module.target] ||
-              FileText
-            return (
-              <button
-                type="button"
-                key={module.name}
-                className={selectedModule?.name === module.name ? 'active' : ''}
-                onClick={module.open}
-              >
-                <Icon size={17} />
-                <span>{module.name}</span>
-              </button>
-            )
-          })}
-        </div>
+        {assetMode && (
+          <button
+            className="workspaceSwitch"
+            title="Return to workspace"
+            onClick={() =>
+              selectPage(
+                assetOnly
+                  ? 'Menu directory'
+                  : pages.find((p) => p !== 'IT assets')!,
+              )
+            }
+          >
+            <ArrowRight size={16} />
+            <span>{assetOnly ? 'Menu directory' : 'Back to workspace'}</span>
+          </button>
+        )}
+        <MainLinks
+          label={assetMode ? 'IT Asset Management' : 'Main menu'}
+          links={primaryModules.map((module) => ({
+            name: module.name,
+            active: selectedModule?.name === module.name,
+            open: module.open,
+            icon: assetMode
+              ? assetIcon(module.target)
+              : (data.employeePortalOnly && employeeIcons[module.name]) ||
+                icons[module.target] ||
+                FileText,
+          }))}
+        />
         <div className="account">
           <b>{user.name[0].toUpperCase()}</b>
           <div>
@@ -1599,7 +1755,10 @@ function Home({
         )}
         {exitError && (
           <div role="alert" className="error">
-            {exitError} <button onClick={signOut}>Retry sign-out</button>
+            {exitError}{' '}
+            {exitError.startsWith('Sign-out') && (
+              <button onClick={signOut}>Retry sign-out</button>
+            )}
           </div>
         )}
         <div className="content">
@@ -1620,7 +1779,8 @@ function Home({
             <>
               <div className={'row heading' + (dashboard ? '' : ' pageTitle')}>
                 <div>
-                  {!(data.employeePortalOnly && page === 'Employee app') &&
+                  {!assetMode &&
+                    !(data.employeePortalOnly && page === 'Employee app') &&
                     (showBrandName(data.company) ||
                       selectedModule?.name ||
                       activeMenu?.label) && (
@@ -1634,116 +1794,162 @@ function Home({
                       </small>
                     )}
                   <h1>
-                    {activeMenu?.id === 'ess-assets-overview'
-                      ? 'My Assets'
-                      : activeMenu?.label ||
-                        (dashboard
-                          ? profile.title
-                          : page === 'Employee app'
-                            ? data.employeePortalOnly
-                              ? 'Employee Dashboard'
-                              : 'Employee Self-Service'
-                            : page)}
+                    {assetMode
+                      ? selectedModule?.name
+                      : activeMenu?.id === 'ess-assets-overview'
+                        ? 'My Assets'
+                        : activeMenu?.label ||
+                          (dashboard
+                            ? profile.title
+                            : page === 'Employee app'
+                              ? data.employeePortalOnly
+                                ? 'Employee Dashboard'
+                                : 'Employee Self-Service'
+                              : page)}
                   </h1>
                   {location.pathname.includes('/org/layatech-demo/') && (
                     <small className="demoFlag">Demo data</small>
                   )}
                 </div>
-                <div className="pageActions">
-                  {page === 'IT assets' && (
-                    <>
-                      <button className="exportLink" onClick={assetCenter}>
-                        Sticker center
-                      </button>
-                      {can(page, 'Create') && (
-                        <>
-                          <button
-                            className="exportLink"
-                            onClick={() => edit({ kind: page, balance: true })}
-                          >
-                            Add balance / license
-                          </button>
-                          {hasDraft && (
-                            <button
-                              className="exportLink"
-                              onClick={() => edit({ kind: page, resume: true })}
-                            >
-                              Resume draft
-                            </button>
-                          )}
-                        </>
-                      )}
-                    </>
-                  )}
-                  {can(page, 'Create') && page in stages && (
-                    <button
-                      className="exportLink"
-                      onClick={() => setImportKind(page)}
-                    >
-                      Import CSV
-                    </button>
-                  )}
-                  {can(page, 'Export') && (
-                    <>
-                      <a
-                        title="Export all permitted records"
-                        className="exportLink"
-                        href={'/api/v1/export/' + encodeURIComponent(page)}
-                      >
-                        <Download size={15} /> Export CSV
-                      </a>
-                      <a
-                        title="Download permitted records in Excel"
-                        className="exportLink"
-                        href={
-                          '/api/v1/export/' +
-                          encodeURIComponent(page) +
-                          '?excel=true'
-                        }
-                      >
-                        <Download size={15} /> Excel
-                      </a>
-                    </>
-                  )}
-                  {!special &&
-                    page !== 'Tickets' &&
-                    page !== 'Audit log' &&
-                    (page === 'Employees' ||
-                      (dashboard
-                        ? createKinds.length > 0
-                        : can(page, 'Create'))) && (
-                      <div className="quick">
-                        <button
-                          className="primary"
-                          onClick={() =>
-                            dashboard ? setQuick(!quick) : begin(page)
-                          }
-                        >
-                          <Plus size={17} />
-                          {page === 'Employees'
-                            ? 'Add employee'
-                            : page === 'IT assets'
-                              ? 'Add asset'
-                              : page === 'Projects'
-                                ? 'Add New Project'
-                                : 'Create'}
-                        </button>
-                        {quick && dashboard && (
-                          <div className="popover">
-                            {createKinds.map((k) => (
-                              <button key={k} onClick={() => begin(k)}>
-                                {k}
-                              </button>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-                    )}
-                </div>
               </div>
               {selectedModule && moduleLinks.length > 1 && (
                 <ModuleNav label={selectedModule.name} links={moduleLinks} />
               )}
+              <PageActions>
+                {assetMode && (
+                  <button
+                    className="exportLink"
+                    onClick={() =>
+                      refresh().catch((e) => setExitError(e.message))
+                    }
+                  >
+                    <RefreshCw size={15} /> Refresh
+                  </button>
+                )}
+                {data.employeePortalOnly &&
+                  groupActions.map((item) => (
+                    <button
+                      key={item.id}
+                      className="primary"
+                      onClick={() => begin(item.route![0])}
+                    >
+                      <Plus size={16} />
+                      {item.label}
+                    </button>
+                  ))}
+                {(!assetMode ||
+                  page !== 'IT assets' ||
+                  (inventoryView && view !== 'assetArchive') ||
+                  isExchange ||
+                  view === 'Licenses' ||
+                  view === 'Balances') && (
+                  <>
+                    {page === 'IT assets' && (
+                      <>
+                        {!isExchange && view !== 'Licenses' && (
+                          <button className="exportLink" onClick={assetCenter}>
+                            Print QR
+                          </button>
+                        )}
+                        {!isExchange && can(page, 'Create') && (
+                          <>
+                            <button
+                              className="exportLink"
+                              onClick={() =>
+                                edit({ kind: page, balance: true })
+                              }
+                            >
+                              Add balance / license
+                            </button>
+                            {hasDraft && (
+                              <button
+                                className="exportLink"
+                                onClick={() =>
+                                  edit({ kind: page, resume: true })
+                                }
+                              >
+                                Resume draft
+                              </button>
+                            )}
+                          </>
+                        )}
+                      </>
+                    )}
+                    {(!isExchange || view === 'imported') &&
+                      can(page, 'Create') &&
+                      page in stages && (
+                        <button
+                          className="exportLink"
+                          onClick={() => setImportKind(page)}
+                        >
+                          Import CSV
+                        </button>
+                      )}
+                    {(!isExchange || view === 'exports') &&
+                      can(page, 'Export') && (
+                        <>
+                          <a
+                            title="Export all permitted records"
+                            className="exportLink"
+                            href={'/api/v1/export/' + encodeURIComponent(page)}
+                          >
+                            <Download size={15} /> Export CSV
+                          </a>
+                          <a
+                            title="Download permitted records in Excel"
+                            className="exportLink"
+                            href={
+                              '/api/v1/export/' +
+                              encodeURIComponent(page) +
+                              '?excel=true'
+                            }
+                          >
+                            <Download size={15} /> Excel
+                          </a>
+                        </>
+                      )}
+                    {!isExchange &&
+                      !special &&
+                      !(
+                        data.employeePortalOnly &&
+                        groupActions.some((item) => item.route?.[0] === page)
+                      ) &&
+                      page !== 'Tickets' &&
+                      page !== 'Audit log' &&
+                      (page === 'Employees' ||
+                        (dashboard
+                          ? createKinds.length > 0
+                          : can(page, 'Create'))) && (
+                        <div className="quick">
+                          <button
+                            className="primary"
+                            onClick={() =>
+                              dashboard ? setQuick(!quick) : begin(page)
+                            }
+                          >
+                            <Plus size={17} />
+                            {page === 'Employees'
+                              ? 'Add employee'
+                              : page === 'IT assets'
+                                ? 'Add New Asset'
+                                : page === 'Projects'
+                                  ? 'Add New Project'
+                                  : 'Create'}
+                          </button>
+                          {quick && dashboard && (
+                            <div className="popover">
+                              {createKinds.map((k) => (
+                                <button key={k} onClick={() => begin(k)}>
+                                  {k}
+                                </button>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      )}
+                  </>
+                )}
+              </PageActions>
               {companyAdmin && attendanceCard}
               {!(companyAdmin && page === 'Projects') && (
                 <Operations
@@ -1765,7 +1971,16 @@ function Home({
                   search={search}
                 />
               ) : page === 'My Assets' ? (
-                <PersonalAssets data={data} open={selectPage} />
+                <PersonalAssets
+                  data={data}
+                  open={selectPage}
+                  section={
+                    view?.startsWith('personal:')
+                      ? Number(view.split(':')[1])
+                      : undefined
+                  }
+                  route={personalKey}
+                />
               ) : page === 'Tickets' ? (
                 <>
                   <Tickets
@@ -1918,14 +2133,58 @@ function Home({
                   open={selectPage}
                   money={money}
                 />
+              ) : page === 'IT assets' && view === 'assetArchive' ? (
+                <ArchiveList refresh={refresh} search={search} assetsOnly />
+              ) : page === 'IT assets' &&
+                assetMode &&
+                view?.startsWith('qr:') ? (
+                <AssetPage
+                  center
+                  mode={view.slice(3)}
+                  selectedIds={printIds}
+                  data={data}
+                  refresh={refresh}
+                  close={() => assetNav('it/inventory/all-assets')}
+                  openCenter={assetCenter}
+                />
+              ) : page === 'IT assets' &&
+                assetMode &&
+                ![
+                  'Devices',
+                  'available',
+                  'assigned',
+                  'repairing',
+                  'retired',
+                  'faults',
+                  'Summary',
+                  'All records',
+                  'Balances',
+                  'Licenses',
+                  'Asset approvals',
+                ].includes(view || '') ? (
+                <AssetWork
+                  key={assetTab?.id}
+                  view={view || ''}
+                  data={data}
+                  rows={list}
+                  refresh={refresh}
+                  open={(item) => begin('IT assets', item)}
+                />
               ) : page === 'IT assets' ? (
                 <Assets
+                  managed={assetMode}
+                  printSelection={printSelection}
+                  navigate={assetNav}
                   refresh={refresh}
-                  key={activeMenu?.id || page}
+                  key={assetTab ? personalKey : activeMenu?.id || page}
                   initialView={view}
                   data={data}
                   rows={list}
                   open={(r) => begin(page, r)}
+                  update={(r) => {
+                    if (r.assetKey) assetNav('asset/' + r.assetKey + '?edit=1')
+                    else edit({ kind: page, item: r, startEditing: true })
+                  }}
                   tag={(origin) => edit({ kind: page, origin })}
                   format={money}
                   date={dateLabel}
@@ -2225,7 +2484,7 @@ function Portal({
   refresh: () => Promise<void>
 }) {
   const [error, fail] = useState(''),
-    [kind, choose] = useState(''),
+    [kind, setPortalPage] = useState(''),
     [busy, lock] = useState(false)
   const customer = data.user.role === 'Customer'
   const portalGroup = menuInventory.find(
@@ -2245,16 +2504,35 @@ function Portal({
         Boolean(target && data.stages[target])
       )
     }) || []
-  function portalOpen(item: MenuItem) {
-    const target = item.route?.[0]
-    if (target === '@request') {
-      document
-        .querySelector<HTMLInputElement>('.partnerPortal input[name="subject"]')
-        ?.focus()
-      return
-    }
-    choose(target || '')
+  const destinations = portalMenus.filter(
+    (item, i) =>
+      item.route?.[0] !== '@request' &&
+      portalMenus.findIndex((other) => other.route?.[0] === item.route?.[0]) ===
+        i,
+  )
+  const request = portalMenus.find((i) => i.route?.[0] === '@request')
+  function choose(target: string) {
+    const entry = destinations.find((i) => i.route?.[0] === target)
+    if (entry) location.hash = 'menu/' + entry.id
   }
+  useEffect(() => {
+    const sync = () => {
+      const link = portalMenus.find((i) => location.hash === '#menu/' + i.id)
+      const destination = link?.route?.[0] || ''
+      setPortalPage(destination === '@request' ? '' : destination)
+      if (destination === '@request')
+        requestAnimationFrame(() =>
+          document
+            .querySelector<HTMLInputElement>(
+              '.partnerPortal input[name="subject"]',
+            )
+            ?.focus(),
+        )
+    }
+    sync()
+    window.addEventListener('hashchange', sync)
+    return () => window.removeEventListener('hashchange', sync)
+  }, [JSON.stringify(portalMenus)])
   const specialPortalPage =
     kind === '@profile' || kind === '@notices' || kind === '@delivery'
   const rows = data.records.filter((record) => {
@@ -2266,134 +2544,155 @@ function Portal({
   if (kind === '@notices' || kind === '@delivery')
     rows.sort((left, right) => left.due.localeCompare(right.due))
   return (
-    <div
-      className="preadmin partnerPortal"
-      style={{ maxWidth: 1000, margin: 'auto', padding: 20 }}
+    <PortalShell
+      brand={<CompanyBrand profile={data.company} />}
+      links={destinations.map((i) => ({
+        name: i.label,
+        active: kind === i.route?.[0],
+        icon: icons[i.route?.[0] || 'Dashboard'] || FileText,
+        open: () => choose(i.route?.[0] || ''),
+      }))}
     >
-      <section className="mHead">
-        <div className="mRow">
-          <CompanyBrand profile={data.company} />
-          <DisplayTools />
-          <button
-            onClick={async () => {
-              try {
-                await api('logout', {})
-                location.reload()
-              } catch {
-                fail('Could not sign out. Try again.')
-              }
-            }}
-          >
-            Sign out
-          </button>
-        </div>
-        <h2>{data.user.role} dashboard</h2>Welcome, {data.user.name}
-      </section>
-      <ModuleNav
-        label="Portal menus"
-        links={portalMenus.map((item) => ({
-          name: item.label,
-          active: item.route?.[0] === kind,
-          open: () => portalOpen(item),
-        }))}
-      />
-      <div className="mMetrics">
-        {Object.keys(data.stages).map((k) => (
-          <button
-            key={k}
-            className="card"
-            aria-pressed={kind === k}
-            onClick={() => choose(kind === k ? '' : k)}
-          >
-            <strong>{data.records.filter((r) => r.kind === k).length}</strong>
-            {k}
-          </button>
-        ))}
-      </div>
-      {error && <p role="alert">{error}</p>}
-      {!specialPortalPage &&
-        data.portalCreate &&
-        data.stages[customer ? 'Tickets' : 'Quotations'] && (
-          <form
-            className="card"
-            onSubmit={async (e) => {
-              e.preventDefault()
-              const f = e.currentTarget
-              lock(true)
-              fail('')
-              try {
-                await api('portal/request', {
-                  title: new FormData(f).get('subject'),
-                })
-                f.reset()
-                choose(customer ? 'Tickets' : 'Quotations')
-                await refresh()
-              } catch (err) {
-                fail((err as Error).message)
-              } finally {
-                lock(false)
-              }
-            }}
-          >
-            <label>
-              {customer ? 'Service request' : 'Quotation summary'}
-              <input name="subject" required maxLength={160} />
-            </label>
-            <button className="primary" disabled={busy}>
-              {customer ? 'Open ticket' : 'Submit quotation'}
-            </button>
-          </form>
-        )}
-      {customer && kind === 'Tickets' ? (
-        <Tickets
-          records={rows}
-          feedback={(r) =>
-            ['Resolved', 'Closed'].includes(r.stage) ? (
-              <TicketFeedback row={r} refresh={refresh} />
-            ) : null
-          }
-        />
-      ) : kind === '@profile' ? (
-        <section className="card">
-          <h3>My profile</h3>
-          <p>{data.user.name}</p>
-          <p>{data.user.email}</p>
-          <p>{data.user.role}</p>
-        </section>
-      ) : (
-        <section className="card">
+      <div className="preadmin partnerPortal">
+        <section className="mHead">
           <div className="mRow">
-            <h3>
-              {kind === '@notices'
-                ? 'Scheduled follow-ups'
-                : kind === '@delivery'
-                  ? 'Purchase order delivery schedule'
-                  : kind || 'Shared records'}
-            </h3>
+            <DisplayTools />
             <button
-              onClick={() => refresh().catch(() => fail('Unable to refresh.'))}
+              onClick={async () => {
+                try {
+                  await api('logout', {})
+                  location.reload()
+                } catch {
+                  fail('Could not sign out. Try again.')
+                }
+              }}
             >
-              Refresh
+              Sign out
             </button>
           </div>
-          {!rows.length && <p>No shared records yet.</p>}
-          {rows.map((r) => (
-            <div key={r.id} className="mRow">
-              <span>
-                {r.kind} #{r.id} · {r.title}
-              </span>
-              <small>{r.due}</small>
-              <b>{r.stage}</b>
-              {customer &&
-                r.kind === 'Tickets' &&
-                ['Resolved', 'Closed'].includes(r.stage) && (
-                  <TicketFeedback row={r} refresh={refresh} />
-                )}
-            </div>
-          ))}
+          <h2>
+            {destinations.find((i) => i.route?.[0] === kind)?.label ||
+              data.user.role + ' dashboard'}
+          </h2>
+          Welcome, {data.user.name}
         </section>
-      )}
-    </div>
+        <PageActions>
+          {request && (
+            <button
+              className="primary"
+              onClick={() => {
+                if (specialPortalPage) location.hash = 'menu/' + request.id
+                else
+                  document
+                    .querySelector<HTMLInputElement>(
+                      '.partnerPortal input[name="subject"]',
+                    )
+                    ?.focus()
+              }}
+            >
+              {request.label}
+            </button>
+          )}
+          <button
+            className="exportLink"
+            onClick={() => refresh().catch(() => fail('Unable to refresh.'))}
+          >
+            Refresh
+          </button>
+        </PageActions>
+        <div className="mMetrics">
+          {Object.keys(data.stages).map((k) => (
+            <button
+              key={k}
+              className="card"
+              aria-pressed={kind === k}
+              onClick={() => choose(kind === k ? '' : k)}
+            >
+              <strong>{data.records.filter((r) => r.kind === k).length}</strong>
+              {k}
+            </button>
+          ))}
+        </div>
+        {error && <p role="alert">{error}</p>}
+        {!specialPortalPage &&
+          data.portalCreate &&
+          data.stages[customer ? 'Tickets' : 'Quotations'] && (
+            <form
+              className="card"
+              onSubmit={async (e) => {
+                e.preventDefault()
+                const f = e.currentTarget
+                lock(true)
+                fail('')
+                try {
+                  await api('portal/request', {
+                    title: new FormData(f).get('subject'),
+                  })
+                  f.reset()
+                  choose(customer ? 'Tickets' : 'Quotations')
+                  await refresh()
+                } catch (err) {
+                  fail((err as Error).message)
+                } finally {
+                  lock(false)
+                }
+              }}
+            >
+              <label>
+                {customer ? 'Service request' : 'Quotation summary'}
+                <input name="subject" required maxLength={160} />
+              </label>
+              <button className="primary" disabled={busy}>
+                {customer ? 'Open ticket' : 'Submit quotation'}
+              </button>
+            </form>
+          )}
+        {customer && kind === 'Tickets' ? (
+          <Tickets
+            records={rows}
+            feedback={(r) =>
+              ['Resolved', 'Closed'].includes(r.stage) ? (
+                <TicketFeedback row={r} refresh={refresh} />
+              ) : null
+            }
+          />
+        ) : kind === '@profile' ? (
+          <section className="card">
+            <h3>My profile</h3>
+            <p>{data.user.name}</p>
+            <p>{data.user.email}</p>
+            <p>{data.user.role}</p>
+          </section>
+        ) : (
+          <section className="card">
+            <div className="mRow">
+              <h3>
+                {kind === '@notices'
+                  ? 'Scheduled follow-ups'
+                  : kind === '@delivery'
+                    ? 'Purchase order delivery schedule'
+                    : kind || 'Shared records'}
+              </h3>
+            </div>
+            {!rows.length && <p>No shared records yet.</p>}
+            {rows.map((r) => (
+              <div key={r.id} className="mRow">
+                <span>
+                  {r.kind} #{r.id} · {r.title}
+                </span>
+                <small>{r.due}</small>
+                <b>{r.stage}</b>
+                {customer &&
+                  r.kind === 'Tickets' &&
+                  ['Resolved', 'Closed'].includes(r.stage) && (
+                    <TicketFeedback row={r} refresh={refresh} />
+                  )}
+              </div>
+            ))}
+          </section>
+        )}
+      </div>
+    </PortalShell>
   )
 }
 
@@ -2460,12 +2759,16 @@ createRoot(document.getElementById('root')!).render(<Application />)
 function ArchiveList({
   refresh,
   search,
+  assetsOnly = false,
 }: {
   refresh: () => Promise<void>
   search: string
+  assetsOnly?: boolean
 }) {
-  const [rows, set] = useState<(Item & { at: string })[]>([]),
+  const [rows, set] = useState<(Item & { at: string; tag?: string })[]>([]),
     [error, fail] = useState('')
+  const [restoring, setRestoring] = useState<number>()
+  const [notice, setNotice] = useState('')
   const readPage = usePageRead()
   async function load() {
     set(await readPage('archive'))
@@ -2473,13 +2776,19 @@ function ArchiveList({
   useEffect(() => {
     load().catch((e) => fail(e.message))
   }, [])
-  const results = rows.filter((r) =>
-    (r.kind + ' ' + r.title).toLowerCase().includes(search.toLowerCase()),
+  const results = rows.filter(
+    (r) =>
+      (!assetsOnly || r.kind === 'IT assets') &&
+      [r.kind, r.title, r.tag]
+        .join(' ')
+        .toLowerCase()
+        .includes(search.toLowerCase()),
   )
   return (
     <section className="card">
-      <h3>Archived records</h3>
+      <h3>{assetsOnly ? 'Deleted assets' : 'Archived records'}</h3>
       {error && <p role="alert">{error}</p>}
+      {notice && <p role="status">{notice}</p>}
       {!error && !results.length && (
         <p>
           {search
@@ -2489,22 +2798,30 @@ function ArchiveList({
       )}
       {results.map((r) => (
         <div className="line" key={r.id}>
+          {r.tag && r.tag !== r.title && <strong>{r.tag}</strong>}
           {r.title} · {r.kind} · {dateLabel(r.at)}
           <button
             className="primary"
+            disabled={restoring !== undefined}
             onClick={async () => {
+              setRestoring(r.id)
+              fail('')
+              setNotice('')
               try {
                 await api('records/' + r.id + '/restore', {
                   version: r.version,
                 })
+                setNotice((r.tag || r.title) + ' restored.')
                 await load()
                 await refresh()
               } catch (e) {
                 fail((e as Error).message)
+              } finally {
+                setRestoring(undefined)
               }
             }}
           >
-            Restore
+            {restoring === r.id ? 'Restoring…' : 'Restore'}
           </button>
         </div>
       ))}

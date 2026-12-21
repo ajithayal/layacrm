@@ -95,11 +95,11 @@ const groups = [
       'Payroll',
       'Offboarding',
       'Employee app',
-      'My Assets',
       'Employee App Management',
       'Support queue',
     ],
   },
+  { name: 'My Assets', pages: ['My Assets'] },
   { name: 'Approvals & reporting', pages: ['Approvals', 'Reports', 'Archive'] },
   {
     name: 'Administration',

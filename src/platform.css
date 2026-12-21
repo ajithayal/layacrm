@@ -321,3 +321,8 @@
     font-size: 10px;
   }
 }
+
+.portal.pRoot:has(.portalLayout){display:block}
+.pRoot .portalLayout .portalSidebar{width:240px;align-items:stretch;flex-direction:column;white-space:normal}
+.pRoot .portalLayout .portalSidebar .mainLinks button{width:100%;text-align:start;justify-content:start}
+@media(max-width:760px){.pRoot .portalLayout .portalSidebar:not(.visible){display:none}}

@@ -73,6 +73,9 @@ try:
             enter(db, sql(db,"select id from laya_control.tenants where code='layatech-demo'").scalar_one())
             employee = sql(db,"select id,name from employees where login_alias='employee'").one()
             owner = sql(db,"select id from employees where login_alias='support'").scalar_one()
+            if os.getenv("QA_NAVIGATION")=="1":
+                # Match the dedicated, IT-only profile in this disposable tenant.
+                sql(db, "update employees set role='Asset Manager' where login_alias='assetmanager'")
             device = Record(kind="IT assets",owner=owner,title="QA monitor",stage="Assigned",created=now())
             db.add(device)
             db.flush()
@@ -242,7 +245,13 @@ try:
             if not thread.is_alive():
                 raise RuntimeError("Test server unavailable")
             time.sleep(0.1)
-        if os.getenv("DASHBOARD_SHOW")=="1" and "laya-demo" in sys.argv:
+        if os.getenv("QA_NAV_TEAM")=="1" and "laya-demo" in sys.argv:
+            assert os.getenv("QA_TEAM_ACTIVITY")=="1" and server.config.port==18812
+            test_env=dict(os.environ, LAYA_DEMO_PASSWORD=laya_password, CHECK_WIDTHS="1")
+            subprocess.run(["node","tools/navigation-browser.mjs","servicemanager"],env=test_env,check=True)
+            subprocess.run(["node","tools/navigation-directory.mjs"],env=test_env,check=True)
+            subprocess.run(["node","tools/team-browser.mjs"],env=test_env,check=True)
+        elif os.getenv("DASHBOARD_SHOW")=="1" and "laya-demo" in sys.argv:
             print(f"Dashboard available on {server.config.port}",flush=True)
             thread.join()
         elif "laya-leave" in sys.argv:

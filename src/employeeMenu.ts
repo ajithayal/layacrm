@@ -3,6 +3,8 @@ import type { MenuGroup, MenuItem } from './menuRegistry'
 
 // Each shortcut has its own bookmark even when it opens a shared register.
 export function employeeMenu(data: Workspace, pages: string[]): MenuGroup[] {
+  const labelAllowed = (label: string, data: Workspace) =>
+    !label.startsWith('Asset Assignment') || data.personalAssets
   const has = (key: string) => data.employeeFeatures?.includes(key)
   const route = (
     label: string,
@@ -20,6 +22,7 @@ export function employeeMenu(data: Workspace, pages: string[]): MenuGroup[] {
         .replace(/[^a-z0-9]+/g, '-')
         .replace(/-$/, '')
       const enabled =
+        labelAllowed(item.label, data) &&
         pages.includes(target) &&
         (!view.startsWith('requests/') ||
           has(
@@ -99,7 +102,7 @@ export function employeeMenu(data: Workspace, pages: string[]): MenuGroup[] {
     ]),
     group('assets', 'My Assets', [
       desk('Overview', 'assets'),
-      route('My Assigned Assets', 'assets'),
+      desk('My Assigned Assets', 'assets'),
       desk('Support Tickets', 'assetTickets'),
       desk('Asset Details', 'assets'),
       ...[
@@ -271,7 +274,7 @@ export function employeeMenu(data: Workspace, pages: string[]): MenuGroup[] {
     'dashboard-menu': 'Dashboard',
     projects: 'Projects',
     todos: 'Todo',
-    assets: 'Assets',
+    assets: 'My Assets',
     support: 'Support',
     chat: 'Chat',
     hr: 'HRD',
@@ -283,8 +286,22 @@ export function employeeMenu(data: Workspace, pages: string[]): MenuGroup[] {
     profile: 'Profile',
     settings: 'Settings',
   }
-  return Object.entries(names).map(([id, name]) => ({
-    ...groups.find((g) => g.id === 'ess-' + id)!,
-    name,
-  }))
+  return Object.entries(names)
+    .filter(([id]) => id !== 'assets' || data.personalAssets)
+    .map(([id, name]) => ({
+      ...groups.find((g) => g.id === 'ess-' + id)!,
+      items: groups
+        .find((g) => g.id === 'ess-' + id)!
+        .items.filter((i) => i.route?.[1] !== 'desk:unavailable'),
+      name,
+    }))
+    .filter((g) => g.items.length)
+}
+
+export function employeeTabKey(item: MenuItem) {
+  const [page, view] = item.route || []
+  // Some screens dispatch by label. Other aliases share one canonical route.
+  if (view === 'space' || view === 'desk:service' || view === 'desk:assets')
+    return item.id
+  return page + '|' + view
 }

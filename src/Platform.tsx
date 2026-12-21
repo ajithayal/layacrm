@@ -1,5 +1,5 @@
-import { ModuleNav } from './ModuleNav'
-import { useEffect, useState, ReactNode } from 'react'
+import { PortalShell, PageActions } from './WorkspaceNavigation'
+import { useEffect, useRef, useState, ReactNode } from 'react'
 import { api } from './main'
 import { DisplayTools } from './Tenants'
 import {
@@ -1376,7 +1376,20 @@ export default function PlatformConsole({
     }, 30000)
     return () => clearInterval(timer)
   }, [page])
+  const appliedHash = useRef('')
+  const openRequest = useRef(0)
+  const pushHash = (hash: string) => {
+    if (location.hash.slice(1) === hash) return
+    appliedHash.current = hash
+    location.hash = hash
+  }
   const nav = (p: string) => {
+    openRequest.current++
+    if (Object.hasOwn(menu, p) || p === 'Create organization')
+      pushHash('platform/' + encodeURIComponent(p))
+    showPage(p)
+  }
+  const showPage = (p: string) => {
     view(undefined)
     resume(undefined)
     go(p)
@@ -1407,9 +1420,12 @@ export default function PlatformConsole({
       lock(false)
     }
   }
-  const open = async (id: string) => {
+  const open = async (id: string, push = true) => {
     try {
+      const request = ++openRequest.current
       const row = await api('organizations/' + id)
+      if (request !== openRequest.current) return
+      if (push) pushHash('platform/organization/' + id)
       go('Organization details')
       view(row)
       window.scrollTo(0, 0)
@@ -1417,6 +1433,27 @@ export default function PlatformConsole({
       fail((e as Error).message)
     }
   }
+  useEffect(() => {
+    const sync = () => {
+      const hash = location.hash.slice(1)
+      const applied = appliedHash.current
+      appliedHash.current = ''
+      if (applied && applied === hash) return
+      openRequest.current++
+      const id = hash.match(/^platform\/organization\/([a-f0-9-]+)$/i)?.[1]
+      if (id) {
+        void open(id, false)
+        return
+      }
+      const match = [...Object.keys(menu), 'Create organization'].find(
+        (name) => hash === 'platform/' + encodeURIComponent(name),
+      )
+      if (match || !hash) showPage(match || 'Dashboard')
+    }
+    sync()
+    window.addEventListener('hashchange', sync)
+    return () => window.removeEventListener('hashchange', sync)
+  }, [])
   const rows: Row[] = d?.organizations || []
   const expiring = (r: Row) =>
     r.ends && r.ends >= today() && r.ends <= later(30) && r.state === 'Active'
@@ -1476,32 +1513,43 @@ export default function PlatformConsole({
   }
   return (
     <div className="portal pRoot">
-      <aside>
-        <div className="pLogo">
-          <i />
-          LAYA CRM
-        </div>
-        <small>PLATFORM SUPER ADMIN</small>
-        {Object.entries(menu).map(([name, Icon]) => (
+      <PortalShell
+        brand={
+          <>
+            <div className="pLogo">
+              <i />
+              LAYA CRM
+            </div>
+            <small>PLATFORM SUPER ADMIN</small>
+          </>
+        }
+        links={Object.entries(menu).map(([name, icon]) => ({
+          name,
+          icon,
+          active:
+            page === name ||
+            (name === 'Organizations' &&
+              ['Organization details', 'Create organization'].includes(page)),
+          open: () => nav(name),
+        }))}
+        footer={
           <button
-            key={name}
-            aria-pressed={page === name}
-            onClick={() => nav(name)}
+            onClick={async () => {
+              if (await run('platform/logout', {})) {
+                history.replaceState(
+                  null,
+                  '',
+                  location.pathname + location.search,
+                )
+                back()
+              }
+            }}
           >
-            <Icon size={17} />
-            {name}
+            <LogOut size={17} />
+            Sign out
           </button>
-        ))}
-        <button
-          onClick={async () => {
-            if (await run('platform/logout', {})) back()
-          }}
-        >
-          <LogOut size={17} />
-          Sign out
-        </button>
-      </aside>
-      <main>
+        }
+      >
         <div className="pTop">
           <span>{d?.settings.title || 'LAYA CRM'} / Platform</span>
           <button
@@ -1515,6 +1563,8 @@ export default function PlatformConsole({
         <div className="pBody">
           <div className="pTitle">
             <h1>{page}</h1>
+          </div>
+          <PageActions>
             {['Dashboard', 'Organizations', 'License Manager'].includes(
               page,
             ) && (
@@ -1532,15 +1582,7 @@ export default function PlatformConsole({
                 Directory
               </button>
             )}
-          </div>
-          <ModuleNav
-            label="Platform"
-            links={Object.keys(menu).map((name) => ({
-              name,
-              active: page === name,
-              open: () => nav(name as keyof typeof menu),
-            }))}
-          />
+          </PageActions>
           {err && (
             <div className="error" role="alert">
               {err}
@@ -1836,7 +1878,7 @@ export default function PlatformConsole({
             </fieldset>
           )}
         </div>
-      </main>
+      </PortalShell>
     </div>
   )
 }

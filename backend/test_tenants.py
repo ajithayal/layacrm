@@ -78,6 +78,53 @@ class Tenants(unittest.TestCase):
         self.assertEqual(len(call(b,"workspace")["records"]),1)
         self.assertNotIn("private-one",b.get("/api/v1/export/Tasks").text)
         call(b,"records/"+str(record["id"]),dict(kind="Tasks",title="denied",stage="Open",owner=call(b,"workspace")["user"]["id"],version=1),404,"PUT")
+        # The second tenant also has an MD with the module, but no access to this device.
+        asset=call(a,"records",dict(kind="IT assets",title="Tenant one device",stage="In stock",
+                   owner=call(a,"workspace")["user"]["id"],asset=dict(mode="Device",tag="QA-BOUNDARY",type="Laptop",group="HQ")))
+        path="assets/"+str(asset["id"])
+        work=dict(kind="audit",state="Verified",description="Tenant one inspection",version=0)
+        call(a,path+"/work",work)
+        call(b,path+"/work",work,404)
+        snapshot=call(a,path+"/work",dict(kind="backup",state="Saved",version=0,
+                       description="QA version",snapshot="test setting"))
+        call(b,path+"/backups/"+snapshot["id"],code=404)
+        self.assertNotIn("Tenant one inspection",json.dumps(call(b,"workspace")))
+        self.assertIn("Tenant one inspection",json.dumps(call(a,"workspace")))
+        # Dedicated IT access must stay inside the licensed tenant and record kind.
+        managers=[]
+        for slug,company in zip(("one","two"),owners):
+            info=dict(md,role="Team Member",name="Inventory",email="assets@example.org",
+                      password=secrets.token_urlsafe(24))
+            call(company,"employees",info)
+            with m.Session(m.engine) as db:
+                tid=m.tenancy.sql(db,"select id from laya_control.tenants where slug=:s",s=slug).scalar_one()
+                m.tenancy.enter(db,tid)
+                m.tenancy.sql(db,"update employees set role='Asset Manager' where email=:e",e=info["email"])
+                db.commit()
+            manager=client()
+            call(manager,"company-login",dict(email=info["email"],password=info["password"],workspace=slug))
+            managers.append(manager)
+        local,other=managers
+        inventory=call(local,"workspace")
+        self.assertEqual(inventory["user"]["role"],"Asset Manager")
+        device=next(r for r in inventory["records"] if r["id"]==asset["id"])
+        self.assertTrue({"Delete","Restore"}.issubset(device["actions"]))
+        item=f"records/{device['id']}/"
+        task=f"records/{record['id']}/"
+        version=device["version"]
+        call(local,task+"archive",dict(version=record["version"]),403)
+        call(a,task+"archive",dict(version=record["version"]))
+        call(other,item+"archive",dict(version=version),403)
+        call(local,item+"archive",dict(version=version))
+        self.assertEqual([r["id"] for r in call(local,"archive")],[device["id"]])
+        self.assertEqual(call(other,"archive"),[])
+        call(local,task+"restore",dict(version=record["version"]+1),403)
+        call(other,item+"restore",dict(version=version+1),403)
+        call(local,item+"restore",dict(version=version),409)
+        call(local,item+"restore",dict(version=version+1))
+        self.assertEqual(call(local,"archive"),[])
+        self.assertIn("Tenant one inspection",json.dumps(call(local,"workspace")))
+        call(a,task+"restore",dict(version=record["version"]+1))
         cfg=call(owners[0],"company")
         file=cfg["documents"][0]["id"]
         call(owners[1],"company/files/"+str(file),code=404)

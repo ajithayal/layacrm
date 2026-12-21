@@ -1,7 +1,8 @@
 import { chromium } from 'playwright'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
-const origin = 'http://127.0.0.1:18796'
+const nav = process.env.QA_NAV_TEAM === '1'
+const origin = nav ? 'http://127.0.0.1:18812' : 'http://127.0.0.1:18796'
 const b = await chromium.launch({
   channel: 'chrome',
   headless: !process.env.SHOW_TEAM,
@@ -22,7 +23,7 @@ async function login(name) {
   await p.locator('[name=email]').fill(name)
   await p
     .locator('[name=password]')
-    .fill(fs.readFileSync('.local/team.secret', 'utf8').trim())
+    .fill(nav ? process.env.LAYA_DEMO_PASSWORD : fs.readFileSync('.local/team.secret', 'utf8').trim())
   await button(p, 'Sign in').click()
   await p.locator('nav .links').waitFor()
   const user = (await ws(p)).user
@@ -139,7 +140,7 @@ try {
         await p.evaluate(() => document.documentElement.scrollWidth),
       )
       await p.screenshot({
-        path: '.local/' + name + width + '.png',
+        path: (nav ? '.local/nav-evidence/team/' : '.local/') + name + width + '.png',
         fullPage: true,
       })
       assert.ok(

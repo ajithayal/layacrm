@@ -1,4 +1,5 @@
 import { ModuleNav } from './ModuleNav'
+import { DeleteAsset } from './Assets'
 import { useRef, useState, useEffect, type ReactNode } from 'react'
 import {
   ArrowLeft,
@@ -35,6 +36,7 @@ import { api, type Workspace } from './main'
 import { Designer, Center, type Profile } from './StickerDesigner'
 import {
   categories,
+  deviceLabel,
   family,
   preset,
   config,
@@ -62,6 +64,9 @@ type Props = {
   close: () => void
   refresh: () => Promise<void>
   center?: boolean
+  startEditing?: boolean
+  mode?: string
+  selectedIds?: number[]
   resume?: boolean
   openCenter: () => void
 }
@@ -255,7 +260,7 @@ function initial(
     key,
     facts: {},
     files: [],
-    label: preset(t, c.settings),
+    label: deviceLabel(t, c.settings, !!row?.sheet),
     printer: c.settings.printer,
     auto: c.settings.auto,
     copies: 1,
@@ -312,6 +317,8 @@ export function AssetPage(props: Props) {
   if (props.center)
     return (
       <Center
+        mode={props.mode}
+        selectedIds={props.selectedIds}
         data={props.data}
         c={c}
         setC={update}
@@ -340,6 +347,7 @@ function Form({
   setC,
   draft,
   detail,
+  startEditing,
   refresh,
   close,
   openCenter,
@@ -356,7 +364,9 @@ function Form({
   }).current
   const [state, set] = useState<Values>(draft?.state || original.state)
   const [p, profile] = useState<Profile>(draft?.profile || original.profile)
-  const [editing, enable] = useState(!item),
+  const [editing, enable] = useState(
+      !item || (!!startEditing && item.actions.includes('Edit')),
+    ),
     [busy, lock] = useState(false),
     [notice, say] = useState(''),
     [errors, show] = useState<Values>({})
@@ -1030,17 +1040,21 @@ function Form({
           ) : (
             <>
               {can('Edit') && (
-                <button className="primary" onClick={() => begin('Edit')}>
+                <button
+                  className="primary"
+                  disabled={busy}
+                  onClick={() => begin('Edit')}
+                >
                   <PencilLine size={15} /> Edit asset
                 </button>
               )}
               {can('Assign') && can('Edit') && (
                 <>
-                  <button onClick={() => begin('Assign')}>
+                  <button disabled={busy} onClick={() => begin('Assign')}>
                     <UserPlus size={15} />
                     Assign asset
                   </button>
-                  <button onClick={() => begin('Transfer')}>
+                  <button disabled={busy} onClick={() => begin('Transfer')}>
                     <ArrowRightLeft size={15} />
                     Transfer asset
                   </button>
@@ -1065,6 +1079,26 @@ function Form({
                   </button>
                 </>
               )}
+              {can('Delete') && selected && (
+                <button
+                  type="button"
+                  className="erase"
+                  disabled={busy}
+                  onClick={() => archive(true)}
+                >
+                  Delete asset
+                </button>
+              )}
+              {archiving && selected && can('Delete') && (
+                <DeleteAsset
+                  item={selected}
+                  cancel={() => archive(false)}
+                  saved={async () => {
+                    close()
+                    await refresh()
+                  }}
+                />
+              )}
               <button aria-expanded={more} onClick={() => menu(!more)}>
                 <MoreHorizontal size={16} />
                 More actions
@@ -1075,25 +1109,6 @@ function Form({
                   <button onClick={() => jump('service')}>
                     Service history
                   </button>
-                  {can('Delete') && selected && (
-                    <button
-                      onClick={() => {
-                        if (!archiving) {
-                          archive(true)
-                          return
-                        }
-                        run(async () => {
-                          await api('records/' + selected.id + '/archive', {
-                            version: selected.version,
-                          })
-                          await refresh()
-                          close()
-                        })
-                      }}
-                    >
-                      {archiving ? 'Confirm archive' : 'Archive asset'}
-                    </button>
-                  )}
                 </div>
               )}
             </>
@@ -1143,6 +1158,34 @@ function Form({
               </label>
             )}
             {grid(basics)}
+            {item?.sheet && (
+              <div className="apGrid">
+                {[
+                  ['Legacy asset ID', item.sheet.legacy],
+                  ['Source tag', item.sheet.originalTag],
+                  ['Register reference', item.sheet.row],
+                  ['Source status', item.sheet.status],
+                  ['Ownership', item.sheet.ownership],
+                  ['Source serial', detail?.sheet?.sourceSerial],
+                  ['Source holder', detail?.sheet?.sourceHolder],
+                  ['Device user account', detail?.sheet?.userAccount],
+                  ['Device admin account', detail?.sheet?.adminAccount],
+                  ['Previous custody', detail?.sheet?.previous],
+                ].map(([key, value]) =>
+                  value ? (
+                    <div
+                      className={
+                        'apValue' + (key === 'Previous custody' ? ' long' : '')
+                      }
+                      key={key}
+                    >
+                      <small>{key}</small>
+                      <span>{value}</span>
+                    </div>
+                  ) : null,
+                )}
+              </div>
+            )}
           </>,
         )}
         {card(
@@ -1453,6 +1496,7 @@ function Form({
             onClick={() => {
               if (!discard()) return
               if (item) {
+                if (item.assetKey) historyReplace(item.assetKey)
                 set(original.state)
                 profile(original.profile)
                 enable(false)

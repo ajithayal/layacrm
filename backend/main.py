@@ -147,7 +147,12 @@ def current(request: Request, db=Depends(database)):
     person=db.get(Employee, login.employee)
     if person.role==asset_profiles.ADMIN:
         path=request.url.path
-        if not (path=="/api/v1/workspace" or path.startswith("/api/v1/assets/") or path in ("/api/v1/export/IT assets","/api/v1/import/IT assets") or path=="/api/v1/records" or (path.startswith("/api/v1/records/") and path.split("/")[-1].isdigit())):
+        # The shared archive handlers also check the record kind and licensed actions.
+        if not (
+            path in ("/api/v1/workspace","/api/v1/export/IT assets","/api/v1/import/IT assets","/api/v1/archive")
+            or path.startswith("/api/v1/assets/")
+            or re.fullmatch(r"/api/v1/records(?:/[0-9]+(?:/archive|/restore)?)?",path)
+        ):
             raise HTTPException(403,"IT assets access only.")
     if person.role in registers.PORTALS and request.url.path not in ("/api/v1/workspace","/api/v1/portal/request") and not request.url.path.startswith("/api/v1/portal/ticket/"):
         raise HTTPException(403,"Portal access only.")
@@ -317,6 +322,8 @@ def workspace(user=Depends(current),db=Depends(database)):
         )
         visible={r["id"]:r for r in records}
         assets.attach(db,visible)
+        from . import asset_navigation
+        asset_navigation.attach(db,user,result,visible)
         if "Projects" in allowed:
             for rid,detail in tenancy.sql(db,"select id,project_details from records where kind='Projects' and project_details is not null"):
                 if rid in visible:visible[rid]["project"]=detail

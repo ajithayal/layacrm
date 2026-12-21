@@ -5,10 +5,12 @@ import fs from 'node:fs'
 import assert from 'node:assert/strict'
 const live = process.argv.includes('--live'),
   show = process.argv.includes('--show')
-const host = live ? 'http://127.0.0.1:8010' : 'http://127.0.0.1:18766'
-const url = host + '/org/' + (live ? 'ayal' : 'cedar') + '/login'
+const navigation=process.argv.includes('--navigation')
+assert(!live||!navigation)
+const host = navigation?'http://127.0.0.1:18811':live ? 'http://127.0.0.1:8010' : 'http://127.0.0.1:18766'
+const url = host + '/org/' + (navigation?'layatech-demo':live ? 'ayal' : 'cedar') + '/login'
 const browser = await chromium.launch({ channel: 'chrome', headless: !show })
-const dir = '.local/asset-demo'
+const dir = navigation?'.local/nav-evidence':'.local/asset-demo'
 fs.mkdirSync(dir, { recursive: true })
 const ctx = await browser.newContext({ viewport: { width: 1440, height: 980 } })
 const p = await ctx.newPage()
@@ -62,21 +64,21 @@ try {
     : process.env.TEST_PASS
   await p.fill(
     '[name=email]',
-    live ? 'asset' : 'organization-owner@example.org',
+    navigation?'assetmanager':live ? 'asset' : 'organization-owner@example.org',
   )
   await p.fill('[name=password]', secret)
-  await p.press('[name=password]', 'Enter')
-  await p.locator('nav button[title="IT assets"]').waitFor()
-  await p.locator('nav button[title="IT assets"]').click()
+  await click('Sign in')
+  await p.locator('.mainLinks').waitFor({timeout:30000})
+  await p.goto(url+'#it/inventory/all-assets')
   await p.locator('.assetModule').waitFor()
   console.log('PASS sign in')
   if (live) {
-    assert.deepEqual((await p.locator('nav .links button[title]').allTextContents()).map(s => s.trim()).sort(), ['IT assets', 'Menu directory'])
+    await click('Dashboard',p.locator('.mainLinks'))
     assert.deepEqual(
       await p.locator('.assetMetrics strong').allTextContents(),
       ['231', '154', '77', '3', '235'],
     )
-    await click('Sticker center')
+    await click('QR & Barcode Studio',p.locator('.mainLinks'))
     await p.locator('.labelBatch img').first().waitFor()
     await click('Verify QR scans')
     await visible('5 QR codes verified against their asset links.')
@@ -173,7 +175,7 @@ try {
       assert.ok(await field('serial').inputValue())
       await click('Cancel')
       await click('IT assets', p.locator('.apTop'))
-      await click('Add asset')
+      await click('Add New Asset')
       await visible('QR verified')
       await layout('add', true)
       if (process.argv.includes('--video')) {

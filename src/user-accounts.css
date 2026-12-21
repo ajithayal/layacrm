@@ -1,0 +1,149 @@
+.userAccounts .accountIntro,
+.accountDialog header,
+.accountDialog footer,
+.userAccounts .accountButtons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: space-between;
+}
+.userAccounts .accountIntro {
+  margin: 0 0 16px;
+  flex-wrap: wrap;
+}
+.userAccounts small,
+.accountDialog small {
+  display: block;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.userAccounts .accountButtons {
+  justify-content: flex-start;
+}
+.userAccounts .accountButtons button {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.userAccounts {
+  container: directory / inline-size;
+}
+.preadmin .userAccounts .directory {
+  width: 100%;
+  min-width: 0;
+  table-layout: fixed;
+}
+.preadmin .userAccounts .directory :is(th, td) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.userAccounts .directory th:first-child {
+  width: 25%;
+}
+.userAccounts .directory th:last-child {
+  width: 284px;
+}
+.userAccounts .initial {
+  flex-shrink: 0;
+}
+.userAccounts [role='status'],
+.accountDialog [role='alert'] {
+  background: var(--wash);
+  padding: 10px 12px;
+  border-radius: 7px;
+}
+.userAccounts .accountDialog {
+  background: var(--sheet);
+  color: var(--ink);
+}
+.accountDialog form,
+.accountDialog label {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.accountDialog form {
+  grid-template-columns: minmax(0, 1fr);
+}
+.accountDialog label {
+  gap: 6px;
+}
+.accountDialog input {
+  width: 100%;
+  min-width: 0;
+}
+.accountDialog h2,
+.accountDialog [role='alert'] {
+  margin: 0;
+}
+.accountDialog [role='alert'] {
+  color: var(--accent);
+}
+.accountDialog .accountIdentity {
+  background: var(--base);
+  padding: 12px 14px;
+  border-left: 3px solid var(--accent);
+  border-radius: 6px;
+  overflow-wrap: anywhere;
+}
+.userAccounts .accountDialog footer {
+  justify-content: flex-end;
+  padding: 12px 0 0;
+  margin: 0;
+  background: none;
+}
+@container directory (max-width: 1000px) {
+  .userAccounts .directory th:last-child {
+    width: 170px;
+  }
+  .userAccounts .accountButtons {
+    align-items: stretch;
+    flex-direction: column;
+  }
+}
+@container directory (max-width: 770px) {
+  .userAccounts :is(.directory, tbody) {
+    display: block;
+  }
+  .userAccounts .directory thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+  }
+  .userAccounts .directory tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    border-top: 1px solid var(--border);
+    padding: 14px 0;
+  }
+  .preadmin .userAccounts .directory tbody tr td {
+    padding: 0;
+    border: 0;
+    height: auto;
+    min-width: 0;
+  }
+  .userAccounts td:first-child,
+  .userAccounts td:last-child {
+    grid-column: 1 / -1;
+  }
+  .userAccounts td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    color: var(--muted);
+    font-size: 12px;
+  }
+  .userAccounts .accountButtons {
+    flex-flow: row wrap;
+  }
+}
+@media (max-width: 800px) {
+  .userAccounts .accountDialog {
+    padding: 16px;
+  }
+}

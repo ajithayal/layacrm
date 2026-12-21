@@ -34,6 +34,7 @@ import {
 } from './menuRegistry'
 import { WorkspaceReports } from './WorkspaceReports'
 import { RegisterImport } from './RegisterImport'
+import { UserAccounts } from './UserAccounts'
 import { ReviewNotifications } from './ReviewNotifications'
 import { PortalNavigation } from './PortalNavigation'
 import { Mobile } from './Mobile'
@@ -87,6 +88,8 @@ import { Assets, AssetFields, assetPayload, type Detail } from './Assets'
 import { PanelLeft, RefreshCw, Bell } from 'lucide-react'
 
 export type Person = {
+  username?: string
+  accountVersion?: string
   active?: boolean
   jobTitle?: string
   designation?: string
@@ -1118,7 +1121,7 @@ function Home({
       ? staff.filter(
           (p) =>
             (!branch || p.branch === branch) &&
-            matches(p.name, p.email, p.department, p.team, p.branch, p.role),
+            matches(p.name, p.email, p.username || '', p.department, p.team, p.branch, p.role),
         )
       : []
   const events =
@@ -2327,12 +2330,14 @@ function Home({
                         : page === 'Company settings'
                           ? 'Organization administration'
                           : page === 'Employees'
-                            ? 'People'
+                            ? companyAdmin ? 'User management' : 'People'
                             : page === 'Audit log'
                               ? 'Activity'
                               : list.length + ' records'}
                     </h3>
-                    {page === 'Employees' ? (
+                    {page === 'Employees' && companyAdmin && data.company ? (
+                      <UserAccounts people={employees} adminId={user.id} refresh={refresh} />
+                    ) : page === 'Employees' ? (
                       <div className="scroll">
                         <table className="directory">
                           <thead>
@@ -2811,9 +2816,9 @@ function ArchiveList({
                 await api('records/' + r.id + '/restore', {
                   version: r.version,
                 })
-                setNotice((r.tag || r.title) + ' restored.')
-                await load()
                 await refresh()
+                await load()
+                setNotice((r.tag || r.title) + ' restored.')
               } catch (e) {
                 fail((e as Error).message)
               } finally {

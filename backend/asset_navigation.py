@@ -71,6 +71,8 @@ def attach(db, user, result, visible):
     if KIND not in result["stages"] or result["employeePortalOnly"]:
         return
     caps = capabilities(db, user, result["permissions"][KIND])
+    from .assets import fixed_group
+    caps["fixedGroup"] = fixed_group(db)
     result["assetWorkspace"] = caps
     for rid, warranty, amc, building, rack in sql(
         db,

@@ -612,8 +612,8 @@ def save(db, user, data, rid, new, old, notes, value, assign):
         db, "select asset_key,asset_profile from records where id=:r", r=rid
     ).one()
     previous = previous or {}
-    if old and old.get("tag"):
-        check(a.tag == old["tag"], "Asset ID is permanent.", 409)
+    if old and old.get("tag") and old["tag"] != a.tag:
+        event(db, user, rid, "Asset ID changed", old["tag"] + " → " + a.tag)
     detail = meta.model_dump(mode="json") if meta else previous
     facts = detail.get("facts", {})
     prior = previous.get("facts", {})

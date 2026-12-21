@@ -14,8 +14,9 @@ import {
   Trash2,
 } from 'lucide-react'
 import { api, type Workspace } from './main'
-import { Register } from './Register'
+import { AssetPager, Register } from './Register'
 import './assets.css'
+import './asset-reports.css'
 
 export type Detail = Record<string, string | number> & {
   mode: string
@@ -229,10 +230,14 @@ export function AssetFields({
             name="a.group"
             list="assetGroups"
             required
-            readOnly={!!from}
+            readOnly={!!from || !!data.assetWorkspace?.fixedGroup}
             maxLength={80}
             defaultValue={
-              from?.group || a?.group || data.company?.display || ''
+              data.assetWorkspace?.fixedGroup ||
+              from?.group ||
+              a?.group ||
+              data.company?.display ||
+              ''
             }
           />
         </label>
@@ -357,10 +362,12 @@ export function AssetFields({
 
 export function DeleteAsset({
   item,
+  selection,
   cancel,
   saved,
 }: {
   item: Row
+  selection?: Row[]
   cancel: () => void
   saved: () => Promise<void>
 }) {
@@ -383,18 +390,43 @@ export function DeleteAsset({
         if (!busy) cancel()
       }}
     >
-      <h2 id="confirmAssetTitle">Delete asset?</h2>
-      <strong>{name}</strong>
-      {item.asset?.serial && <p>Serial number · {item.asset.serial}</p>}
-      {item.stage === 'Assigned' && (
-        <p>This device will disappear from the employee’s My Assets page.</p>
-      )}
-      {item.stage === 'Balance' && (
-        <p>This includes all units in the selected balance.</p>
+      <h2 id="confirmAssetTitle">
+        {selection && selection.length > 1
+          ? 'Delete ' + selection.length + ' selected assets?'
+          : 'Delete asset?'}
+      </h2>
+      {selection ? (
+        <>
+          <p>
+            Review this selection. Assigned devices will disappear from My
+            Assets. Each balance includes all its units.
+          </p>
+          <ul className="deleteAssetList">
+            {selection.map((r) => (
+              <li key={r.id}>
+                <strong>{r.asset?.tag || r.title}</strong> · {inventoryState(r)}{' '}
+                · {quantities(r)[0]} {quantities(r)[0] === 1 ? 'unit' : 'units'}
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : (
+        <>
+          <strong>{name}</strong>
+          {item.asset?.serial && <p>Serial number · {item.asset.serial}</p>}
+          {item.stage === 'Assigned' && (
+            <p>
+              This device will disappear from the employee’s My Assets page.
+            </p>
+          )}
+          {item.stage === 'Balance' && (
+            <p>This includes all units in the selected balance.</p>
+          )}
+        </>
       )}
       <p>
-        The record and its history will move to Deleted assets. You can restore
-        it there.
+        Deleted records keep their history. You can restore them from Deleted
+        assets.
       </p>
       {error && <p role="alert">{error}</p>}
       <div className="assetRowActions">
@@ -408,9 +440,17 @@ export function DeleteAsset({
           onClick={async () => {
             setBusy(true)
             try {
-              await api('records/' + item.id + '/archive', {
-                version: item.version,
-              })
+              if (selection)
+                await api('assets/bulk/archive', {
+                  records: selection.map(({ id, version }) => ({
+                    id,
+                    version,
+                  })),
+                })
+              else
+                await api('records/' + item.id + '/archive', {
+                  version: item.version,
+                })
               await saved()
             } catch (e) {
               fail((e as Error).message)
@@ -462,6 +502,29 @@ export function Assets({
   const initialStatus = stages[initialView || '']
   const [checked, check] = useState<number[]>([])
   const [cards, setCards] = useState(false)
+  const [batch, setBatch] = useState<Row[]>()
+  const [limit, resize] = useState(12)
+  function bulkActions(rows: Row[]) {
+    const eligible = rows.filter((r) => r.actions.includes('Delete'))
+    if (!eligible.length) return null
+    return (
+      <button
+        type="button"
+        className="bulkAssetDelete"
+        disabled={eligible.length !== rows.length || rows.length > 1000}
+        title={
+          eligible.length !== rows.length
+            ? 'Some assets cannot be deleted'
+            : rows.length > 1000
+              ? 'Select up to 1,000 records at a time'
+              : 'Review selected records before deletion'
+        }
+        onClick={() => setBatch(rows)}
+      >
+        <Trash2 size={15} /> Delete selected ({rows.length})
+      </button>
+    )
+  }
   const [deleting, setDeleting] = useState<Row>()
   const [message, notify] = useState('')
   const mayChange = rows.some(
@@ -498,7 +561,10 @@ export function Assets({
   const filters = new URLSearchParams(
     managed ? location.hash.split('?')[1] : '',
   )
-  const [group, setGroup] = useState(filters.get('group') || ''),
+  const fixedGroup = data.assetWorkspace?.fixedGroup
+  const [group, setGroup] = useState(
+      fixedGroup ? '' : filters.get('group') || '',
+    ),
     [type, setType] = useState(filters.get('type') || ''),
     [view, setView] = useState(
       initialStatus ? 'Devices' : initialView || 'Summary',
@@ -606,7 +672,17 @@ export function Assets({
     setStatus(s)
     go(0)
   }
-  const last = Math.max(0, Math.ceil(selected.length / 12) - 1),
+  const size = limit || Math.max(1, selected.length)
+  const print =
+    view === 'Devices' &&
+    printSelection &&
+    data.permissions['IT assets']?.includes('Export')
+  const selectable = (r: Row) =>
+    r.actions.includes('Delete') || !!(print && r.actions.includes('Export'))
+  const choosing = selected.some(selectable)
+  const chosen = selected.filter((r) => checked.includes(r.id) && selectable(r))
+  const printable = chosen.filter((r) => r.actions.includes('Export'))
+  const last = Math.max(0, Math.ceil(selected.length / size) - 1),
     index = Math.min(page, last)
   const canTag = data.permissions['IT assets']?.includes('Create')
   const clusters = new Map<string, Row[]>()
@@ -654,18 +730,49 @@ export function Assets({
   ]
   return (
     <section className="assetModule">
+      {batch && (
+        <DeleteAsset
+          item={batch[0]}
+          selection={batch}
+          cancel={() => setBatch(undefined)}
+          saved={async () => {
+            await refresh()
+            setBatch(undefined)
+            check([])
+            notify(
+              batch.length === 1
+                ? (batch[0].asset?.tag || batch[0].title) +
+                    ' moved to Deleted assets.'
+                : batch.length + ' selected assets moved to Deleted assets.',
+            )
+          }}
+        />
+      )}
+      {!!chosen.length && !['All records', 'Summary'].includes(view) && (
+        <div
+          className="assetSelection"
+          role="group"
+          aria-label="Selected assets"
+        >
+          <strong>{chosen.length} selected</strong>
+          {bulkActions(chosen)}
+          <button className="uiControl" onClick={() => check([])}>
+            Clear selection
+          </button>
+        </div>
+      )}
       {deleting && (
         <DeleteAsset
           item={deleting}
           cancel={() => setDeleting(undefined)}
           saved={async () => {
+            await refresh()
             setDeleting(undefined)
             check(checked.filter((id) => id !== deleting.id))
             notify(
               String(deleting.asset?.tag || deleting.title) +
                 ' moved to Deleted assets.',
             )
-            await refresh()
           }}
         />
       )}
@@ -714,23 +821,30 @@ export function Assets({
             Clear filters
           </button>
         )}
-        <div className="assetGroups">
-          {['', ...groups].map((g) => (
-            <button
-              key={g}
-              aria-pressed={group === g}
-              onClick={() => {
-                setGroup(g)
-                switchTo(managed ? view : 'Summary', '', initialStatus || '')
-              }}
-            >
-              {g || 'All groups'}
-            </button>
-          ))}
-          {group && !groups.includes(group) && (
-            <button onClick={() => setGroup('')}>Clear group</button>
-          )}
-        </div>
+        {fixedGroup ? (
+          <div className="fixedAssetGroup">
+            <small>Group</small>
+            <strong>{fixedGroup}</strong>
+          </div>
+        ) : (
+          <div className="assetGroups">
+            {['', ...groups].map((g) => (
+              <button
+                key={g}
+                aria-pressed={group === g}
+                onClick={() => {
+                  setGroup(g)
+                  switchTo(managed ? view : 'Summary', '', initialStatus || '')
+                }}
+              >
+                {g || 'All groups'}
+              </button>
+            ))}
+            {group && !groups.includes(group) && (
+              <button onClick={() => setGroup('')}>Clear group</button>
+            )}
+          </div>
+        )}
       </div>
       {(!managed || view === 'Summary') && (
         <div className="assetMetrics">
@@ -796,6 +910,7 @@ export function Assets({
             rows={shown}
             open={open}
             rowActions={mayChange ? controls : undefined}
+            bulkActions={bulkActions}
             monetary={data.money}
             stages={data.stages['IT assets']}
             format={format}
@@ -888,25 +1003,15 @@ export function Assets({
                       ? 'Software licenses'
                       : 'Individual devices'}
               </h3>
-              {view === 'Devices' &&
-                printSelection &&
-                data.permissions['IT assets']?.includes('Export') &&
-                !cards && (
-                  <button
-                    className="uiControl"
-                    disabled={!selected.some((r) => checked.includes(r.id))}
-                    onClick={() =>
-                      printSelection(
-                        selected
-                          .filter((r) => checked.includes(r.id))
-                          .map((r) => r.id),
-                      )
-                    }
-                  >
-                    Print selected (
-                    {selected.filter((r) => checked.includes(r.id)).length})
-                  </button>
-                )}
+              {print && (
+                <button
+                  className="uiControl"
+                  disabled={!printable.length}
+                  onClick={() => printSelection!(printable.map((r) => r.id))}
+                >
+                  Print selected ({printable.length})
+                </button>
+              )}
               {view === 'Devices' && (
                 <button
                   className="uiControl"
@@ -971,13 +1076,29 @@ export function Assets({
               </div>
             ) : view === 'Devices' && cards ? (
               <div className="deviceCards">
-                {selected.slice(index * 12, index * 12 + 12).map((r) => (
+                {selected.slice(index * size, index * size + size).map((r) => (
                   <article
                     key={r.id}
                     className="deviceCard"
                     onClick={() => open(r)}
                   >
                     <header>
+                      {choosing && (
+                        <input
+                          type="checkbox"
+                          aria-label={'Select ' + (r.asset?.tag || r.title)}
+                          onClick={(e) => e.stopPropagation()}
+                          disabled={!selectable(r)}
+                          checked={checked.includes(r.id)}
+                          onChange={(e) =>
+                            check(
+                              e.target.checked
+                                ? [...checked, r.id]
+                                : checked.filter((id) => id !== r.id),
+                            )
+                          }
+                        />
+                      )}
                       <span className="deviceIcon">
                         <Laptop size={22} />
                       </span>
@@ -1119,40 +1240,31 @@ export function Assets({
                     <>
                       <thead>
                         <tr>
-                          {view === 'Devices' &&
-                            printSelection &&
-                            data.permissions['IT assets']?.includes(
-                              'Export',
-                            ) && (
-                              <th>
-                                <input
-                                  type="checkbox"
-                                  aria-label="Select eligible devices on this page"
-                                  checked={selected
-                                    .slice(index * 12, index * 12 + 12)
-                                    .every(
-                                      (r) =>
-                                        checked.includes(r.id) ||
-                                        !r.actions.includes('Export'),
-                                    )}
-                                  onChange={(e) => {
-                                    const ids = selected
-                                      .slice(index * 12, index * 12 + 12)
-                                      .filter((r) =>
-                                        r.actions.includes('Export'),
-                                      )
-                                      .map((r) => r.id)
-                                    check(
-                                      e.target.checked
-                                        ? [...new Set([...checked, ...ids])]
-                                        : checked.filter(
-                                            (i) => !ids.includes(i),
-                                          ),
-                                    )
-                                  }}
-                                />
-                              </th>
-                            )}
+                          {choosing && (
+                            <th>
+                              <input
+                                type="checkbox"
+                                aria-label="Select eligible devices on this page"
+                                checked={selected
+                                  .slice(index * size, index * size + size)
+                                  .every(
+                                    (r) =>
+                                      checked.includes(r.id) || !selectable(r),
+                                  )}
+                                onChange={(e) => {
+                                  const ids = selected
+                                    .slice(index * size, index * size + size)
+                                    .filter((r) => selectable(r))
+                                    .map((r) => r.id)
+                                  check(
+                                    e.target.checked
+                                      ? [...new Set([...checked, ...ids])]
+                                      : checked.filter((i) => !ids.includes(i)),
+                                  )
+                                }}
+                              />
+                            </th>
+                          )}
                           {(view === 'Devices'
                             ? [
                                 'Asset ID / Serial',
@@ -1183,7 +1295,7 @@ export function Assets({
                       </thead>
                       <tbody>
                         {selected
-                          .slice(index * 12, index * 12 + 12)
+                          .slice(index * size, index * size + size)
                           .map((r) => {
                             const a = r.asset,
                               [n, l, s, f] = quantities(r)
@@ -1200,31 +1312,27 @@ export function Assets({
                                 }}
                                 onClick={() => open(r)}
                               >
-                                {view === 'Devices' &&
-                                  printSelection &&
-                                  data.permissions['IT assets']?.includes(
-                                    'Export',
-                                  ) && (
-                                    <td onClick={(e) => e.stopPropagation()}>
-                                      <input
-                                        type="checkbox"
-                                        disabled={!r.actions.includes('Export')}
-                                        aria-label={
-                                          'Select ' + (r.asset?.tag || r.title)
-                                        }
-                                        checked={checked.includes(r.id)}
-                                        onChange={(e) =>
-                                          check(
-                                            e.target.checked
-                                              ? [...checked, r.id]
-                                              : checked.filter(
-                                                  (id) => id !== r.id,
-                                                ),
-                                          )
-                                        }
-                                      />
-                                    </td>
-                                  )}
+                                {choosing && (
+                                  <td onClick={(e) => e.stopPropagation()}>
+                                    <input
+                                      type="checkbox"
+                                      disabled={!selectable(r)}
+                                      aria-label={
+                                        'Select ' + (r.asset?.tag || r.title)
+                                      }
+                                      checked={checked.includes(r.id)}
+                                      onChange={(e) =>
+                                        check(
+                                          e.target.checked
+                                            ? [...checked, r.id]
+                                            : checked.filter(
+                                                (id) => id !== r.id,
+                                              ),
+                                        )
+                                      }
+                                    />
+                                  </td>
+                                )}
                                 {view === 'Devices' ? (
                                   <>
                                     <td>
@@ -1271,8 +1379,14 @@ export function Assets({
                                 ) : (
                                   <>
                                     <td>
-                                      <button>{a?.tag || a?.type || r.title}</button>
-                                      {a?.tag && <small>{a.type} · {a.serial}</small>}
+                                      <button>
+                                        {a?.tag || a?.type || r.title}
+                                      </button>
+                                      {a?.tag && (
+                                        <small>
+                                          {a.type} · {a.serial}
+                                        </small>
+                                      )}
                                     </td>
                                     <td>{a?.group}</td>
                                     <td>{n}</td>
@@ -1313,16 +1427,14 @@ export function Assets({
                 </table>
               </div>
             )}
-            {view !== 'Summary' && last > 0 && (
-              <div className="assetPager">
-                <button disabled={!index} onClick={() => go(index - 1)}>
-                  Previous
-                </button>{' '}
-                Page {index + 1} of {last + 1}{' '}
-                <button disabled={index === last} onClick={() => go(index + 1)}>
-                  Next
-                </button>
-              </div>
+            {view !== 'Summary' && (
+              <AssetPager
+                count={selected.length}
+                index={index}
+                limit={limit}
+                resize={resize}
+                go={go}
+              />
             )}
           </>
         )}

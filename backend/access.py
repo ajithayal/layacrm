@@ -297,7 +297,7 @@ def simulate(uid:int,u=Depends(current),db=Depends(database)):
     rights=effective(db,target) if active(db,uid) else []
     return [{"name":name,"scope":SCOPES[n],"matrix":m} for n,m,name in rights]
 
-def attachment(title,cols,rows,excel=False,summary=None):
+def attachment(title,cols,rows,excel=False,summary=None,asset_report=None):
     def safe(v):
         return "'"+v if isinstance(v,str) and v.lstrip().startswith(("=","+","-","@")) else v
     if excel:
@@ -325,6 +325,9 @@ def attachment(title,cols,rows,excel=False,summary=None):
                 report.column_dimensions[get_column_letter(i)].width=36 if i==3 else 20
             for row in summary[1]:report.append([safe(v) for v in row])
             report.auto_filter.ref=report.dimensions
+        if asset_report:
+            from .asset_reports import format_book
+            format_book(book, **asset_report)
         buf=io.BytesIO()
         book.save(buf)
         mime='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
@@ -351,8 +354,35 @@ def export(kind:str,user=Depends(current),db=Depends(database),excel:bool=False)
     else:
         rows=([row.get(k,"") for k in cols] for row in records
               if row["kind"]==kind and "Export" in row["actions"])
-    result=attachment(kind if excel else "records",cols,rows,excel,summary)
+    options=None
+    if kind=="IT assets" and excel:
+        options=dict(company=db.info.get("company",{}).get("profile",{}).get("display","Inventory"))
+    result=attachment(kind if excel else "records",cols,rows,excel,summary,options)
     log(db,user,"Exported "+kind)
+    db.commit()
+    return result
+
+
+class AssetExport(BaseModel):
+    ids:list[int]=Field(min_length=1,max_length=50000)
+    view:str
+    excel:bool=True
+
+
+@app.post("/api/v1/assets/reports/export")
+def export_assets(data:AssetExport,user=Depends(current),db=Depends(database)):
+    from .main import workspace
+    from .asset_reports import report_rows, VIEWS
+    check(db.info.get("tenant") and allowed(db,user,"IT assets","Export"))
+    check(data.view in VIEWS,"Unknown report.",422)
+    wanted=set(data.ids)
+    records=[r for r in workspace(user,db)["records"]
+             if r["kind"]=="IT assets" and r["id"] in wanted and "Export" in r["actions"]]
+    check(len(records)==len(wanted))
+    cols,rows,summary=report_rows(records,data.view)
+    options=dict(company=db.info["company"]["profile"]["display"],view=data.view)
+    result=attachment("Asset register",cols,rows,data.excel,summary,options)
+    log(db,user,f"Exported {data.view} asset report ({len(records)} records)")
     db.commit()
     return result
 
@@ -367,16 +397,36 @@ Archived.__table__.create(engine,checkfirst=True)
 class Version(BaseModel):
     version:int
 
+class AssetVersion(Version):
+    id:int
+
+class AssetSelection(BaseModel):
+    records:list[AssetVersion]=Field(min_length=1,max_length=1000)
+
+@app.post("/api/v1/assets/bulk/archive")
+def archive_assets(data:AssetSelection,user=Depends(current),db=Depends(database)):
+    check(db.info.get("tenant") and allowed(db,user,"IT assets","Delete"))
+    check(len({r.id for r in data.records})==len(data.records),"Select each asset once.",422)
+    # Lock rows in a stable order. No changes are committed if any one is stale or protected.
+    for item in sorted(data.records,key=lambda r:r.id):
+        change_archive(db,user,item.id,item.version,False,assets_only=True)
+    commit(db)
+    return {"archived":len(data.records)}
+
 @app.post("/api/v1/records/{rid}/archive")
 @app.post("/api/v1/records/{rid}/restore")
 def archive(rid:int,data:Version,request:Request,user=Depends(current),db=Depends(database)):
+    change_archive(db,user,rid,data.version,request.url.path.endswith("/restore"))
+    commit(db)
+    return {"ok":True}
+
+def change_archive(db,user,rid,version,restore,assets_only=False):
     from .main import Record
     from .commercial import Case,linked
     from .enterprise import guard_edit
-    restore=request.url.path.endswith("/restore")
     action="Restore" if restore else "Delete"
     row=db.scalar(select(Record).where(Record.id==rid).with_for_update())
-    check(row)
+    check(row and (not assets_only or row.kind=="IT assets"))
     owner=db.get(Employee,row.owner)
     check(allowed(db,user,row.kind,action,owner))
     check(row.kind!="Leave requests" or user.department=="HR" or user.id==owner.id or user.role=="MD")
@@ -385,13 +435,11 @@ def archive(rid:int,data:Version,request:Request,user=Depends(current),db=Depend
     from .operations import protected
     if not restore:protected(db,rid)
     existing=db.get(Archived,rid)
-    check(row.version==data.version and bool(existing)==restore,"Record changed. Refresh.",409)
+    check(row.version==version and bool(existing)==restore,"Record changed. Refresh.",409)
     if restore:db.delete(existing)
     else:db.add(Archived(record=rid,actor=user.id,at=now()))
     row.version+=1
     log(db,user,("Restored" if restore else "Archived")+f" {row.kind} #{rid}")
-    commit(db)
-    return {"ok":True}
 
 @app.get("/api/v1/archive")
 def archived(user=Depends(current),db=Depends(database)):

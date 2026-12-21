@@ -355,7 +355,7 @@ def workspace(user=Depends(current),db=Depends(database)):
         result.update(roles=roles,departments=access.department_names(db),audit=[{"name":e.name,"action":a.action,"at":a.at}
             for a,e in db.execute(select(Audit,Employee).join(Employee).order_by(Audit.id.desc()).limit(100))])
     if user.role==tenancy.ADMIN:
-        result["staff"]=[profile(e) for e in db.scalars(select(Employee))]
+        result["staff"]=user_accounts.directory(db) if db.info.get("tenant") else [profile(e) for e in db.scalars(select(Employee))]
         result["audit"]=[]
     if db.info.get("tenant") and user.role in ("MD",tenancy.ADMIN):
         result["roles"]=[*roles,*registers.PORTALS]
@@ -509,6 +509,7 @@ if tenancy.ENABLED:
     asset_profiles.connect()
     from . import handover
 from . import record_import, menu_shortcuts, people_settings, employee_leave, employee_space, team_activity
+from . import user_accounts
 
 if tenancy.ENABLED:
     with engine.begin() as conn:

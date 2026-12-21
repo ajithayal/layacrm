@@ -153,7 +153,18 @@ def validate(a, stage):
     )
 
 
+def fixed_group(db):
+    if not db.info.get("tenant"):
+        return None
+    if "inventory_group" not in db.info:
+        db.info["inventory_group"] = db.scalar(text(
+            "select data->>'name' from asset_store where key='inventory/group'"
+        ))
+    return db.info["inventory_group"]
+
+
 def persist(db, rid, a, stage, notes=True):
+    a.group = fixed_group(db) or a.group
     validate(a, stage)
     values = a.model_dump()
     if not notes:
@@ -235,6 +246,9 @@ def save_detail(
         )
         return
     check(not old or old["mode"] == a.mode, "The entry type cannot change.")
+    a.group = fixed_group(db) or a.group
+    if a.mode == "Device" and (not old or a.tag != old.get("tag")):
+        check(a.tag.isprintable(), "Use a printable asset ID without line breaks.")
     check(
         a.mode == "Device" or not is_new or a.live + a.stock > 0,
         "Enter at least one unit.",
@@ -336,7 +350,7 @@ def export_rows(records):
         )
         subtotal = totals.setdefault(key, [0] * 6)
         for idx, value in enumerate(
-            [*counts, int(stage == "Under repair"), int(stage == "Retired")]
+            [*counts, counts[0] * int(stage == "Under repair"), counts[0] * int(stage == "Retired")]
         ):
             subtotal[idx] += value
         return [

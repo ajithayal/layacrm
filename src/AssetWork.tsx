@@ -1,3 +1,4 @@
+import { AssetReports } from './AssetReports'
 import { useEffect, useState } from 'react'
 import { api, type Workspace, type Item } from './main'
 import type { Work } from './assetNavigation'
@@ -706,7 +707,7 @@ export function AssetWork(props: Props) {
       String(
         r.asset?.[key] ||
           r.coverage?.[key] ||
-        (key === 'location' && !r.sheet ? r.branch : '') ||
+          (key === 'location' && !r.sheet ? r.branch : '') ||
           'Unspecified',
       )
     const groups = Array.from(new Set(d.map(value))).sort()
@@ -736,64 +737,28 @@ export function AssetWork(props: Props) {
   if (
     [
       'report',
-      'employees',
       'stock',
-      'stats',
+      'employees',
       'networkReport',
-      'health',
+      'softwareReport',
     ].includes(view)
-  ) {
+  )
+    return <AssetReports {...props} />
+  if (view === 'stats' || view === 'health') {
     const groups = new Map<string, number>()
-    for (const r of rows.filter((r) =>
-      view === 'employees'
-        ? r.stage === 'Assigned'
-        : view === 'networkReport' || view === 'health'
-          ? !!latest(r, 'monitoring')
-          : r.asset?.mode !== 'License',
-    )) {
-      const name = String(
-        view === 'employees'
-          ? r.asset?.custodian || 'Unspecified'
-          : view === 'report'
-            ? r.asset?.type || 'Unspecified'
-            : view === 'stock'
-              ? r.asset?.group || 'Unspecified'
-              : view === 'stats'
-                ? r.stage
-                : view === 'health'
-                  ? latest(r, 'monitoring')?.state
-                : r.asset?.location || (!r.sheet && r.branch) || 'Unspecified',
-      )
+    for (const r of rows) {
+      const state = view === 'health' ? latest(r, 'monitoring')?.state : r.stage
+      if (!state || r.asset?.mode === 'License') continue
       const qty =
-        view === 'stock'
-          ? r.asset?.mode === 'Balance'
-            ? r.asset.stock
-            : Number(r.stage === 'In stock' || r.stage === 'Stock fault') *
-              Number(r.asset?.quantity || 1)
-          : r.asset?.mode === 'Balance'
-            ? r.asset.live + r.asset.stock
-            : Number(r.asset?.quantity || 1)
-      groups.set(
-        name || 'Unspecified',
-        (groups.get(name || 'Unspecified') || 0) + qty,
-      )
+        r.asset?.mode === 'Balance'
+          ? r.asset.live + r.asset.stock
+          : Number(r.asset?.quantity || 1)
+      groups.set(state, (groups.get(state) || 0) + qty)
     }
     return (
       <section className="card assetWork">
         <Table
-          head={[
-            (
-              {
-                employees: 'Custodian',
-                report: 'Category',
-                stock: 'Group',
-                stats: 'Status',
-                health: 'Latest health',
-                networkReport: 'Monitored site',
-              } as Record<string, string>
-            )[view],
-            view === 'stock' ? 'In stock' : 'Units',
-          ]}
+          head={[view === 'health' ? 'Latest health' : 'Status', 'Units']}
           lines={[...groups.entries()]}
         />
       </section>
@@ -861,7 +826,10 @@ export function AssetWork(props: Props) {
         ] as (typeof columns)[string])
       : ([
           ['Custodian', (r) => r.asset?.custodian],
-        ['Location', (r) => r.asset?.location || (!r.sheet && r.branch) || 'Unspecified'],
+          [
+            'Location',
+            (r) => r.asset?.location || (!r.sheet && r.branch) || 'Unspecified',
+          ],
         ] as (typeof columns)[string]))
   return (
     <section className="card assetWork">

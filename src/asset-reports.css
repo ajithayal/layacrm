@@ -1,0 +1,297 @@
+.assetModule .fixedAssetGroup {
+  display: grid;
+  gap: 4px;
+  padding: 8px 14px;
+  background: var(--sheet);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  margin-inline-start: auto;
+}
+.assetSelection,
+.reportActions,
+.assetPager label,
+.bulkAssetDelete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+}
+.assetSelection {
+  background: var(--sheet);
+  border: 1px solid var(--border);
+  border-inline-start: 3px solid var(--accent);
+  padding: 10px 14px;
+  border-radius: 7px;
+  position: sticky;
+  top: 64px;
+  z-index: 3;
+}
+.assetSelection strong {
+  margin-inline-end: auto;
+}
+.preadmin button.bulkAssetDelete {
+  font-weight: 600;
+  color: #fff;
+  background: #b6222e;
+  padding: 10px 13px;
+  border-radius: 6px;
+}
+.preadmin button.bulkAssetDelete:hover {
+  background: #951c26;
+}
+.deleteAssetDialog {
+  max-height: 85dvh;
+}
+.deleteAssetList {
+  max-height: 28dvh;
+  overflow: auto;
+  padding: 0 0 0 20px;
+  line-height: 1.7;
+}
+.assetPager {
+  padding: 8px 0;
+  border-top: 1px solid var(--border);
+  gap: 10px;
+}
+.assetPager label {
+  font-size: 13px;
+  margin: 0;
+}
+.assetPager label:first-child {
+  margin-inline-end: auto;
+}
+.assetPager label select {
+  width: auto;
+  max-width: 105px;
+  padding: 6px 25px 6px 9px;
+  min-height: 32px;
+}
+.assetPager span {
+  color: var(--muted);
+}
+.assetSheet .board .assetRowActions {
+  margin: 4px 0 13px;
+}
+.inventoryReport.assetWork {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  padding: 0;
+  min-width: 0;
+}
+.inventoryReport .card {
+  margin: 0;
+  padding: 18px;
+  min-width: 0;
+}
+.inventoryReport h2,
+.inventoryReport h3 {
+  margin: 0 0 6px;
+}
+.inventoryReport h2 {
+  font-size: 19px;
+}
+.inventoryReport h3 {
+  font-size: 16px;
+  margin-bottom: 16px;
+}
+.reportActions > div {
+  margin-inline-end: auto;
+}
+.reportActions button {
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+}
+.reportActions select {
+  max-width: min(100%, 240px);
+  width: auto;
+}
+.reportKpis,
+.reportCharts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+.reportKpis .card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 7px;
+}
+.reportKpis span {
+  grid-area: 1/2/3;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  aspect-ratio: 1;
+  border-radius: 12px;
+  background: color-mix(in srgb, currentColor 9%, transparent);
+}
+.reportKpis strong {
+  font-size: 24px;
+  line-height: 1.1;
+}
+.reportCharts {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.reportDistribution {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 18px;
+}
+.reportRing {
+  width: min(44%, 158px);
+  aspect-ratio: 1;
+  border-radius: 100%;
+  display: grid;
+  place-items: center;
+}
+.reportRing > div {
+  border-radius: 50%;
+  width: 76%;
+  height: 76%;
+  background: var(--sheet);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.reportRing b {
+  font-size: 23px;
+}
+.reportDistribution > div:last-child {
+  flex: 1;
+  min-width: 134px;
+}
+.reportDistribution > div:last-child > div {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  line-height: 2;
+  font-size: 13px;
+}
+.reportDistribution i {
+  height: 9px;
+  width: 9px;
+  border-radius: 50%;
+}
+.reportDistribution > div:last-child b {
+  margin-inline-start: auto;
+}
+.reportBar {
+  display: grid;
+  grid-template-columns: 40% 1fr minmax(36px, auto);
+  gap: 12px;
+  align-items: center;
+  min-height: 31px;
+  font-size: 13px;
+}
+.reportBar span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.reportBar progress {
+  display: block;
+  width: 100%;
+  height: 8px;
+  appearance: none;
+  border: 0;
+  border-radius: 8px;
+  background: var(--border);
+  overflow: hidden;
+  accent-color: #4268df;
+}
+.reportBar progress::-webkit-progress-bar {
+  background: var(--border);
+}
+.reportBar progress::-webkit-progress-value {
+  background: #4268df;
+  border-radius: 8px;
+}
+.reportBar progress::-moz-progress-bar {
+  background: #4268df;
+  border-radius: 8px;
+}
+.reportBar b {
+  text-align: end;
+}
+.inventoryReport .workTable {
+  max-height: 420px;
+  overflow: auto;
+}
+.inventoryReport .workTable th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--base);
+}
+.inventoryReport .workTable td button {
+  color: var(--accent);
+  text-align: start;
+}
+@media (max-width: 1100px) {
+  .reportKpis .card {
+    padding: 12px;
+  }
+  .reportKpis span {
+    width: 30px;
+  }
+  .reportCharts {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 780px) {
+  .reportKpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+  .reportActions > div {
+    flex-basis: 100%;
+  }
+  .assetModule .fixedAssetGroup {
+    margin-inline-start: 0;
+  }
+  .assetPager {
+    justify-content: center;
+    gap: 6px;
+  }
+  .assetPager button {
+    padding: 8px;
+  }
+  .assetPager label {
+    gap: 4px;
+  }
+  .assetSelection {
+    top: 56px;
+  }
+}
+@media (max-width: 480px) {
+  .reportKpis span {
+    display: none;
+  }
+  .reportKpis .card {
+    grid-template-columns: 1fr;
+  }
+  .reportDistribution {
+    justify-content: center;
+  }
+  .reportRing {
+    width: 126px;
+  }
+  .assetPager span {
+    margin-left: auto;
+  }
+  .assetPager label:first-child {
+    width: 60%;
+  }
+  .assetPager button {
+    font-size: 12px;
+  }
+  .assetPager label select {
+    padding-right: 19px;
+  }
+}

@@ -549,6 +549,9 @@ def activate(data: Activate, request: Request, db=Depends(control)):
             tid,
         )
     event(db, item.purpose + " completed", tid, item.employee, actor=str(item.employee))
+    # A completed email reset or activation replaces any temporary administrator-issued password.
+    sql(db, "delete from laya_control.password_change_required where identity=:i",
+        i=f"{tid}/{item.employee}")
     t.enter(db, tid)
     user = db.get(Employee, item.employee)
     check(user and enterprise.active(db, user.id), "Account unavailable.", 403)

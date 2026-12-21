@@ -19,6 +19,71 @@ const fields = {
   due: 'Follow-up',
 }
 type Field = keyof typeof fields
+export function AssetPager({
+  count,
+  index,
+  limit,
+  resize,
+  go,
+}: {
+  count: number
+  index: number
+  limit: number
+  resize: (n: number) => void
+  go: (n: number) => void
+}) {
+  const size = limit || Math.max(count, 1)
+  const pages = Math.max(1, Math.ceil(count / size))
+  return (
+    <div className="assetPager">
+      <label>
+        Rows per page{' '}
+        <select
+          value={limit}
+          onChange={(e) => {
+            resize(Number(e.target.value))
+            go(0)
+          }}
+        >
+          {[10, 12, 25, 50, 100, 0].map((n) => (
+            <option key={n} value={n}>
+              {n || 'All'}
+            </option>
+          ))}
+        </select>
+      </label>
+      <span aria-live="polite">
+        {count ? index * size + 1 : 0}–{Math.min((index + 1) * size, count)} of{' '}
+        {count}
+      </span>
+      <button type="button" disabled={!index} onClick={() => go(index - 1)}>
+        Previous
+      </button>
+      <label>
+        Page{' '}
+        <select
+          aria-label="Go to page"
+          value={index}
+          onChange={(e) => go(Number(e.target.value))}
+        >
+          {Array.from({ length: pages }, (_, i) => (
+            <option value={i} key={i}>
+              {i + 1}
+            </option>
+          ))}
+        </select>{' '}
+        of {pages}
+      </label>
+      <button
+        type="button"
+        disabled={index >= pages - 1}
+        onClick={() => go(index + 1)}
+      >
+        Next
+      </button>
+    </div>
+  )
+}
 export function Register({
   rows,
   preset,
@@ -28,6 +93,7 @@ export function Register({
   stages,
   monetary,
   rowActions,
+  bulkActions,
 }: {
   preset?: string
   rows: RecordRow[]
@@ -37,6 +103,7 @@ export function Register({
   stages?: string[]
   monetary: string[]
   rowActions?: (r: RecordRow) => ReactNode
+  bulkActions?: (rows: RecordRow[]) => ReactNode
 }) {
   const [stage, setStage] = useState(
       stages?.includes(preset || '') ? preset || '' : '',
@@ -84,7 +151,8 @@ export function Register({
           { numeric: true },
         ) * (desc ? -1 : 1),
     )
-  const size = 10,
+  const [limit, resize] = useState(10)
+  const size = limit || Math.max(filtered.length, 1),
     last = Math.max(0, Math.ceil(filtered.length / size) - 1),
     index = Math.min(page, last)
   const current = filtered.slice(index * size, index * size + size)
@@ -219,7 +287,7 @@ export function Register({
         <>
           {selected.length > 0 && (
             <div className="filterBar">
-              {selected.length} selected{' '}
+              {selected.length} selected {bulkActions?.(selected)}
               <button
                 onClick={async () => {
                   try {
@@ -303,7 +371,11 @@ export function Register({
                       </button>
                     </th>
                   ))}
-                  {rowActions ? <th className="assetActionsCell">Actions</th> : <th />}
+                  {rowActions ? (
+                    <th className="assetActionsCell">Actions</th>
+                  ) : (
+                    <th />
+                  )}
                 </tr>
               </thead>
               <tbody>
@@ -357,18 +429,28 @@ export function Register({
               </tbody>
             </table>
           </div>
-          <div className="pager">
-            <span>
-              {index * size + 1}–{index * size + current.length} of{' '}
-              {filtered.length}
-            </span>
-            <button disabled={!index} onClick={() => jump(index - 1)}>
-              Previous
-            </button>
-            <button disabled={index === last} onClick={() => jump(index + 1)}>
-              Next
-            </button>
-          </div>
+          {bulkActions ? (
+            <AssetPager
+              count={filtered.length}
+              index={index}
+              limit={limit}
+              resize={resize}
+              go={jump}
+            />
+          ) : (
+            <div className="pager">
+              <span>
+                {index * size + 1}–{index * size + current.length} of{' '}
+                {filtered.length}
+              </span>
+              <button disabled={!index} onClick={() => jump(index - 1)}>
+                Previous
+              </button>
+              <button disabled={index === last} onClick={() => jump(index + 1)}>
+                Next
+              </button>
+            </div>
+          )}
         </>
       )}
     </>

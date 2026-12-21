@@ -35,6 +35,7 @@ import {
 } from 'lucide-react'
 
 export type AssetCapabilities = {
+  fixedGroup?: string
   issue: boolean
   approve: boolean
   settings: boolean
@@ -263,6 +264,7 @@ export function assetMenu(data: Workspace, pages: string[]): MenuGroup[] {
           add('Asset Reports', 'report')
           add('Employee Reports', 'employees')
           add('Stock Reports', 'stock')
+          add('Software Reports', 'softwareReport')
           add('Network Reports', 'networkReport', !!caps.work.monitoring)
           break
         case 'alerts':

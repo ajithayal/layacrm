@@ -179,7 +179,7 @@ const dates =
     ' ',
   )
 const numbers = 'quantity price gst usefulLife residual'.split(' ')
-const fixed = 'tag org total'.split(' ')
+const fixed = 'org total'.split(' ')
 const fields = (list: string) => list.split(' ').filter(Boolean)
 const label = (k: string) =>
   k.startsWith('custom:')
@@ -224,7 +224,10 @@ function initial(
     t = String(a?.type || origin?.asset?.type || 'Laptop')
   const key = row?.assetKey || crypto.randomUUID()
   const group = String(
-    a?.group || origin?.asset?.group || data.company!.display,
+    data.assetWorkspace?.fixedGroup ||
+      a?.group ||
+      origin?.asset?.group ||
+      data.company!.display,
   )
   const bucket = origin?.asset?.live
     ? 'live'
@@ -362,7 +365,13 @@ function Form({
     state: { ...start.state, ...detail?.profile?.facts },
     profile: { ...start.profile, ...detail?.profile },
   }).current
-  const [state, set] = useState<Values>(draft?.state || original.state)
+  const [state, set] = useState<Values>(() => ({
+    ...(draft?.state || original.state),
+    group:
+      data.assetWorkspace?.fixedGroup ||
+      draft?.state?.group ||
+      original.state.group,
+  }))
   const [p, profile] = useState<Profile>(draft?.profile || original.profile)
   const [editing, enable] = useState(
       !item || (!!startEditing && item.actions.includes('Edit')),
@@ -448,10 +457,11 @@ function Form({
     if ((privateKeys.includes(k) || k.startsWith('custom:')) && !can('Notes'))
       return null
     const required =
-      ['title', 'group', 'type', 'quantity', 'stage'].includes(k) ||
+      ['tag', 'title', 'group', 'type', 'quantity', 'stage'].includes(k) ||
       (!item && k === 'condition')
     const disabled =
       fixed.includes(k) ||
+      (k === 'group' && !!data.assetWorkspace?.fixedGroup) ||
       (!!a && ['group', 'type', 'quantity'].includes(k)) ||
       (k === 'source' && !!item) ||
       (!can('Assign') && [...fields(person), ...fields(place)].includes(k))
@@ -568,7 +578,9 @@ function Form({
             min={k === 'quantity' ? 1 : 0}
             step={k === 'quantity' ? 1 : '.01'}
             max={k === 'gst' ? 100 : k === 'quantity' ? 100000 : undefined}
-            maxLength={k === 'title' ? 160 : k === 'group' ? 80 : 180}
+            maxLength={
+              k === 'tag' ? 120 : k === 'title' ? 160 : k === 'group' ? 80 : 180
+            }
             placeholder={
               k === 'title'
                 ? 'e.g. Engineering laptop'
@@ -584,6 +596,11 @@ function Form({
               <option key={x} value={x} />
             ))}
           </datalist>
+        )}
+        {k === 'tag' && item && state.tag !== item.asset?.tag && (
+          <small>
+            The QR link stays the same. Reprint the sticker for the new ID.
+          </small>
         )}
         {errors[k] && <small role="alert">{errors[k]}</small>}
       </label>
@@ -733,6 +750,19 @@ function Form({
   }
   function valid() {
     const e: Values = {}
+    const next = state.tag.trim()
+    if (!next) e.tag = 'Asset ID is required.'
+    else if (next !== state.tag)
+      e.tag = 'Remove spaces at the beginning or end.'
+    else if (
+      data.records.some(
+        (r) =>
+          r.kind === 'IT assets' &&
+          r.id !== item?.id &&
+          String(r.asset?.tag || '').toLowerCase() === next.toLowerCase(),
+      )
+    )
+      e.tag = 'Asset ID already registered.'
     for (const k of [
       'title',
       'group',

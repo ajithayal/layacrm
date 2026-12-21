@@ -590,7 +590,7 @@ def forgot(data: Forgot, request: Request, db=Depends(control)):
         r = org(db, tid)
         emp = sql(
             db,
-            "select id,name,email from laya_shared.employees where tenant_id=:t and email=:e",
+            "select id,name,email from laya_shared.employees where tenant_id=:t and email=:e and archived_at is null",
             t=tid,
             e=data.email.lower(),
         ).first()

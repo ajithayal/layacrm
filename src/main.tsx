@@ -34,7 +34,7 @@ import {
 } from './menuRegistry'
 import { WorkspaceReports } from './WorkspaceReports'
 import { RegisterImport } from './RegisterImport'
-import { UserAccounts } from './UserAccounts'
+import { EmployeePhoto, UserAccounts } from './UserAccounts'
 import { ReviewNotifications } from './ReviewNotifications'
 import { PortalNavigation } from './PortalNavigation'
 import { Mobile } from './Mobile'
@@ -90,6 +90,14 @@ import { PanelLeft, RefreshCw, Bell } from 'lucide-react'
 export type Person = {
   username?: string
   accountVersion?: string
+  staffNumber?: string | null
+  workPhone?: string | null
+  photoId?: string | null
+  canDelete?: boolean
+  deletedAt?: string | null
+  manager?: string | null
+  joined?: string | null
+  employment?: string | null
   active?: boolean
   jobTitle?: string
   designation?: string
@@ -167,6 +175,7 @@ export type Workspace = {
   directory: boolean
   user: Person
   staff: Person[]
+  deletedStaff?: Person[]
   records: Item[]
   stages: Record<string, string[]>
   money: string[]
@@ -1118,10 +1127,10 @@ function Home({
   const list = dashboard ? visible : visible.filter((r) => r.kind === page)
   const employees =
     page === 'Employees'
-      ? staff.filter(
+      ? [...staff, ...(data.deletedStaff || [])].filter(
           (p) =>
             (!branch || p.branch === branch) &&
-            matches(p.name, p.email, p.username || '', p.department, p.team, p.branch, p.role),
+            matches(p.name, p.email, p.username || '', p.workPhone || '', p.staffNumber || '', p.department, p.team, p.branch, p.role),
         )
       : []
   const events =
@@ -1527,7 +1536,7 @@ function Home({
           }))}
         />
         <div className="account">
-          <b>{user.name[0].toUpperCase()}</b>
+          <b><EmployeePhoto person={user} /></b>
           <div>
             {user.name}
             <small>{user.jobTitle || user.role}</small>
@@ -1637,7 +1646,7 @@ function Home({
               aria-label="Profile"
               onClick={() => openPanel(panel === 'profile' ? '' : 'profile')}
             >
-              {user.name[0].toUpperCase()}
+              <EmployeePhoto person={user} />
             </button>
             {panel && (
               <div className="popPanel card">
@@ -1691,6 +1700,8 @@ function Home({
                   <>
                     <strong>{user.name}</strong>
                     <p>{user.email}</p>
+                    {user.staffNumber && <p>Employee number · {user.staffNumber}</p>}
+                    {user.workPhone && <p>Work phone · {user.workPhone}</p>}
                     <p>
                       {user.role} · {user.branch}
                     </p>

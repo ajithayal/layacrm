@@ -2,10 +2,12 @@
 import base64
 import json
 import uuid
+from io import BytesIO
+from PIL import Image, ImageOps
 from datetime import datetime, date, timedelta
 from zoneinfo import ZoneInfo
 from typing import Literal
-from fastapi import Depends, Response
+from fastapi import Depends, Response, HTTPException
 from pydantic import Field
 from .main import app, engine, current, database, log
 from .tenancy import ENABLED, ADMIN, Strict, check, sql
@@ -164,6 +166,9 @@ def save(data:Entry,user=Depends(current),db=Depends(database)):
             check(False,'Invalid attachment.',422)
         check(len(content)<=1048576 and content.startswith(TYPES[data.extension][1])
               and not (k=='Photo' and data.extension=='pdf'),'Use a valid image or PDF up to 1 MB.',422)
+    if k == 'Photo':
+        data.file, data.extension = portrait(data.file), 'jpg'
+        sql(db, "select id from employees where id=:uid for update", uid=user.id)
     if k in SINGLE:
         sql(db,'delete from employee_space where owner=:u and kind=:k',u=user.id,k=k)
     ref=uuid.uuid4()
@@ -175,6 +180,54 @@ def save(data:Entry,user=Depends(current),db=Depends(database)):
     log(db,user,'Added '+k+' '+str(ref))
     db.commit()
     return {'id':ref}
+
+
+def portrait(encoded):
+    """Decode the actual image, bound pixel costs and discard embedded metadata."""
+    try:
+        raw = base64.b64decode(encoded, validate=True)
+        check(len(raw) <= 1024 * 1024, "Choose a photo up to 1 MB.", 422)
+        with Image.open(BytesIO(raw), formats=("JPEG", "PNG")) as image:
+            check(image.width * image.height <= 16000000, "Choose a photo up to 16 megapixels.", 422)
+            image.thumbnail((480, 480))
+            clean = ImageOps.exif_transpose(image).convert("RGBA")
+            canvas = Image.new("RGB", clean.size, "white")
+            canvas.paste(clean, mask=clean.getchannel("A"))
+            result = BytesIO()
+            canvas.save(result, format="JPEG", quality=90)
+            return base64.b64encode(result.getvalue()).decode("ascii")
+    except (OSError, ValueError, SyntaxError, Image.DecompressionBombError) as exc:
+        raise HTTPException(422, "Choose a valid JPG or PNG photo.") from exc
+
+
+def photo_id(db, uid):
+    return sql(db, """select id from employee_space where owner=:uid and kind='Photo'
+        order by created desc, id desc limit 1""", uid=uid).scalar()
+
+
+def replace_photo(db, uid, encoded, previous):
+    # Caller holds the employee lock. A self-service edit must not be overwritten.
+    check(photo_id(db, uid) == previous, "Photo changed. Refresh the list before editing.", 409)
+    photo = portrait(encoded) if encoded else None
+    sql(db, "delete from employee_space where owner=:uid and kind='Photo'", uid=uid)
+    if photo:
+        body = dict(title="Profile photo", extension="jpg", detail="", day="", amount=None, project="")
+        sql(db, """insert into employee_space(id,owner,kind,recipients,published,body,attachment)
+            values(:ref,:uid,'Photo','{}',false,:body,:file)""", uid=uid, ref=uuid.uuid4(),
+            body=delivery.seal(json.dumps(body)), file=delivery.seal(photo))
+
+
+@app.get('/api/v1/employee-photo/{ref}')
+def profile_photo(ref:uuid.UUID, user=Depends(current), db=Depends(database)):
+    check(db.info.get("tenant"), "Photo unavailable.", 404)
+    row = sql(db, """select body,attachment from employee_space
+        where id=:ref and kind='Photo' and (owner=:uid or :admin)""",
+        ref=ref, uid=user.id, admin=user.role == ADMIN).first()
+    check(row and row.attachment, "Photo unavailable.", 404)
+    ext = json.loads(delivery.unseal(row.body))["extension"]
+    check(ext in ("jpg", "png"), "Photo unavailable.", 404)
+    return Response(base64.b64decode(delivery.unseal(row.attachment)), media_type=TYPES[ext][0],
+        headers={"Cache-Control":"private, no-store", "X-Content-Type-Options":"nosniff"})
 
 
 @app.get('/api/v1/mobile/manage/space/{ref}')
@@ -193,6 +246,7 @@ def download(ref:uuid.UUID,user=Depends(current),db=Depends(database)):
 @app.delete('/api/v1/mobile/manage/space/{ref}')
 def remove(ref:uuid.UUID,user=Depends(current),db=Depends(database)):
     access(db,user)
+    sql(db, "select id from employees where id=:uid for update", uid=user.id)
     row=sql(db,"delete from employee_space where id=:ref and owner=:u and kind not in ('Project','Assignment','Progress') returning kind",ref=ref,u=user.id).first()
     check(row,'Entry not found.',404)
     log(db,user,'Removed '+row.kind+' '+str(ref))

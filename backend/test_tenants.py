@@ -200,6 +200,84 @@ class Tenants(unittest.TestCase):
         self.assertEqual(call(employee,"workspace")["user"]["id"],staff["id"])
         call(client(),"company-login",dict(login,email=info["email"],password=changed))
         self.assertNotIn(temp,json.dumps(call(admin_one,"workspace")))
+
+        # Exercise the same profile, reset and recovery API as the administrator directory.
+        from io import BytesIO
+        from PIL import Image
+        from unittest.mock import patch
+        def change(expected=200, **values):
+            params = dict(update, version=staff_entry()["accountVersion"], **values)
+            return call(admin_one, "employees", params, expected, "PUT")
+        owner = next(p for p in call(admin_one, "workspace")["staff"] if p["role"] == m.tenancy.ADMIN)
+        for protected in (owner, next(p for p in call(admin_one, "workspace")["staff"] if p["role"] == "MD")):
+            self.assertFalse(protected["canDelete"])
+            call(admin_one,"employees",dict(update,id=protected["id"],version=protected["accountVersion"],
+                                            action="delete"),403,"PUT")
+        change(422,info=dict(info,photo=base64.b64encode(b"invalid").decode()))
+        image=BytesIO()
+        Image.new("RGB",(20,20),"blue").save(image,"PNG")
+        profile=dict(info,staffNumber="QA-09",workPhone="+91 12345 67890")
+        change(info=dict(profile,photo=base64.b64encode(image.getvalue()).decode()))
+        photo=staff_entry()["photoId"]
+        path="employee-photo/"+photo
+        self.assertEqual(call(employee,"workspace")["user"]["staffNumber"],profile["staffNumber"])
+        for viewer in (admin_one,employee):
+            image_response=viewer.get("/api/v1/"+path)
+            self.assertEqual(image_response.status_code,200)
+            self.assertEqual(Image.open(BytesIO(image_response.content)).format,"JPEG")
+        for outsider in (owners[1],a):
+            call(outsider,path,code=404)
+        change(409,info=dict(profile,photo=""))
+        change(info=dict(profile,photo="",photoId=photo))
+        call(employee,path,code=404)
+        with patch.object(m.tenancy.delivery,"enabled",return_value=False):
+            change(409,action="email")
+        with patch.object(m.tenancy.delivery,"enabled",return_value=True):
+            change(action="email")
+        with m.engine.connect() as c:
+            queued=c.scalar(text("select payload from laya_control.outbox where kind='Reset' and state='Queued'"))
+        message=json.loads(m.tenancy.delivery.unseal(queued))
+        self.assertEqual(message["to"],info["email"])
+        token=message["link"].split("#reset/")[1]
+        reset_client=client()
+        self.assertEqual(call(reset_client,"activation/validate",dict(token=token))["purpose"],"Reset")
+        new_secret=secrets.token_urlsafe(24)
+        call(reset_client,"activation/activate",dict(token=token,code="one",password=new_secret,
+                                                     confirm=new_secret,accept=True))
+        call(reset_client,"activation/validate",dict(token=token),410)
+        call(employee,"workspace",code=401)
+        self.assertTrue(call(employee,"company-login",dict(login,password=new_secret))["ok"])
+        change(newPassword=secrets.token_urlsafe(24),passwordMode="temporary")
+        permanent=secrets.token_urlsafe(24)
+        self.assertFalse(change(newPassword=permanent,passwordMode="permanent")["temporary"])
+        login["password"]=permanent
+        self.assertTrue(call(employee,"company-login",login)["ok"])
+        change(action="delete")
+        call(employee,"workspace",code=401)
+        call(client(),"company-login",login,403)
+        workspace=call(admin_one,"workspace")
+        self.assertFalse(any(p["id"]==staff["id"] for p in workspace["staff"]))
+        deleted=workspace["deletedStaff"][0]
+        self.assertFalse(deleted["active"])
+        self.assertEqual(deleted["id"],staff["id"])
+        restore=dict(update,version=deleted["accountVersion"],action="restore")
+        call(admin_one,"employees",dict(restore, action="delete"),409,"PUT")
+        call(a,"employees",restore,403,"PUT")
+        call(admin_one,"employees",restore,method="PUT")
+        self.assertEqual(staff_entry()["workPhone"],profile["workPhone"])
+        self.assertTrue(call(employee,"company-login",login)["ok"])
+        self.assertEqual(call(employee,"workspace")["user"]["id"],staff["id"])
+        # Existing suspension must survive archival and restoration, even via other access editors.
+        assignment=dict(role="Team Member",unit=["HQ","Sales","General"],employment="Employee",active=False)
+        assignment_path="organization/"+str(staff["id"])
+        call(a,assignment_path,assignment,method="PUT")
+        self.assertFalse(staff_entry()["active"])
+        change(action="delete")
+        call(a,assignment_path,dict(assignment,active=True),409,"PUT")
+        archived=call(admin_one,"workspace")["deletedStaff"][0]
+        call(admin_one,"employees",dict(restore,version=archived["accountVersion"]),method="PUT")
+        self.assertFalse(staff_entry()["active"])
+        call(client(),"company-login",login,403)
         self.assertEqual(call(b,"workspace")["user"]["email"],md["email"])
         call(admin,"platform/status/one",dict(status="Suspended"))
         call(a,"workspace",code=401)

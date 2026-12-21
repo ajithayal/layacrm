@@ -145,6 +145,8 @@ def current(request: Request, db=Depends(database)):
     if not enterprise.active(db,login.employee):
         raise HTTPException(401,"Account suspended.")
     person=db.get(Employee, login.employee)
+    if request.method == "GET" and re.fullmatch(r"/api/v1/employee-photo/[0-9a-f-]{36}",request.url.path):
+        return person  # The photo endpoint checks ownership and company administration.
     if person.role==asset_profiles.ADMIN:
         path=request.url.path
         # The shared archive handlers also check the record kind and licensed actions.
@@ -350,12 +352,21 @@ def workspace(user=Depends(current),db=Depends(database)):
             and tenancy.sql(db, "select 1 from mobile_grants where employee=:u and state='Active'", u=user.id).scalar()
         )
         result["company"]=tenancy.public_brand(p)
+        result["user"].update(user_accounts.own_profile(db, user.id))
+        if user.role != tenancy.ADMIN:
+            archived = set(tenancy.sql(db, "select id from employees where archived_at is not null").scalars())
+            result["staff"] = [entry for entry in result["staff"] if entry["id"] not in archived]
         result["user"]["designation"] = people_settings.designation_name(db.info["company"], user.id)
     if user.role in ("MD",tenancy.ADMIN):
         result.update(roles=roles,departments=access.department_names(db),audit=[{"name":e.name,"action":a.action,"at":a.at}
             for a,e in db.execute(select(Audit,Employee).join(Employee).order_by(Audit.id.desc()).limit(100))])
     if user.role==tenancy.ADMIN:
-        result["staff"]=user_accounts.directory(db) if db.info.get("tenant") else [profile(e) for e in db.scalars(select(Employee))]
+        if db.info.get("tenant"):
+            directory = user_accounts.directory(db)
+            result["staff"] = [p for p in directory if not p["deletedAt"]]
+            result["deletedStaff"] = [p for p in directory if p["deletedAt"]]
+        else:
+            result["staff"] = [profile(e) for e in db.scalars(select(Employee))]
         result["audit"]=[]
     if db.info.get("tenant") and user.role in ("MD",tenancy.ADMIN):
         result["roles"]=[*roles,*registers.PORTALS]
@@ -371,6 +382,8 @@ def portal_status(uid:int,data:PortalStatus,user=Depends(current),db=Depends(dat
     enterprise.check(user.role=="MD" and db.info.get("tenant"))
     target=db.get(Employee,uid)
     enterprise.check(target and (target.role in registers.PORTALS or target.role=="Asset Manager"))
+    enterprise.serialize_directory(db)
+    user_accounts.require_current_employee(db, uid)
     m=db.get(enterprise.Membership,uid) or enterprise.Membership(employee=uid)
     m.active=data.active
     db.add(m)

@@ -19,12 +19,15 @@
 }
 .userAccounts .accountButtons {
   justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 6px;
 }
 .userAccounts .accountButtons button {
   display: inline-flex;
   gap: 6px;
   align-items: center;
-  font-size: 13px;
+  padding-inline: 8px;
+  font-size: 12px;
   white-space: nowrap;
 }
 .userAccounts {
@@ -44,20 +47,144 @@
   width: 25%;
 }
 .userAccounts .directory th:last-child {
-  width: 284px;
+  width: 328px;
 }
 .userAccounts .initial {
   flex-shrink: 0;
 }
 .userAccounts [role='status'],
 .accountDialog [role='alert'] {
+  scroll-margin-top: 85px;
   background: var(--wash);
   padding: 10px 12px;
   border-radius: 7px;
 }
 .userAccounts .accountDialog {
   background: var(--sheet);
+  overscroll-behavior: contain;
   color: var(--ink);
+}
+.userAccounts .employeeFilter,
+.accountDialog .photoActions,
+.userAccounts .accountIdentity {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.userAccounts .employeeFilter {
+  background: var(--base);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 3px;
+  gap: 3px;
+  flex-wrap: wrap;
+}
+.userAccounts .employeeFilter button {
+  padding: 7px 10px;
+  color: var(--muted);
+  font-size: 13px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+}
+.userAccounts .employeeFilter button[aria-pressed='true'] {
+  color: var(--ink);
+  background: var(--sheet);
+  box-shadow: 0 1px 4px #17234014;
+  border-color: var(--border);
+  font-weight: 600;
+}
+.employeeFilter span,
+.employeeRole {
+  background: var(--wash);
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 6px;
+  border-radius: 5px;
+  display: inline-block;
+}
+.employeeFilter span {
+  margin-left: 3px;
+}
+.userAccounts .personCell > span:last-child {
+  min-width: 0;
+}
+.userAccounts .accountButtons .deleteEmployee {
+  color: #c53228;
+}
+.dark .userAccounts .accountButtons .deleteEmployee {
+  color: #ff928b;
+}
+.employeePortrait {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  border-radius: inherit;
+  min-width: 0;
+  min-height: 0;
+}
+.initial:has(.employeePortrait),
+.account b:has(.employeePortrait),
+.avatar:has(.employeePortrait) {
+  overflow: hidden;
+  grid-template-columns: 100%;
+  grid-template-rows: 100%;
+}
+.userAccounts .accountDialog.profileEdit {
+  width: min(620px, 94vw);
+}
+.userAccounts .accountDialog header {
+  position: static;
+  justify-content: space-between;
+  min-height: 0;
+  height: auto;
+  padding: 0;
+  box-shadow: none;
+  border: 0;
+  background: none;
+  gap: 10px;
+}
+.accountDialog .initial {
+  width: 48px;
+  height: 48px;
+  font-size: 20px;
+}
+.profileEdit .initial {
+  width: 72px;
+  height: 72px;
+  font-size: 26px;
+}
+.accountDialog .photoActions {
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 6px 0;
+}
+.accountDialog .photoActions button {
+  font-size: 12px;
+  padding: 6px 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.accountDialog .photoActions [hidden] {
+  display: none;
+}
+.accountDialog .profileFields,
+.accountDialog .passwordFields {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.accountDialog .profileFields {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.accountDialog .accountUnit {
+  align-self: center;
+  overflow-wrap: anywhere;
+}
+.accountDialog .accountIdentity > div {
+  min-width: 0;
 }
 .accountDialog form,
 .accountDialog label {
@@ -68,10 +195,12 @@
 .accountDialog form {
   grid-template-columns: minmax(0, 1fr);
 }
-.accountDialog label {
+.userAccounts .accountDialog label {
+  margin: 0;
   gap: 6px;
 }
-.accountDialog input {
+.userAccounts .accountDialog :is(input, select) {
+  margin: 0;
   width: 100%;
   min-width: 0;
 }
@@ -95,7 +224,7 @@
   margin: 0;
   background: none;
 }
-@container directory (max-width: 1000px) {
+@container directory (max-width: 990px) {
   .userAccounts .directory th:last-child {
     width: 170px;
   }
@@ -140,6 +269,27 @@
   }
   .userAccounts .accountButtons {
     flex-flow: row wrap;
+  }
+}
+@media (max-width: 560px) {
+  .accountDialog .profileFields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .userAccounts .accountDialog h2 {
+    font-size: 18px;
+  }
+  .userAccounts .accountDialog .initial {
+    width: 44px;
+    height: 44px;
+    font-size: 16px;
+  }
+  .userAccounts .accountDialog .accountIdentity {
+    align-items: flex-start;
+    padding: 10px;
+  }
+  .userAccounts .accountDialog footer {
+    gap: 6px;
+    flex-wrap: wrap;
   }
 }
 @media (max-width: 800px) {

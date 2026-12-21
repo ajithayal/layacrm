@@ -415,7 +415,7 @@ def company_login(data:CompanyIdentity,request:Request,response:Response,db=Depe
     tid=tenant(db,data.workspace)
     check(tid,"Workspace unavailable or suspended. Contact your administrator.")
     saas.licensed(db,tid,True)
-    person=sql(db,"""select e.id,e.password from laya_shared.employees e where e.tenant_id=:t and
+    person=sql(db,"""select e.id,e.password from laya_shared.employees e where e.tenant_id=:t and e.archived_at is null and
         (e.email=:e or (:isname and lower(e.login_alias)=:e) or (:isname and e.id=(select admin_id from laya_shared.company_info where tenant_id=:t and revision=1
          and lower(settings->'profile'->>'username')=:e))) for update of e""",t=tid,e=data.email.lower(),isname="@" not in data.email).first()
     saas.authenticate(db,str(tid)+'/'+(str(person.id) if person else 'unknown'),matches(person,data),data.otp,tid)

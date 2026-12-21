@@ -136,6 +136,9 @@ def serialize_directory(db):
 def assign(uid:int,data:Assignment,user=Depends(current),db=Depends(database)):
     check(user.role=="MD" and uid!=user.id,"Only another MD may change access.")
     serialize_directory(db)
+    if db.info.get("tenant"):
+        from .user_accounts import require_current_employee
+        require_current_employee(db, uid)
     e=db.get(Employee,uid)
     check(uid!=db.scalar(select(Employee.id).where(Employee.role=="MD").order_by(Employee.id).limit(1)),"Primary MD is protected.")
     check(e and e.role in roles and data.role in roles and data.unit in units(db),"Invalid account, role or team.",422)

@@ -737,6 +737,7 @@ export function Activate({
   done: (code: string) => void
   back: () => void
 }) {
+  const [resetLink] = useState(() => /^#reset(\/|$)/.test(location.hash))
   const [token, set] = useState(() => location.hash.split('/')[1] || ''),
     [info, load] = useState<Row>(),
     [err, fail] = useState(''),
@@ -745,6 +746,7 @@ export function Activate({
   useEffect(() => {
     history.replaceState(null, '', location.pathname + location.search)
   }, [])
+  const resetting = info ? info.purpose === 'Reset' : resetLink
   return (
     <div className="portal entry">
       <section className="signColumn">
@@ -753,17 +755,15 @@ export function Activate({
           <DisplayTools />
         </div>
         <div className="signin">
-          <h1>
-            {info?.purpose === 'Reset'
-              ? 'Reset password'
-              : 'Activate organization'}
-          </h1>
+          <h1>{resetting ? 'Reset password' : 'Activate organization'}</h1>
           {info ? (
             <p>
               {info.name} · {info.code}
               <br />
               {info.admin} · {info.email}
             </p>
+          ) : resetting ? (
+            <p>Verify the single-use key in your reset email. It expires after 30 minutes.</p>
           ) : (
             <p>Use the single-use key from your organization email.</p>
           )}
@@ -795,7 +795,7 @@ export function Activate({
             }}
           >
             <label>
-              Activation or reset key
+              {resetting ? 'Password reset key' : 'Activation or reset key'}
               <input
                 required
                 type="password"

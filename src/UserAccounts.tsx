@@ -238,6 +238,11 @@ function AccountDialog({
   const profile = action === 'profile'
   const reset = action === 'password'
   const byMail = reset && mode === 'email'
+  const emailBlock = person.active === false
+    ? 'Email reset is unavailable while this account is suspended.'
+    : person.email.toLowerCase().endsWith('.invalid')
+      ? 'To send a reset link, add a working email address in Edit info.'
+      : ''
   const submitLabel = profile
     ? 'Save changes'
     : action === 'delete'
@@ -520,8 +525,11 @@ function AccountDialog({
                 >
                   <option value="temporary">Set temporary password</option>
                   <option value="permanent">Set permanent password</option>
-                  <option value="email">Email reset link</option>
+                  <option value="email" disabled={!!emailBlock}>
+                    Email reset link
+                  </option>
                 </select>
+                {emailBlock && <small>{emailBlock}</small>}
               </label>
             )}
             <small>

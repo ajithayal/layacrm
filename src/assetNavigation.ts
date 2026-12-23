@@ -92,7 +92,9 @@ export const assetMain = [
   ['settings', 'Settings', Settings],
 ] as const
 export const assetIcon = (id: string) =>
-  assetMain.find(([key]) => key === id)?.[2] || Activity
+  id === 'archive'
+    ? Archive
+    : assetMain.find(([key]) => key === id)?.[2] || Activity
 export const personalSections = [
   'Overview',
   'My Assigned Assets',
@@ -125,7 +127,7 @@ export function assetMenu(data: Workspace, pages: string[]): MenuGroup[] {
     permitted && pages.includes(target)
       ? [{ label, id: 'it/' + key + '/' + slug(label), route: [target, view] }]
       : []
-  return assetMain
+  const original = assetMain
     .map(([id, name]) => {
       const items: MenuItem[] = []
       const add = (label: string, view: string, ok = true, target = it) =>
@@ -182,6 +184,7 @@ export function assetMenu(data: Workspace, pages: string[]): MenuGroup[] {
           add('Transfer & Return', 'transfer', !!has('Assign') && !!has('Edit'))
           break
         case 'service':
+          add('Internal repairs', 'directRepairs', caps.issue && caps.notes)
           shared('Tickets', 'All Tickets')
           shared('Support queue', 'Support queue')
           shared('Service visits')
@@ -293,6 +296,56 @@ export function assetMenu(data: Workspace, pages: string[]): MenuGroup[] {
           shared('Role management', 'Roles & Permissions')
           break
       }
+      return {
+        id,
+        name,
+        items: items.map((item) =>
+          item.id === 'it/alerts/monitoring'
+            ? { ...item, label: 'Monitoring alerts' }
+            : item,
+        ),
+      }
+    })
+    .filter((g) => g.items.length)
+  const sections = [
+    [
+      'Overview',
+      'dashboard',
+      'sites',
+      'network',
+      'floor',
+      'rack',
+      'ipam',
+      'alerts',
+    ],
+    [
+      'All Assets',
+      'inventory',
+      'stock',
+      'licenses',
+      'warranty',
+      'exchange',
+      'consumables',
+    ],
+    ['Categories & Forms', 'settings'],
+    ['Requests & Approvals', 'requests', 'approvals', 'mine'],
+    ['Repairs', 'service', 'rma', 'knowledge'],
+    ['Issue & Return', 'issue', 'rental', 'custody'],
+    ['Labels', 'qr', 'integrations'],
+    ['Reports', 'reports', 'audits', 'vendors', 'purchase', 'contracts'],
+    ['Deleted Assets', 'archive'],
+  ]
+  // Keep stable leaf routes. Only regroup their parent links.
+  return sections
+    .map(([name, id, ...others]) => {
+      const items =
+        id === 'archive'
+          ? original
+              .flatMap((g) => g.items)
+              .filter((i) => i.route?.[1] === 'assetArchive')
+          : [id, ...others]
+              .flatMap((k) => original.find((g) => g.id === k)?.items || [])
+              .filter((i) => i.route?.[1] !== 'assetArchive')
       return { id, name, items }
     })
     .filter((g) => g.items.length)

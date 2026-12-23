@@ -196,6 +196,9 @@ def save(db, user, rid, entry, device, put):
         422,
     )
     if kind == "reservation":
+        from .handover import reservation
+        before=reservation(db,rid)
+        check(not (before.get("request") and before["state"]=="Reserved"),"Release this reservation from Issue & Return.",409)
         check(
             record.stage == "In stock"
             and access.allowed(db, user, KIND, "Assign", owner),

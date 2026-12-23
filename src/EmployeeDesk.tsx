@@ -323,7 +323,11 @@ export function EmployeeDesk({
                 const close = () => choose(undefined)
                 const saved = (id: string) => {
                   close()
-                  tell('Submitted for review ' + id)
+                  tell(
+                    (active === 'Repair' || active === 'Raise support ticket'
+                      ? 'Sent to Internal IT · '
+                      : 'Submitted for review · ') + id,
+                  )
                 }
                 return (
                   <article key={String(r.id)} className="deviceCard">
@@ -461,7 +465,9 @@ export function EmployeeDesk({
                             />
                           </label>
                           <button className="primary" disabled={busy}>
-                            Submit for review
+                            {active === 'Repair'
+                              ? 'Send to Internal IT'
+                              : 'Submit for review'}
                           </button>
                         </form>
                       )
@@ -533,7 +539,11 @@ export function EmployeeDesk({
                       : null,
                   asset: assetRequired ? Number(fields.get('asset')) : null,
                 })
-                tell('Submitted for review · ' + result.reference)
+                tell(
+                  (label === 'Asset Repair Request'
+                    ? 'Sent to Internal IT · '
+                    : 'Submitted for review · ') + result.reference,
+                )
               }
               form.reset()
             } catch (e) {
@@ -564,8 +574,10 @@ export function EmployeeDesk({
           ) : (
             <>
               <p>
-                Track the decision under My Requests. Keep passwords and bank
-                details out of your message.
+                {label === 'Asset Repair Request'
+                  ? 'This repair goes directly to Internal IT.'
+                  : 'Track the decision under My Requests.'}{' '}
+                Keep passwords and bank details out of your message.
               </p>
               {label === 'Request New Asset' && <ReviewRoute />}
               {assetRequired && (
@@ -591,7 +603,11 @@ export function EmployeeDesk({
             className="primary"
             disabled={busy || (assetRequired && !rows.length)}
           >
-            {mode === 'password' ? 'Change password' : 'Submit for review'}
+            {mode === 'password'
+              ? 'Change password'
+              : label === 'Asset Repair Request'
+                ? 'Send to Internal IT'
+                : 'Submit for review'}
           </button>
         </form>
       )}

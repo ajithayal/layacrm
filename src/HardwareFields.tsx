@@ -5,6 +5,7 @@ import './hardware.css'
 
 export type Row = Record<string, any>
 export type Catalog = {
+  draft?: Row
   config: Row
   fields: Record<string, string[]>
   roles: string[]

@@ -239,7 +239,14 @@ def schema(db):
     return read(db, "hardware/config") or defaults()
 
 
-def applicable(cfg, category, sub="", part="", role=None):
+def credential_field(key, label):
+    return re.search(
+        r"password|passphrase|secret|token|(?:private|api|access|ssh|encryption)[ _-]*key",
+        key + " " + label, re.I,
+    )
+
+
+def applicable(cfg, category, sub="", part="", role=None, include_retired=False):
     result = {}
     for row in sorted(
         cfg["fields"],
@@ -254,7 +261,7 @@ def applicable(cfg, category, sub="", part="", role=None):
     return {
         k: v
         for k, v in result.items()
-        if v["active"] and (not role or not v["roles"] or role in v["roles"])
+        if (v["active"] or include_retired) and (not role or not v["roles"] or role in v["roles"])
     }
 
 
@@ -384,7 +391,7 @@ def validate_config(cfg, old):
         scope = (key, f["category"], f["sub"], f["part"])
         check(
             key not in ("constructor", "prototype")
-            and not re.search("password|secret|token", key, re.I)
+            and not credential_field(key, f["label"])
             and scope not in seen
             and f["kind"] in CAT["kinds"],
             "Invalid or duplicate field " + key,
@@ -480,6 +487,7 @@ def configuration(user=Depends(current), db=Depends(database)):
     cfg = schema(db)
     return dict(
         config=cfg,
+        draft=read(db,f"forms/draft/{user.id}"),
         defaults=defaults(),
         fields=CAT["fields"],
         kinds=CAT["kinds"],
@@ -494,6 +502,8 @@ def configuration(user=Depends(current), db=Depends(database)):
 def configure(data: Schema, user=Depends(current), db=Depends(database)):
     guard(db, user, "Edit")
     saas.lock(db, db.info["tenant"])
+    from .asset_flow import change
+    change(db,user,"publish")
     prior = schema(db)
     check(
         prior["version"] == data.version,
@@ -508,6 +518,9 @@ def configure(data: Schema, user=Depends(current), db=Depends(database)):
         sql(db, "update asset_components set serial_key=null")
         for row in rows:
             set_serial(db, row.id, row.details, cfg)
+    draft=read(db,f"forms/draft/{user.id}")
+    if draft and draft["field"] in cfg["fields"]:
+        sql(db,"delete from asset_store where key=:k",k=f"forms/draft/{user.id}")
     store(db, user, "hardware/config", cfg)
     store(db, user, "hardware/schema/" + str(data.version), cfg)
     ap.enforce_storage(db)
@@ -558,6 +571,15 @@ def detail(db, user, rid, cat):
     cfg = schema(db)
     data = attributes(db, rid)
     sub = data["sub"]
+    historic = applicable(cfg, cat, sub, "", user.role, include_retired=True)
+    data["retired"] = [
+        {"label": f["label"], "value": data["values"][key]}
+        for key, f in historic.items()
+        if not f["active"] and f.get("details", True)
+        and data["values"].get(key)
+        and not data["values"][key].startswith("data:")
+        and not f.get("rules")
+    ]
     data["values"] = filtered(cfg, user, cat, sub, "", data["values"])
     data["parts"] = parts(db, rid)
     for part in data["parts"]:

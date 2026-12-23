@@ -147,6 +147,10 @@ def current(request: Request, db=Depends(database)):
     person=db.get(Employee, login.employee)
     if request.method == "GET" and re.fullmatch(r"/api/v1/employee-photo/[0-9a-f-]{36}",request.url.path):
         return person  # The photo endpoint checks ownership and company administration.
+    if db.info.get("tenant") and request.url.path in ("/api/v1/work-mail","/api/v1/work-mail/connect","/api/v1/work-mail/complete"):
+        return person
+    if person.role==tenancy.ADMIN and request.url.path in ("/api/v1/governance","/api/v1/governance/provider","/api/v1/governance/retry","/api/v1/governance/service"):
+        return person
     if person.role==asset_profiles.ADMIN:
         path=request.url.path
         # The shared archive handlers also check the record kind and licensed actions.
@@ -340,6 +344,8 @@ def workspace(user=Depends(current),db=Depends(database)):
         result["selfService"]=tenancy.mobile.personal_access(db,user)
         result["supportAgent"]=tenancy.mobile.technician(db,user)
         result["personalAssets"]=bool(result["selfService"] and "IT assets" in db.info["enabled"] and "View" not in db.info["license"]["restrictions"] and tenancy.sql(db,"select 1 from mobile_grants where employee=:u and state='Active'",u=user.id).scalar())
+        from . import asset_flow
+        result["onboarding"]=bool(result["personalAssets"] and asset_flow.role(db,user) and asset_flow.policy(db).onboarding)
         result["attendancePolicy"]=tenancy.mobile.policy_manager(db,user)
         if result["employeePortalOnly"]:
             grant = tenancy.sql(db, "select features, permission_minutes from mobile_grants where employee=:u and state='Active'", u=user.id).first()
@@ -524,7 +530,7 @@ from . import enterprise, commercial, access, tenancy, operations
 if tenancy.ENABLED:
     assets.migrate(engine)
     asset_profiles.migrate(engine)
-    from . import hardware, hardware_books
+    from . import hardware, hardware_books, asset_flow, business_mail
     asset_profiles.connect()
     from . import handover
 from . import record_import, menu_shortcuts, people_settings, employee_leave, employee_space, team_activity

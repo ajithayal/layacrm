@@ -635,6 +635,64 @@ function Settings({ view }: Props) {
     </section>
   )
 }
+function ReturnStock({ rows, refresh }: Pick<Props, 'rows' | 'refresh'>) {
+  const [msg, say] = useState(''),
+    [busy, lock] = useState(false)
+  return (
+    <div className="flow">
+      <form
+        onSubmit={async (e) => {
+          e.preventDefault()
+          const form = e.currentTarget
+          const f = new FormData(form)
+          const item = rows.find((r) => r.id === Number(f.get('returnId')))
+          if (!item) return
+          lock(true)
+          try {
+            await api('assets/' + item.id + '/return', {
+              version: item.version,
+              condition: f.get('condition'),
+            })
+            form.reset()
+            await refresh()
+            say('Returned to stock.')
+          } catch (e) {
+            say((e as Error).message)
+          } finally {
+            lock(false)
+          }
+        }}
+      >
+        <label>
+          Assigned device
+          <select required name="returnId">
+            <option value="">Choose device</option>
+            {rows
+              .filter(
+                (r) =>
+                  r.stage === 'Assigned' &&
+                  r.actions.includes('Assign') &&
+                  r.actions.includes('Edit'),
+              )
+              .map((r) => (
+                <option key={r.id} value={r.id}>
+                  {r.asset?.tag} · {r.title}
+                </option>
+              ))}
+          </select>
+        </label>
+        <label>
+          Return condition
+          <input required minLength={2} maxLength={150} name="condition" />
+        </label>
+        <button className="primary" disabled={busy}>
+          Return to stock
+        </button>
+        {msg && <p role="status">{msg}</p>}
+      </form>
+    </div>
+  )
+}
 export function AssetWork(props: Props) {
   const { view, rows, open, refresh } = props
   const [group, set] = useState('')
@@ -840,6 +898,9 @@ export function AssetWork(props: Props) {
           Open a device to transfer it, or edit its status to return it to
           stock.
         </p>
+      )}
+      {view === 'transfer' && props.data.assetWorkspace?.issue && (
+        <ReturnStock rows={selected} refresh={refresh} />
       )}
       {view === 'expiring' && <p>Coverage ending within 30 days</p>}
       <Table

@@ -220,6 +220,18 @@ export function HardwareHub({
     [column, filter] = useState(''),
     [nonce, reload] = useState(0)
   useEffect(() => {
+    if (!['partReports', 'parts'].includes(view)) return
+    const recheck = () => {
+      if (!document.hidden) reload((n) => n + 1)
+    }
+    window.addEventListener('focus', recheck)
+    document.addEventListener('visibilitychange', recheck)
+    return () => {
+      window.removeEventListener('focus', recheck)
+      document.removeEventListener('visibilitychange', recheck)
+    }
+  }, [view])
+  useEffect(() => {
     if (view === 'partSettings') return
     const ac = new AbortController()
     load(undefined)

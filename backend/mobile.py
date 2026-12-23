@@ -851,10 +851,15 @@ def service_request(data: ServiceRequest, user=Depends(current), db=Depends(data
         check(any(item["id"] == data.asset for item in personal_assets(user, db)),
               "Select an asset currently assigned to you.", 422)
         summary = f"Asset #{data.asset} · {summary}"
+    direct=data.kind=="Asset Repair Request" or (data.kind=="IT Support" and data.asset is not None)
+    if direct:
+        details.update(direct=True,category="Asset repair",priority=data.priority,subject=data.subject.strip() or "Asset repair",version=0)
     ref = uuid.uuid4()
     sql(db, """insert into mobile_reports(employee,id,kind,summary,details)
             values(:employee,:ref,:kind,:summary,cast(:details as jsonb))""",
-        employee=user.id, ref=ref, kind=data.kind, summary=summary,details=json.dumps(details))
+        employee=user.id, ref=ref, kind="IT Support" if direct else data.kind, summary=summary,details=json.dumps(details))
+    if direct:
+        sql(db,"update mobile_reports set status='Approved' where id=:id",id=ref)
     if data.asset:
         from .asset_profiles import event
         event(db,user,data.asset,data.kind,str(ref))
@@ -912,7 +917,7 @@ class TicketUpdate(Strict):
     message: str = Field(min_length=1, max_length=2000)
 
 
-def ticket_event(db, user, data, internal):
+def ticket_event(db, user, data, internal, asset_agent=False):
     check(not {"Edit","View"}.intersection(db.info["license"]["restrictions"]))
     message = data.message.strip()
     check(message, "Enter a message.", 422)
@@ -922,7 +927,7 @@ def ticket_event(db, user, data, internal):
     check(row and row.kind in SUPPORT and (not internal or row.employee != user.id))
     detail = dict(row.details)
     check(detail.get("version",0)==data.version, "Ticket changed. Refresh and retry.",409)
-    if internal and user.role!=ADMIN:
+    if internal and user.role!=ADMIN and not asset_agent:
         check(detail.get("technician")==user.id and row.kind in SUPPORT[:2]
               and row.status=="Approved" and db.get(Employee,row.employee).branch==user.branch and technician(db,user))
     status = detail.get("state",row.status)

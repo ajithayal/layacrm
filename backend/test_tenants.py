@@ -74,6 +74,27 @@ class Tenants(unittest.TestCase):
             owner=call(d,"workspace")["user"]["id"]
             call(d,"records",dict(kind="Tasks",title="private-"+k,owner=owner,stage="Open"))
         a,b=directors
+        # Policy, sender credentials and preferences are tenant-local and independent.
+        prefs=call(owners[0],"governance")["policy"]
+        self.assertFalse(prefs["purge"])
+        call(a,"governance",code=403)
+        call(a,"governance/service",dict(connect=True),403)
+        call(owners[0],"governance/service",dict(connect=True),409)
+        call(owners[0],"governance",dict(prefs,onboarding=True),method="PUT")
+        call(owners[0],"governance",prefs,409,"PUT")
+        self.assertFalse(call(owners[1],"governance")["policy"]["onboarding"])
+        call(a,"work-mail",dict(action="preferences",notifications=False))
+        self.assertFalse(call(a,"work-mail")["profile"]["notifications"])
+        self.assertTrue(call(b,"work-mail")["profile"]["notifications"])
+        call(a,"work-mail",dict(action="simulate",email=md["email"],provider="Gmail"),403)
+        call(a,"work-mail/connect",dict(email=md["email"],provider="Gmail"),403)
+        self.assertNotIn("email",call(a,"work-mail")["profile"])
+        self.assertEqual(call(a,"workspace")["user"]["email"],md["email"])
+        self.assertEqual(call(owners[1],"governance")["mail"],[])
+        from . import hardware
+        self.assertTrue(hardware.credential_field("private_key","Private key"))
+        self.assertTrue(hardware.credential_field("custom","API Key"))
+        self.assertFalse(hardware.credential_field("vlan","Network VLAN"))
         record=call(a,"workspace")["records"][0]
         self.assertEqual(len(call(b,"workspace")["records"]),1)
         self.assertNotIn("private-one",b.get("/api/v1/export/Tasks").text)

@@ -39,8 +39,8 @@ def queue(user=Depends(current), db=Depends(database)):
         for r in sql(
             db,
             """
-        select r.id,r.summary,r.at,e.name,e.branch,r.status,r.details->>'tag' as tag
-        from mobile_reports r join employees e on r.employee=e.id
+        select r.id,r.summary,r.at,e.name,e.branch,r.status,r.details->>'tag' as tag,r.details->>'category' as category,requester.name as requester,r.details->'reserved' as reserved
+        from mobile_reports r join employees e on r.employee=e.id left join employees requester on requester.id::text=r.details->>'requester'
         where r.kind='Request New Asset' and r.status in ('Approved','Issued','Acknowledged')
         and r.reviewer<>r.employee and r.employee<>:actor order by r.at desc
     """,
@@ -49,12 +49,122 @@ def queue(user=Depends(current), db=Depends(database)):
     ]
 
 
+class Hold(Strict):
+    device: int
+    version: int
+    release: bool = False
+
+
+def reservation(db, rid):
+    return (
+        sql(
+            db,
+            """select data from asset_store where key like :k
+          order by (data->>'version')::int desc limit 1""",
+            k=f"work/{rid}/reservation/%",
+        ).scalar()
+        or {}
+    )
+
+
+def record_hold(db, u, rid, ref, state, prev):
+    from .hardware import store
+
+    key = str(__import__("uuid").uuid4())
+    store(
+        db,
+        u,
+        f"work/{rid}/reservation/{key}",
+        dict(
+            id=key,
+            rid=rid,
+            kind="reservation",
+            state=state,
+            version=prev.get("version", 0) + 1,
+            request=str(ref),
+            description="Handover " + str(ref),
+        ),
+    )
+    asset_profiles.event(
+        db, u, rid, "Asset operation", "Reservation " + state + " " + str(ref)
+    )
+    log(db, u, f"{state} device #{rid} for {ref}")
+
+
+@app.post("/api/v1/assets/handover/{reference}/reserve")
+def reserve(reference: UUID, data: Hold, user=Depends(current), db=Depends(database)):
+    from . import saas
+
+    rights = require_issuer(db, user)
+    saas.lock(db, db.info["tenant"])
+    req = sql(
+        db,
+        """select details,employee from mobile_reports where kind='Request New Asset'
+       and status='Approved' and id=:r and reviewer<>employee and employee<>:u for update""",
+        r=reference,
+        u=user.id,
+    ).first()
+    check(
+        req
+        and access.permits(
+            rights, user, "IT assets", "Assign", db.get(Employee, req.employee)
+        )
+    )
+    rec = db.get(Record, data.device, with_for_update=True)
+    check(rec and rec.kind == "IT assets")
+    operations.require(db, user, rec, "Assign", "Edit")
+    enterprise.guard_edit(db, rec)
+    device = sql(db, "select asset from records where id=:i", i=rec.id).scalar()
+    prior = reservation(db, rec.id)
+    check(
+        rec.stage == "In stock"
+        and rec.version == data.version
+        and device
+        and device.get("mode") == "Device"
+        and (
+            not req.details.get("category")
+            or req.details["category"] == device.get("type")
+        ),
+        "Select matching available stock.",
+        409,
+    )
+    if data.release:
+        check(
+            req.details.get("reserved") == rec.id
+            and prior.get("request") == str(reference)
+            and prior.get("state") == "Reserved",
+            "Reservation changed.",
+            409,
+        )
+    else:
+        check(
+            not req.details.get("reserved") and prior.get("state") != "Reserved",
+            "Already reserved.",
+            409,
+        )
+    record_hold(
+        db, user, rec.id, reference, "Released" if data.release else "Reserved", prior
+    )
+    sql(
+        db,
+        "update mobile_reports set details=details||cast(:d as jsonb) where id=:r",
+        r=reference,
+        d=json.dumps(dict(reserved=None if data.release else rec.id)),
+    )
+    rec.version += 1
+    db.commit()
+    return {"ok": True}
+
+
 @app.post("/api/v1/assets/handover/{reference}")
 def issue(reference: UUID, data: Issue, user=Depends(current), db=Depends(database)):
+    from . import saas
+
     rights = require_issuer(db, user)
+    saas.lock(db, db.info["tenant"])
     request = sql(
         db,
-        """select employee,status,reviewer from mobile_reports where id=:ref
+        """select employee,status,reviewer,details from mobile_reports where id=:ref
         and kind='Request New Asset' for update""",
         ref=reference,
     ).first()
@@ -75,8 +185,23 @@ def issue(reference: UUID, data: Issue, user=Depends(current), db=Depends(databa
     record = db.get(Record, data.device, with_for_update=True)
     check(record and record.kind == "IT assets")
     operations.require(db, user, record, "Edit", "Assign")
-    from .asset_navigation import reserved
-    check(not reserved(db, record.id), "Release this reservation before issue.", 409)
+    prior = reservation(db, record.id)
+    hold = request.details.get("reserved")
+    if hold:
+        check(
+            hold == record.id
+            and prior.get("request") == str(reference)
+            and prior.get("state") == "Reserved",
+            "Choose the reserved device.",
+            409,
+        )
+        record_hold(db, user, record.id, reference, "Released", prior)
+    else:
+        check(
+            prior.get("state") != "Reserved",
+            "Device reserved for a different request.",
+            409,
+        )
     enterprise.guard_edit(db, record)
     check(
         not db.query(enterprise.Policy)
@@ -100,6 +225,12 @@ def issue(reference: UUID, data: Issue, user=Depends(current), db=Depends(databa
         "Choose a serialized device and record its condition.",
         422,
     )
+    if request.details.get("category"):
+        check(
+            device.get("type") == request.details["category"],
+            "Choose the requested device category.",
+            422,
+        )
     profile = info.asset_profile or {}
     timestamp = now()
     profile.setdefault("facts", {}).update(
@@ -124,6 +255,7 @@ def issue(reference: UUID, data: Issue, user=Depends(current), db=Depends(databa
         id=record.id,
     )
     detail = dict(
+        reserved=None,
         asset=record.id,
         tag=device["tag"],
         issued=timestamp,
@@ -146,6 +278,9 @@ def issue(reference: UUID, data: Issue, user=Depends(current), db=Depends(databa
         f"{reference} to EMP{recipient.id} · {data.condition}",
     )
     enterprise.track(db, record.id, user.id)
+    from .asset_flow import enqueue
+
+    enqueue(db, user, recipient.id, reference, system=True)
     log(db, user, f"Issued asset #{record.id} against {reference}")
     db.commit()
     return {"ok": True}
@@ -219,7 +354,7 @@ def pending(user=Depends(current), db=Depends(database)):
         db,
         """select r.id,r.at,r.employee,e.name,r.summary from mobile_reports r
              join employees e on e.id=r.employee where r.status='Pending'
-             and r.kind='Request New Asset' and r.details->>'approver'=:uid order by r.at""",
+             and r.kind='Request New Asset' and not (r.details ? 'requester') and r.details->>'approver'=:uid order by r.at""",
         uid=str(user.id),
     )
     return [
@@ -244,7 +379,9 @@ def decisions(user=Depends(current), db=Depends(database)):
     return [
         dict(r)
         for r in rows.mappings()
-        if access.allowed(db, user, "IT assets", "Approve", db.get(Employee, r.employee))
+        if access.allowed(
+            db, user, "IT assets", "Approve", db.get(Employee, r.employee)
+        )
     ]
 
 
@@ -256,7 +393,7 @@ def decide(
     request = sql(
         db,
         """select employee from mobile_reports where id=:id and kind='Request New Asset'
-                and details->>'approver'=:uid for update""",
+                and not (details ? 'requester') and details->>'approver'=:uid for update""",
         id=reference,
         uid=str(user.id),
     ).first()

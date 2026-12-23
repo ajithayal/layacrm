@@ -314,6 +314,18 @@ export function HardwarePanel({
         mode={editing ? (item ? 'edit' : 'add') : 'details'}
         update={(values) => patch({ values })}
       />
+      {!editing && !!h.retired?.length && (
+        <section>
+          <h4>Retired fields</h4>
+          {h.retired.map(
+            (field: { label: string; value: string }, index: number) => (
+              <p key={index}>
+                <b>{field.label}</b> · {field.value}
+              </p>
+            ),
+          )}
+        </section>
+      )}
       <h4>Components · {parts.length}</h4>
       {editing && (
         <div className="hwBar">

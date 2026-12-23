@@ -99,8 +99,27 @@ export function Designer({
     [message, say] = useState(''),
     [valid, setValid] = useState('Checking QR…')
   const options = c.settings
-  const update = (v: Partial<Label>) => patch({ label: { ...l, ...v } })
+  const [past, remember] = useState<Label[]>([])
+  const lw = l.logoWidth || Math.min(8, l.width * 0.18),
+    lh = l.logoHeight || Math.min(5, l.height * 0.2)
+  const locked = (key: string) => !!l.locked?.includes(key)
+  const update = (v: Partial<Label>) => {
+    if (!drag.current) remember((p) => [...p.slice(-24), l])
+    const next = { ...l, ...v }
+    if (next.positions.logo) {
+      const [x, y] = next.positions.logo
+      next.positions = {
+        ...next.positions,
+        logo: [
+          Math.max(0, Math.min(x, next.width - (next.logoWidth || lw))),
+          Math.max(0, Math.min(y, next.height - (next.logoHeight || lh))),
+        ],
+      }
+    }
+    patch({ label: next })
+  }
   const move = (key: string, x: number, y: number) => {
+    if (locked(key)) return
     const clamp = (val: number, max: number) =>
       Math.max(
         0,
@@ -263,6 +282,8 @@ export function Designer({
                       }}
                       onPointerDown={(e) => {
                         e.currentTarget.setPointerCapture(e.pointerId)
+                        if (locked(k)) return
+                        remember((p) => [...p.slice(-24), l])
                         drag.current = k
                         target(k)
                       }}
@@ -456,6 +477,7 @@ export function Designer({
                   type="number"
                   min="0"
                   step=".1"
+                  disabled={locked(part)}
                   value={Number(pos[i].toFixed(2))}
                   onChange={(e) =>
                     move(
@@ -492,6 +514,89 @@ export function Designer({
                 }}
               />
             </label>
+          </div>
+          <div className="labelCoords">
+            <button
+              type="button"
+              disabled={!past.length}
+              onClick={() => {
+                patch({ label: past[past.length - 1] })
+                remember((p) => p.slice(0, -1))
+              }}
+            >
+              Undo layout
+            </button>
+            <label>
+              <input
+                type="checkbox"
+                checked={locked(part)}
+                onChange={(e) =>
+                  update({
+                    locked: e.target.checked
+                      ? [...(l.locked || []), part]
+                      : l.locked?.filter((k) => k !== part),
+                  })
+                }
+              />{' '}
+              Lock {part}
+            </label>
+            {l.visible.includes('logo') && (
+              <>
+                <label>
+                  Logo width (mm)
+                  <input
+                    type="number"
+                    min="1"
+                    step=".1"
+                    max={l.width}
+                    value={lw}
+                    disabled={locked('logo')}
+                    onChange={(e) =>
+                      update({
+                        logoWidth: Math.min(
+                          l.width,
+                          Math.max(1, +e.target.value),
+                        ),
+                      })
+                    }
+                  />
+                </label>
+                <label>
+                  Logo height (mm)
+                  <input
+                    type="number"
+                    min="1"
+                    step=".1"
+                    max={l.height}
+                    value={lh}
+                    disabled={locked('logo')}
+                    onChange={(e) =>
+                      update({
+                        logoHeight: Math.min(
+                          l.height,
+                          Math.max(1, +e.target.value),
+                        ),
+                      })
+                    }
+                  />
+                </label>
+                <label>
+                  Logo fit
+                  <select
+                    value={l.logoFit || 'meet'}
+                    disabled={locked('logo')}
+                    onChange={(e) =>
+                      update({
+                        logoFit: e.target.value === 'slice' ? 'slice' : 'meet',
+                      })
+                    }
+                  >
+                    <option value="meet">Fit within box</option>
+                    <option value="slice">Fill and crop</option>
+                  </select>
+                </label>
+              </>
+            )}
           </div>
           <p>
             Drag elements in the preview or set their coordinates in
@@ -788,6 +893,7 @@ export function Center({
                   const settings = await api('assets/config', v, 'PUT')
                   setOpt(settings)
                   setC({ ...c, settings })
+                  say('Template saved.')
                 }}
               />
             </>

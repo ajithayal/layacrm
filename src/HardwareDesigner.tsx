@@ -87,6 +87,7 @@ export function Designer({
   initial?: string
   action?: string
 }) {
+  const [draft, setDraft] = useState<Row | undefined>(cat.draft)
   const c = cat.config,
     fields: Row[] = c.fields
   const [category, choose] = useState(initial),
@@ -111,7 +112,17 @@ export function Designer({
     say('')
     try {
       const config = await api('assets/hardware/schema', { ...c, ...v }, 'PUT')
-      setCatalog({ ...cat, config })
+      const remaining =
+        draft &&
+        config.fields.some(
+          (item: Row) =>
+            item.key === draft.field.key &&
+            item.category === draft.field.category,
+        )
+          ? undefined
+          : draft
+      setDraft(remaining)
+      setCatalog({ ...cat, config, draft: remaining })
       say('Saved configuration · Version ' + config.version)
       then?.()
     } catch (e) {
@@ -212,222 +223,264 @@ export function Designer({
       <div className="hw">
         <h3>{index >= 0 ? 'Edit field' : 'Add New Field'}</h3>
         {msg}
-        <div className="hwGrid">
-          {Object.entries({
-            label: 'Field display name',
-            key: 'Internal key',
-            description: 'Description',
-            placeholder: 'Placeholder',
-            help: 'Help text',
-            default: 'Default value',
-            minimum: 'Minimum',
-            maximum: 'Maximum',
-            calculation: 'Calculation (key * key)',
-          }).map(([k, n]) => (
-            <Text
-              key={k}
-              name={n}
-              value={f[k]}
-              locked={index >= 0 && k === 'key'}
-              set={(v) => patch({ [k]: v })}
-            />
-          ))}
-          <Pick
-            name="Field type"
-            options={cat.kinds}
-            value={f.kind}
-            set={(kind) => patch({ kind })}
-          />
-          <Pick
-            name="Field group"
-            options={c.groups}
-            value={f.group}
-            set={(group) => patch({ group })}
-          />
-          <Pick
-            name="Category"
-            locked={index >= 0}
-            options={categories}
-            empty="All categories"
-            value={f.category}
-            set={(category) => patch({ category, sub: '' })}
-          />
-          <Pick
-            name="Subcategory"
-            locked={index >= 0}
-            options={c.categories[f.category] || []}
-            empty="All subcategories"
-            value={f.sub}
-            set={(sub) => patch({ sub })}
-          />
-          <Pick
-            name="Component type"
-            locked={index >= 0}
-            options={['*', ...types(c)]}
-            empty="Asset field"
-            value={f.part}
-            set={(part) => patch({ part })}
-          />
-          <Pick
-            name="Unit"
-            options={c.units}
-            empty="No unit"
-            value={f.unit}
-            set={(unit) => patch({ unit })}
-          />
-          <Pick
-            name="Column width"
-            options={['1', '2', '3']}
-            value={String(f.width)}
-            set={(width) => patch({ width: Number(width) })}
-          />
-          <Text
-            name="Dropdown options (separate with |)"
-            value={f.options.join('|')}
-            set={(v) => patch({ options: v.split('|') })}
-          />
-        </div>
-        <h4>Visibility and editing</h4>
-        <div className="hwChecks">
-          {Object.entries(flags).map(([k, n]) => (
-            <label key={k}>
-              <input
-                type="checkbox"
-                checked={!!f[k]}
-                onChange={() => patch({ [k]: !f[k] })}
+        <div className="formBuilder">
+          <aside>
+            <h4>Field types</h4>
+            {cat.kinds.map((k) => (
+              <button
+                key={k}
+                disabled={index >= 0}
+                aria-pressed={f.kind === k}
+                onClick={() => patch({ kind: k })}
+              >
+                {k}
+              </button>
+            ))}
+          </aside>
+          <section>
+            <h4>Form preview</h4>
+            <p>
+              {f.category || 'All categories'} / {f.group}
+            </p>
+            <Field data={data} f={f} v={sample || ''} set={preview} />
+          </section>
+          <section>
+            <h4>Field settings</h4>
+            <div className="hwGrid">
+              {Object.entries({
+                label: 'Field display name',
+                key: 'Internal key',
+                description: 'Description',
+                placeholder: 'Placeholder',
+                help: 'Help text',
+                default: 'Default value',
+                minimum: 'Minimum',
+                maximum: 'Maximum',
+                calculation: 'Calculation (key * key)',
+              }).map(([k, n]) => (
+                <Text
+                  key={k}
+                  name={n}
+                  value={f[k]}
+                  locked={index >= 0 && k === 'key'}
+                  set={(v) => patch({ [k]: v })}
+                />
+              ))}
+              <Pick
+                name="Field type"
+                locked={index >= 0}
+                options={cat.kinds}
+                value={f.kind}
+                set={(kind) => patch({ kind })}
               />
-              {n}
-            </label>
-          ))}
-        </div>
-        <h4>Restrict to selected authorized roles · blank includes both</h4>
-        <Checks
-          options={cat.roles}
-          value={f.roles}
-          change={(roles) => patch({ roles })}
-        />
-        <h4>Validation rules</h4>
-        {f.rules.map((r: Row, i: number) => {
-          const rule = (v: Row) =>
-            patch({
-              rules: f.rules.map((a: Row, j: number) =>
-                i === j ? { ...a, ...v } : a,
-              ),
-            })
-          return (
-            <section key={i}>
-              {r.when.map((w: Row, j: number) => {
-                const when = (v: Row) =>
-                  rule({
-                    when: r.when.map((a: Row, k: number) =>
-                      k === j ? { ...w, ...v } : a,
-                    ),
-                  })
-                return (
-                  <div className="hwGrid" key={j}>
+              <Pick
+                name="Field group"
+                options={c.groups}
+                value={f.group}
+                set={(group) => patch({ group })}
+              />
+              <Pick
+                name="Category"
+                locked={index >= 0}
+                options={categories}
+                empty="All categories"
+                value={f.category}
+                set={(category) => patch({ category, sub: '' })}
+              />
+              <Pick
+                name="Subcategory"
+                locked={index >= 0}
+                options={c.categories[f.category] || []}
+                empty="All subcategories"
+                value={f.sub}
+                set={(sub) => patch({ sub })}
+              />
+              <Pick
+                name="Component type"
+                locked={index >= 0}
+                options={['*', ...types(c)]}
+                empty="Asset field"
+                value={f.part}
+                set={(part) => patch({ part })}
+              />
+              <Pick
+                name="Unit"
+                options={c.units}
+                empty="No unit"
+                value={f.unit}
+                set={(unit) => patch({ unit })}
+              />
+              <Pick
+                name="Column width"
+                options={['1', '2', '3']}
+                value={String(f.width)}
+                set={(width) => patch({ width: Number(width) })}
+              />
+              <Text
+                name="Dropdown options (separate with |)"
+                value={f.options.join('|')}
+                set={(v) => patch({ options: v.split('|') })}
+              />
+            </div>
+            <h4>Visibility and editing</h4>
+            <div className="hwChecks">
+              {Object.entries(flags).map(([k, n]) => (
+                <label key={k}>
+                  <input
+                    type="checkbox"
+                    checked={!!f[k]}
+                    onChange={() => patch({ [k]: !f[k] })}
+                  />
+                  {n}
+                </label>
+              ))}
+            </div>
+            <h4>Restrict to selected authorized roles · blank includes both</h4>
+            <Checks
+              options={cat.roles}
+              value={f.roles}
+              change={(roles) => patch({ roles })}
+            />
+            <h4>Validation rules</h4>
+            {f.rules.map((r: Row, i: number) => {
+              const rule = (v: Row) =>
+                patch({
+                  rules: f.rules.map((a: Row, j: number) =>
+                    i === j ? { ...a, ...v } : a,
+                  ),
+                })
+              return (
+                <section key={i}>
+                  {r.when.map((w: Row, j: number) => {
+                    const when = (v: Row) =>
+                      rule({
+                        when: r.when.map((a: Row, k: number) =>
+                          k === j ? { ...w, ...v } : a,
+                        ),
+                      })
+                    return (
+                      <div className="hwGrid" key={j}>
+                        <Pick
+                          name="If"
+                          options={[
+                            'type',
+                            'subcategory',
+                            'stage',
+                            'condition',
+                            ...Object.values(cat.fields).flat(),
+                            ...fields.map((a) => a.key),
+                          ]}
+                          value={w.field}
+                          set={(field) => when({ field })}
+                        />
+                        <Pick
+                          name="Condition"
+                          options={[
+                            'Equals',
+                            'Not Equals',
+                            'Contains',
+                            'Greater Than',
+                            'Less Than',
+                            'Is Empty',
+                            'Is Not Empty',
+                          ]}
+                          value={w.op}
+                          set={(op) => when({ op })}
+                        />
+                        <Text
+                          name="Compare to"
+                          value={w.value}
+                          set={(value) => when({ value })}
+                        />
+                      </div>
+                    )
+                  })}
+                  <div className="hwBar">
                     <Pick
-                      name="If"
-                      options={[
-                        'type',
-                        'subcategory',
-                        'stage',
-                        'condition',
-                        ...Object.values(cat.fields).flat(),
-                        ...fields.map((a) => a.key),
-                      ]}
-                      value={w.field}
-                      set={(field) => when({ field })}
+                      name="Match"
+                      value={r.logic}
+                      options={['AND', 'OR']}
+                      set={(logic) => rule({ logic })}
                     />
+                    <button
+                      onClick={() => rule({ when: [...r.when, condition] })}
+                    >
+                      Add condition
+                    </button>
                     <Pick
-                      name="Condition"
+                      name="Then"
                       options={[
-                        'Equals',
-                        'Not Equals',
-                        'Contains',
-                        'Greater Than',
-                        'Less Than',
-                        'Is Empty',
-                        'Is Not Empty',
+                        'Show',
+                        'Hide',
+                        'Mandatory',
+                        'Optional',
+                        'Read only',
+                        'Default',
+                        'Filter',
                       ]}
-                      value={w.op}
-                      set={(op) => when({ op })}
+                      value={r.action}
+                      set={(action) => rule({ action })}
                     />
                     <Text
-                      name="Compare to"
-                      value={w.value}
-                      set={(value) => when({ value })}
+                      name="Value / options"
+                      value={r.value}
+                      set={(value) => rule({ value })}
                     />
+                    <button
+                      onClick={() =>
+                        patch({
+                          rules: f.rules.filter((_: Row, j: number) => i !== j),
+                        })
+                      }
+                    >
+                      Remove rule
+                    </button>
                   </div>
-                )
-              })}
-              <div className="hwBar">
-                <Pick
-                  name="Match"
-                  value={r.logic}
-                  options={['AND', 'OR']}
-                  set={(logic) => rule({ logic })}
-                />
-                <button onClick={() => rule({ when: [...r.when, condition] })}>
-                  Add condition
-                </button>
-                <Pick
-                  name="Then"
-                  options={[
-                    'Show',
-                    'Hide',
-                    'Mandatory',
-                    'Optional',
-                    'Read only',
-                    'Default',
-                    'Filter',
-                  ]}
-                  value={r.action}
-                  set={(action) => rule({ action })}
-                />
-                <Text
-                  name="Value / options"
-                  value={r.value}
-                  set={(value) => rule({ value })}
-                />
-                <button
-                  onClick={() =>
-                    patch({
-                      rules: f.rules.filter((_: Row, j: number) => i !== j),
-                    })
-                  }
-                >
-                  Remove rule
-                </button>
-              </div>
-            </section>
-          )
-        })}
-        <button
-          onClick={() =>
-            patch({
-              rules: [
-                ...f.rules,
-                {
-                  when: [condition],
-                  logic: 'AND',
-                  action: 'Mandatory',
-                  value: '',
-                },
-              ],
-            })
-          }
-        >
-          Add rule
-        </button>
-        {sample !== undefined && (
-          <section>
-            <h4>Preview</h4>
-            <Field data={data} f={f} v={sample} set={preview} />
+                </section>
+              )
+            })}
+            <button
+              onClick={() =>
+                patch({
+                  rules: [
+                    ...f.rules,
+                    {
+                      when: [condition],
+                      logic: 'AND',
+                      action: 'Mandatory',
+                      value: '',
+                    },
+                  ],
+                })
+              }
+            >
+              Add rule
+            </button>
           </section>
-        )}
+        </div>
         <footer>
           <button onClick={finish}>Cancel</button>
-          <button onClick={() => preview(f.default || '')}>Preview</button>
+          <button
+            disabled={busy}
+            onClick={async () => {
+              lock(true)
+              try {
+                const d = await api(
+                  'assets/hardware/form-draft',
+                  { base: c.version, revision: draft?.revision || 0, field: f },
+                  'PUT',
+                )
+                setDraft(d)
+                say('Draft saved. This field is not published.')
+              } catch (e) {
+                say((e as Error).message)
+              } finally {
+                lock(false)
+              }
+            }}
+          >
+            Save draft
+          </button>
           <button disabled={busy} onClick={() => submit(true)}>
             Save and Add Another
           </button>
@@ -436,7 +489,7 @@ export function Designer({
             disabled={busy}
             onClick={() => submit(false)}
           >
-            Save Field
+            Publish field
           </button>
         </footer>
       </div>
@@ -464,6 +517,34 @@ export function Designer({
     )
   return (
     <div className="hw">
+      {draft && (
+        <div className="hwBar">
+          <strong>
+            Draft {draft.revision} · {draft.field.label}
+          </strong>
+          <button
+            disabled={draft.base !== c.version}
+            onClick={() => {
+              at(
+                fields.findIndex((x) =>
+                  ['part', 'sub', 'category', 'key'].every(
+                    (k) => x[k] === draft.field[k],
+                  ),
+                ),
+              )
+              set(draft.field)
+            }}
+          >
+            Resume draft
+          </button>
+          {draft.base !== c.version && (
+            <small>
+              Published settings have changed. Compare the field before creating
+              another draft.
+            </small>
+          )}
+        </div>
+      )}
       <h3>Asset Configuration · v{c.version}</h3>
       {msg}
       <div className="hwBar">

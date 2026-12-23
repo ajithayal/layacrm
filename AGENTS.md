@@ -76,3 +76,11 @@ Preserve existing project instructions.
 Keep this file locally updated and include it in the Git approval summary.
 
 Use the current task's scope. Test affected workflows in a real browser, keep existing credentials and business data intact, and report only verified results. Never deploy to production without explicit approval.
+
+## Asset lifecycle and governance
+
+- Maintain one tenant-scoped asset identity and lifecycle in PostgreSQL. Link assignments, approvals, documents, tickets, components, labels and history to that identity. Never copy the inventory into a dashboard, department or role table.
+- Check tenant, license, role, owner and action permissions in every query and write. Reuse shared approval workflows across departments. Track requester and beneficiary separately. Use transactions, row locks and version checks on approval, issue, archive and restore. Revalidate lists and totals after writes.
+- Exclude archived assets from active lists, counts and future exports. Clearly label historical views. Preserve asset IDs, QR links, labels, permissions and history on restore. Never cascade-delete audit or historical evidence.
+- Make migrations idempotent. Document mapping, orphan checks, counts, isolated backup, restore and rollback evidence. Test only with synthetic records on disposable QA databases. No production database changes, deployment, real mail, printer dispatch or deletion of real records without separate explicit approval.
+- Keep work-email verification separate from login identity. Never collect staff mailbox passwords. Never switch senders silently. Keep secrets out of logs, browser artifacts and Git.

@@ -85,6 +85,10 @@ export type Label = {
   font: string
   size: number
   border: string
+  logoWidth?: number
+  logoHeight?: number
+  logoFit?: 'meet' | 'slice'
+  locked?: string[]
   logo: string
   visible: string[]
   positions: Record<string, [number, number]>
@@ -373,9 +377,11 @@ export function svg(s: Sticker) {
         '<image href="' +
         esc(l.logo) +
         '" width="' +
-        Math.min(8, w * 0.18) +
+        Math.max(0, Math.min(w - x, l.logoWidth || Math.min(8, w * 0.18))) +
+        '" preserveAspectRatio="xMidYMid ' +
+        (l.logoFit === 'slice' ? 'slice' : 'meet') +
         '" height="' +
-        Math.min(5, h * 0.2) +
+        Math.max(0, Math.min(h - y, l.logoHeight || Math.min(5, h * 0.2))) +
         '"/>'
     if (key === 'barcode' && s.tag && /^[ -~]+$/.test(s.tag)) {
       const bar = document.createElementNS('http://www.w3.org/2000/svg', 'svg')

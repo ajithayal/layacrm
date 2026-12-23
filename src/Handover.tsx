@@ -6,6 +6,9 @@ type Request = {
   status: string
   at: string
   kind: string
+  category?: string
+  requester?: string
+  reserved?: number
   tag?: string
   branch?: string
   name?: string
@@ -27,7 +30,6 @@ export function Handover({
   const stock = rows?.filter(
     (row) =>
       row.stage === 'In stock' &&
-      !row.reserved &&
       row.asset?.mode === 'Device' &&
       row.asset.tag &&
       row.actions.includes('Assign') &&
@@ -97,6 +99,7 @@ export function Handover({
               {r.name || r.details?.tag} · {r.status}
             </strong>
             <p>{r.summary}</p>
+            {r.requester && <p>Requested by {r.requester}</p>}
             <small>
               {r.branch} {r.tag} {r.details?.condition} ·{' '}
               {new Date(r.at).toLocaleDateString()}
@@ -120,20 +123,34 @@ export function Handover({
                     const chosen = stock?.find(
                       (x) => x.id === Number(fields.get('device')),
                     )
-                    if (rows && !chosen) return
+                    if (rows && !chosen) return fail('Choose a stock device.')
+                    const action = (
+                      e.nativeEvent as SubmitEvent
+                    ).submitter?.getAttribute('value')
                     lock(true)
                     fail('')
                     try {
-                      await api(
-                        (rows ? 'assets/handover/' : 'mobile/receipt/') + r.id,
-                        chosen
-                          ? {
-                              device: chosen.id,
-                              version: chosen.version,
-                              condition: fields.get('condition'),
-                            }
-                          : {},
-                      )
+                      if (
+                        chosen &&
+                        (action === 'reserve' || action === 'release')
+                      ) {
+                        await api('assets/handover/' + r.id + '/reserve', {
+                          device: chosen.id,
+                          version: chosen.version,
+                          release: action === 'release',
+                        })
+                      } else
+                        await api(
+                          (rows ? 'assets/handover/' : 'mobile/receipt/') +
+                            r.id,
+                          chosen
+                            ? {
+                                device: chosen.id,
+                                version: chosen.version,
+                                condition: fields.get('condition'),
+                              }
+                            : {},
+                        )
                       await load()
                       await refresh?.()
                     } catch (e) {
@@ -146,16 +163,37 @@ export function Handover({
                   {rows ? (
                     <>
                       <label>
-                        Available device
-                        <select required name="device">
+                        {r.reserved ? 'Reserved device' : 'Available device'}
+                        <select
+                          required
+                          name="device"
+                          key={r.reserved || 0}
+                          defaultValue={r.reserved || ''}
+                        >
                           <option value="">Choose stock</option>
-                          {stock?.map((x) => (
-                            <option key={x.id} value={x.id}>
-                              {x.asset?.tag} · {x.title} · {x.branch}
-                            </option>
-                          ))}
+                          {stock
+                            ?.filter(
+                              (x) =>
+                                (r.reserved
+                                  ? x.id === r.reserved
+                                  : !x.reserved) &&
+                                (!r.category || x.asset?.type === r.category),
+                            )
+                            .map((x) => (
+                              <option key={x.id} value={x.id}>
+                                {x.asset?.tag} · {x.title} · {x.branch}
+                              </option>
+                            ))}
                         </select>
                       </label>
+                      <button
+                        type="submit"
+                        disabled={busy}
+                        formNoValidate
+                        value={r.reserved ? 'release' : 'reserve'}
+                      >
+                        {r.reserved ? 'Release stock' : 'Reserve stock'}
+                      </button>
                       <label>
                         Condition at handover
                         <input name="condition" maxLength={160} required />

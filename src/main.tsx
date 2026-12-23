@@ -11,6 +11,14 @@ import { AssetWork } from './AssetWork'
 import { Tickets, TicketForm } from './Tickets'
 import { PersonalAssets } from './PersonalAssets'
 import { ModuleNav } from './ModuleNav'
+import {
+  Governance,
+  MailboxResult,
+  ContactPanel,
+  FlowDialog,
+  TeamRequests,
+  Repairs,
+} from './AssetFlow'
 import { TeamActivity } from './TeamActivity'
 import { Projects } from './Projects'
 import { EmployeeSpace, StaffInbox } from './EmployeeSpace'
@@ -84,7 +92,13 @@ import './style.css'
 import Entry, { Company, Theme, DisplayTools, useBrandIcon } from './Tenants'
 import './console.css'
 import { AssetPage } from './AssetPage'
-import { Assets, AssetFields, assetPayload, type Detail, type InventoryPosition } from './Assets'
+import {
+  Assets,
+  AssetFields,
+  assetPayload,
+  type Detail,
+  type InventoryPosition,
+} from './Assets'
 import { PanelLeft, RefreshCw, Bell } from 'lucide-react'
 
 export type Person = {
@@ -158,6 +172,7 @@ export type Item = {
 export type Workspace = {
   supportAgent?: boolean
   assetWorkspace?: AssetCapabilities
+  onboarding?: boolean
   personalAssets?: boolean
   portalCreate?: boolean
   portal?: boolean
@@ -257,6 +272,7 @@ export async function api(
         'platform/login',
         'platform/bootstrap',
         'registration/open',
+        'work-mail/complete',
       ].includes(path)
     )
       location.reload()
@@ -1081,6 +1097,7 @@ function Home({
         .then((x) => showDraft(x.draft))
         .catch(() => showDraft(false))
   }, [page, editor])
+  const [overlay, showOverlay] = useState('')
   const latest = useRef(data)
   latest.current = data
 
@@ -1203,6 +1220,46 @@ function Home({
       )
     : undefined
   const view = (assetTab || activeMenu)?.route?.[1]
+  // Reports and summary counts must not stay on a snapshot from another session.
+  const liveView = !!(
+    assetMode &&
+    !editor &&
+    (assetTab?.id.startsWith('it/reports/') ||
+      ['Summary', 'stats', 'Devices', 'assetArchive'].includes(view || ''))
+  )
+  const [assetRevision, revalidate] = useState(0)
+  useEffect(() => {
+    if (!liveView) return
+    let stopped = false,
+      busy = false
+    const run = async () => {
+      if (
+        stopped ||
+        busy ||
+        document.hidden ||
+        document.querySelector('dialog[open]')
+      )
+        return
+      busy = true
+      try {
+        await refresh()
+        if (!stopped) revalidate((n) => n + 1)
+      } catch (e) {
+        if (!stopped) setExitError((e as Error).message)
+      } finally {
+        busy = false
+      }
+    }
+    window.addEventListener('focus', run)
+    document.addEventListener('visibilitychange', run)
+    const timer = window.setInterval(run, 30000)
+    return () => {
+      stopped = true
+      window.clearInterval(timer)
+      window.removeEventListener('focus', run)
+      document.removeEventListener('visibilitychange', run)
+    }
+  }, [liveView, view])
   const inventoryView = assetMode && assetTab?.id.startsWith('it/inventory/')
   const isExchange = assetTab?.id.startsWith('it/exchange/')
   const assetNav = (hash: string) => {
@@ -1731,6 +1788,16 @@ function Home({
                     <p>
                       {user.role} · {user.branch}
                     </p>
+                    {data.company && (
+                      <button
+                        onClick={() => {
+                          openPanel('')
+                          showOverlay('Contact & mailbox')
+                        }}
+                      >
+                        Contact &amp; mailbox
+                      </button>
+                    )}
                     {data.company && <Authenticator />}
                     <button onClick={signOut}>
                       Sign out / Switch organization
@@ -1802,6 +1869,23 @@ function Home({
           </div>
         )}
         <div className="content">
+          {overlay && (
+            <FlowDialog name={overlay} close={() => showOverlay('')}>
+              {overlay === 'Team asset requests' ? (
+                <TeamRequests />
+              ) : (
+                <ContactPanel email={user.email} />
+              )}
+            </FlowDialog>
+          )}
+          {data.onboarding && !fullAsset && (
+            <button
+              className="exportLink"
+              onClick={() => showOverlay('Team asset requests')}
+            >
+              Team asset requests
+            </button>
+          )}
           {fullAsset && editor ? (
             <AssetPage
               key={
@@ -2176,7 +2260,14 @@ function Home({
                   money={money}
                 />
               ) : page === 'IT assets' && view === 'assetArchive' ? (
-                <ArchiveList refresh={refresh} search={search} assetsOnly />
+                <ArchiveList
+                  refresh={refresh}
+                  search={search}
+                  assetsOnly
+                  revision={assetRevision}
+                />
+              ) : page === 'IT assets' && view === 'directRepairs' ? (
+                <Repairs />
               ) : page === 'IT assets' &&
                 assetMode &&
                 view?.startsWith('qr:') ? (
@@ -2249,11 +2340,14 @@ function Home({
                   go={selectPage}
                 />
               ) : page === 'Company settings' ? (
-                <Company
-                  key={activeMenu?.id || page}
-                  initialTab={view}
-                  refresh={refresh}
-                />
+                <>
+                  {companyAdmin && <Governance />}
+                  <Company
+                    key={activeMenu?.id || page}
+                    initialTab={view}
+                    refresh={refresh}
+                  />
+                </>
               ) : page === 'Archive' ? (
                 <ArchiveList refresh={refresh} search={search} />
               ) : page === 'Role management' ? (
@@ -2713,6 +2807,7 @@ function Portal({
             <p>{data.user.name}</p>
             <p>{data.user.email}</p>
             <p>{data.user.role}</p>
+            <ContactPanel email={data.user.email} />
           </section>
         ) : (
           <section className="card">
@@ -2805,18 +2900,25 @@ function Application() {
 }
 if ('serviceWorker' in navigator && location.port !== '5180')
   navigator.serviceWorker.register('/sw.js').catch(() => {})
-createRoot(document.getElementById('root')!).render(<Application />)
+createRoot(document.getElementById('root')!).render(
+  location.pathname === '/mail/callback' ? <MailboxResult /> : <Application />,
+)
 
 function ArchiveList({
   refresh,
   search,
   assetsOnly = false,
+  revision = 0,
 }: {
+  revision?: number
   refresh: () => Promise<void>
   search: string
   assetsOnly?: boolean
 }) {
-  const [rows, set] = useState<(Item & { at: string; tag?: string })[]>([]),
+  const [purging, purge] = useState<number>()
+  const [rows, set] = useState<
+      (Item & { at: string; tag?: string; canPurge?: boolean })[]
+    >([]),
     [error, fail] = useState('')
   const [restoring, setRestoring] = useState<number>()
   const [notice, setNotice] = useState('')
@@ -2826,7 +2928,7 @@ function ArchiveList({
   }
   useEffect(() => {
     load().catch((e) => fail(e.message))
-  }, [])
+  }, [revision])
   const results = rows.filter(
     (r) =>
       (!assetsOnly || r.kind === 'IT assets') &&
@@ -2874,6 +2976,63 @@ function ArchiveList({
           >
             {restoring === r.id ? 'Restoring…' : 'Restore'}
           </button>
+          {r.canPurge && (
+            <button className="erase" onClick={() => purge(r.id)}>
+              Permanently Delete
+            </button>
+          )}
+          {purging === r.id && (
+            <FlowDialog
+              name="Permanently Delete"
+              close={() => purge(undefined)}
+            >
+              <form
+                className="flow"
+                onSubmit={async (e) => {
+                  e.preventDefault()
+                  const f = new FormData(e.currentTarget)
+                  if (f.get('tag') !== r.tag) {
+                    fail('Enter the exact tag.')
+                    return
+                  }
+                  setRestoring(r.id)
+                  fail('')
+                  try {
+                    await api('assets/' + r.id + '/purge', {
+                      version: r.version,
+                      tag: f.get('tag'),
+                      reason: f.get('reason'),
+                    })
+                    purge(undefined)
+                    await refresh()
+                    await load()
+                    setNotice('Device permanently removed.')
+                  } catch (e) {
+                    fail((e as Error).message)
+                  } finally {
+                    setRestoring(undefined)
+                  }
+                }}
+              >
+                <p>
+                  This cannot be undone. Linked records and retained devices are
+                  protected.
+                </p>
+                <label>
+                  Type {r.tag}
+                  <input name="tag" required />
+                </label>
+                <label>
+                  Removal reason
+                  <input name="reason" minLength={8} maxLength={500} required />
+                </label>
+                {error && <p role="alert">{error}</p>}
+                <button className="primary" disabled={restoring !== undefined}>
+                  Confirm permanent removal
+                </button>
+              </form>
+            </FlowDialog>
+          )}
         </div>
       ))}
     </section>

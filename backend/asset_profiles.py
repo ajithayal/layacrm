@@ -26,6 +26,10 @@ class Label(Strict):
     font: Literal["Arial", "Georgia", "monospace"]
     size: float = Field(ge=1, le=12)
     border: Literal["none", "solid", "dashed", "double"]
+    logoWidth: float = Field(0,ge=0,le=200)
+    logoHeight: float = Field(0,ge=0,le=200)
+    logoFit: Literal["meet","slice"]="meet"
+    locked: list[str]=Field(default_factory=list,max_length=8)
     logo: str = Field("", max_length=180000)
     visible: list[
         Literal["tag", "org", "serial", "category", "support", "barcode", "logo"]
@@ -259,6 +263,14 @@ def connect():
             409,
         )
         data.version += 1
+        from .asset_flow import change
+        prior = Settings.model_validate(last or {})
+        if prior.fields != data.fields:
+            change(db, u, "publish")
+        label_options = data.model_dump(exclude={"fields", "version"})
+        if prior.model_dump(exclude={"fields", "version"}) != label_options:
+            change(db, u, "labels")
+            put(db, u, "labels/version/" + str(data.version), data.model_dump())
         put(db, u, "settings", data.model_dump())
         enforce_storage(db)
         log(db, u, "Updated asset fields and sticker settings")

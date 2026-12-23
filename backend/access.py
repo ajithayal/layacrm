@@ -433,6 +433,9 @@ def change_archive(db,user,rid,version,restore,assets_only=False):
     check(not linked(db,rid) and not db.scalar(select(Case.id).where(Case.customer==rid).limit(1)),"Commercial case references must remain available.",409)
     guard_edit(db,row)
     from .operations import protected
+    if not restore and db.info.get("tenant") and row.kind=="IT assets":
+        from .asset_navigation import reserved
+        check(not reserved(db,rid),"Release the reservation before archiving.",409)
     if not restore:protected(db,rid)
     existing=db.get(Archived,rid)
     check(row.version==version and bool(existing)==restore,"Record changed. Refresh.",409)
@@ -446,11 +449,15 @@ def archived(user=Depends(current),db=Depends(database)):
     from .main import Record
     rights=effective(db,user)
     tags={}
+    purge=False
+    if db.info.get("tenant"):
+        from .asset_flow import can_purge
+        purge=can_purge(db,user)
     if db.info.get("tenant") and allowed(db,user,"IT assets","Restore"):
         from .tenancy import sql
         tags=dict(sql(db,"""select id,asset->>'tag' from records
             where kind='IT assets' and id in (select record from archived_records)""").all())
-    return [dict(id=r.id,title=r.title,kind=r.kind,version=r.version,at=a.at,tag=tags.get(r.id))
+    return [dict(id=r.id,title=r.title,kind=r.kind,version=r.version,at=a.at,tag=tags.get(r.id),canPurge=bool(purge and tags.get(r.id)))
         for r,o,a in db.execute(select(Record,Employee,Archived).join(Employee,Employee.id==Record.owner).join(Archived,Archived.record==Record.id))
         if permits(rights,user,r.kind,"Restore",o) and (r.kind!="Leave requests" or user.department=="HR" or user.id==o.id or user.role=="MD")]
 

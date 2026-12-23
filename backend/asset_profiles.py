@@ -207,7 +207,7 @@ def connect():
 
         return allowed(db.info["tenant"])
 
-    from . import asset_navigation, delivery
+    from . import asset_navigation, delivery, hardware
 
     @app.post("/api/v1/assets/{rid}/work")
     def save_work(rid: int, data: asset_navigation.Entry, u=Depends(current), db=Depends(database)):
@@ -390,6 +390,9 @@ def connect():
                     "previous", "userAccount", "adminAccount", "sourceSerial", "sourceHolder"
                 )}
         return dict(
+            hardware=hardware.detail(db,u,rid,
+                sql(db,"select asset->>'type' from records where id=:r",r=rid).scalar())
+                if admin(u) and all(access.allowed(db,u,KIND,k,owner) for k in ("Value","Edit","Notes")) else None,
             sheet=sheet, profile={**meta, "facts": facts},
             key=row.asset_key,
             history=history,
@@ -523,6 +526,7 @@ class Settings(Strict):
 
 
 class Draft(Strict):
+    hardware: dict | None = None
     state: dict[str, str]
     profile: Profile
     origin: int | None = None
@@ -574,6 +578,7 @@ def enforce_storage(db):
             """select coalesce((select sum(octet_length(content)) from company_files),0)
      +coalesce((select octet_length(settings->'profile'->>'logo') from company_info order by revision desc limit 1),0)
      +coalesce((select sum(octet_length(asset_profile::text)) from records where asset_profile is not null),0)
+     +coalesce((select sum(octet_length(details::text)) from asset_components),0)
      +coalesce((select sum(octet_length(data::text)) from asset_store where key not like 'job/%'),0)"""
         )
     )

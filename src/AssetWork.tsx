@@ -1,3 +1,4 @@
+import { HardwareHub } from './HardwareHub'
 import { AssetReports } from './AssetReports'
 import { useEffect, useState } from 'react'
 import { api, type Workspace, type Item } from './main'
@@ -643,6 +644,7 @@ export function AssetWork(props: Props) {
   const button = (r: Item) => (
     <button onClick={() => open(r)}>{title(r)}</button>
   )
+  if (view.startsWith('part')) return <HardwareHub key={view} {...props} />
   if (view.endsWith('History')) {
     const events = d
       .flatMap((r) =>

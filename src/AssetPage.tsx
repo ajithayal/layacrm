@@ -1,3 +1,4 @@
+import { HardwarePanel, useCatalog, changePreview } from './Hardware'
 import { ModuleNav } from './ModuleNav'
 import { DeleteAsset } from './Assets'
 import { useRef, useState, useEffect, type ReactNode } from 'react'
@@ -372,6 +373,16 @@ function Form({
       draft?.state?.group ||
       original.state.group,
   }))
+  const extended =
+    !!data.assetWorkspace?.hardware &&
+    (!item || ['Value', 'Edit', 'Notes'].every((a) => item.actions.includes(a)))
+  const [catalog, setCatalog, catalogError] = useCatalog(extended)
+  const initialHardware = useRef(
+    detail?.hardware || { values: {}, sub: '', parts: [] },
+  )
+  const [hardware, setHardware] = useState(
+    draft?.hardware || initialHardware.current,
+  )
   const [p, profile] = useState<Profile>(draft?.profile || original.profile)
   const [editing, enable] = useState(
       !item || (!!startEditing && item.actions.includes('Edit')),
@@ -492,6 +503,7 @@ function Form({
         ? [
             ...new Set([
               ...Object.keys(categories),
+              ...Object.keys(catalog?.config?.categories || {}),
               ...(data.records
                 .filter((r) => r.kind === 'IT assets')
                 .map((r) => r.asset?.type)
@@ -510,7 +522,10 @@ function Form({
         e: React.ChangeEvent<
           HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
         >,
-      ) => change(k, e.target.value),
+      ) => {
+        if (k === 'type') setHardware({ ...hardware, sub: '' })
+        change(k, e.target.value)
+      },
     }
     const suggestions =
       k === 'group'
@@ -613,7 +628,8 @@ function Form({
     [eventFilter, setEvent] = useState('')
   const dirty =
     editing &&
-    (state !== original.state ||
+    (hardware !== initialHardware.current ||
+      state !== original.state ||
       Object.keys(p).some(
         (k) =>
           k !== 'operation' &&
@@ -832,13 +848,27 @@ function Form({
     if (mode === 'draft') {
       await api(
         'assets/draft',
-        { profile: details(), state, origin: origin?.id },
+        {
+          profile: details(),
+          state,
+          origin: origin?.id,
+          hardware: extended ? hardware : undefined,
+        },
         'PUT',
       )
       say('Draft saved. Resume it from IT assets.')
       return
     }
     valid()
+    if (extended && !catalog?.config)
+      throw Error('Wait for asset configuration or refresh the page.')
+    const previous = item?.asset?.type
+    if (
+      previous &&
+      previous !== state.type &&
+      !confirm(changePreview(catalog!, previous, state.type, hardware))
+    )
+      return
     await scan(asset)
     const aInfo = Object.fromEntries(
       core
@@ -856,6 +886,13 @@ function Form({
       due: state.due || null,
       amount: can('Value') ? Math.round(total) : undefined,
       asset: aInfo,
+      hardware: extended
+        ? {
+            ...hardware,
+            version: catalog!.config.version,
+            confirmCategory: previous,
+          }
+        : undefined,
       profile: details(),
       draw: origin
         ? { record: origin.id, version: origin.version, bucket: state.bucket }
@@ -883,6 +920,10 @@ function Form({
     }
     await refresh()
     const latest = await api('assets/' + result.id)
+    if (latest.hardware) {
+      initialHardware.current = latest.hardware
+      setHardware(latest.hardware)
+    }
     events(latest.history)
     window.scrollTo(0, 0)
   }
@@ -934,6 +975,7 @@ function Form({
   const nav: Values = {
     basic: 'General',
     technical: 'Specifications',
+    ...(extended ? { components: 'Components' } : {}),
     ...(can('Value') ? { finance: 'Purchase' } : {}),
     warranty: 'Warranty',
     assignment: 'Assignment',
@@ -1262,6 +1304,28 @@ function Form({
             )}
           </>,
         )}
+        {extended &&
+          card(
+            'components',
+            'Hardware Components & Part Details',
+            Cpu,
+            catalogError ? (
+              <p role="alert">{catalogError}</p>
+            ) : (
+              <HardwarePanel
+                {...{
+                  data,
+                  catalog,
+                  setCatalog,
+                  hardware,
+                  setHardware,
+                  editing,
+                  state,
+                  item,
+                }}
+              />
+            ),
+          )}
         {can('Value') &&
           card(
             'finance',
@@ -1529,6 +1593,7 @@ function Form({
                 if (item.assetKey) historyReplace(item.assetKey)
                 set(original.state)
                 profile(original.profile)
+                setHardware(initialHardware.current)
                 enable(false)
                 show({})
                 say('')
@@ -1544,6 +1609,7 @@ function Form({
               if (!discard()) return
               set(original.state)
               profile(original.profile)
+              setHardware(initialHardware.current)
               show({})
               look(-1)
               say('Form reset.')

@@ -1,0 +1,376 @@
+.deviceScroll {
+  --list-header: #ededed;
+  --list-text: #091c35;
+  --list-muted: #60738c;
+  --list-line: #eaecef;
+  --list-hover: #f7fafd;
+  --list-checked: #fff4f1;
+  overflow-x: auto;
+  max-width: 100%;
+  overscroll-behavior-inline: contain;
+}
+[data-mode='dark'] .deviceScroll,
+.dark .deviceScroll {
+  --list-header: var(--base);
+  --list-text: var(--ink);
+  --list-muted: var(--muted);
+  --list-line: var(--border);
+  --list-hover: color-mix(in srgb, var(--sheet) 90%, var(--ink));
+  --list-checked: color-mix(in srgb, var(--sheet) 85%, var(--accent));
+}
+.deviceScroll .deviceList {
+  width: 100%;
+  table-layout: fixed;
+  border-spacing: 0;
+  border-collapse: separate;
+  text-align: left;
+  margin: 0;
+}
+.deviceList :is(th, td) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.assetSheet .deviceList :is(th, td) {
+  border: 0;
+  border-bottom: 1px solid var(--list-line);
+  padding: 0 11px;
+  text-align: left;
+}
+.assetSheet .deviceList th {
+  background: var(--list-header);
+  font-size: 13px;
+  font-weight: 600;
+  height: 36px;
+  color: var(--list-text);
+}
+.assetSheet .deviceList th button {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 36px;
+  gap: 3px;
+  color: inherit;
+  font: inherit;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  box-shadow: none;
+}
+.deviceList th svg {
+  flex-shrink: 0;
+  color: color-mix(in srgb, var(--list-muted) 26%, var(--sheet));
+}
+.deviceList th button:hover svg,
+.deviceList th:is([aria-sort='ascending'], [aria-sort='descending']) svg {
+  color: var(--list-text);
+}
+.assetSheet .deviceList td {
+  font:
+    400 14px/20px Inter,
+    'Inter Variable',
+    sans-serif;
+  letter-spacing: -0.18px;
+  height: 53px;
+  font-variant-numeric: tabular-nums;
+  color: var(--list-muted);
+  background: var(--sheet);
+  transition: background 0.15s;
+}
+.assetSheet .deviceList tr:hover td:not(.deviceEmpty) {
+  background: var(--list-hover);
+}
+.assetSheet .deviceList tr[data-checked='true'] td {
+  background: var(--list-checked);
+}
+.assetSheet .deviceList .deviceCheck {
+  text-align: center;
+  padding: 0;
+}
+.assetSheet .deviceList .deviceCheck input,
+.deviceColumns input[type='checkbox'] {
+  width: 17px;
+  height: 17px;
+  min-height: 0;
+  margin: 0;
+  cursor: pointer;
+  vertical-align: middle;
+  accent-color: var(--accent);
+  padding: 0;
+}
+.assetSheet .deviceList .deviceCheck input:not(:checked):not(:indeterminate) {
+  appearance: none;
+  background: var(--sheet);
+  border: 1px solid var(--list-line);
+  border-radius: 4px;
+}
+.assetSheet .deviceList .deviceCheck input:hover {
+  border-color: var(--accent);
+}
+.assetSheet .deviceList .deviceName,
+.deviceList .deviceUser {
+  color: var(--list-text);
+  font:
+    500 14px/20px Inter,
+    'Inter Variable',
+    sans-serif;
+  letter-spacing: -0.23px;
+}
+.assetSheet .deviceList .deviceName {
+  display: block;
+  padding: 0;
+  min-height: 32px;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: none;
+  border: none;
+  box-shadow: none;
+  text-align: left;
+}
+.assetSheet .deviceList .deviceName:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+.deviceList .deviceUser {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.deviceUser > span:last-child {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.deviceAvatar {
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 11px;
+  font-weight: 600;
+  overflow: hidden;
+  background: #deebfc;
+  color: #265485;
+}
+.deviceAvatar.avatar1 {
+  background: #fbe3d8;
+  color: #903f22;
+}
+.deviceAvatar.avatar2 {
+  background: #d9f3ed;
+  color: #116453;
+}
+.deviceAvatar.avatar3 {
+  background: #efe5fa;
+  color: #694699;
+}
+.deviceAvatar.avatar4 {
+  background: #f9e8ee;
+  color: #994164;
+}
+.deviceAvatar .employeePortrait {
+  display: block;
+  width: 30px;
+  height: 30px;
+  object-fit: cover;
+  border-radius: 50%;
+}
+.deviceList .deviceBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border-radius: 4px;
+  padding: 3px 7px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 13px;
+  white-space: nowrap;
+  color: white;
+  background: #53667d;
+}
+.deviceBadge:before {
+  content: '';
+  display: block;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.deviceBadge.positive {
+  background: #008647;
+}
+.deviceBadge.negative {
+  background: #d91616;
+}
+.deviceBadge.attention {
+  background: #985800;
+}
+.deviceBadge.stock {
+  background: #2069b4;
+}
+.assetSheet .deviceList .deviceActions {
+  position: sticky;
+  right: 0;
+  z-index: 1;
+  padding: 0 6px;
+  overflow: visible;
+}
+.deviceList .assetRowActions {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 2px;
+  justify-content: center;
+}
+.assetSheet .deviceList .assetRowActions button {
+  margin: 0;
+  width: 34px;
+  height: 34px;
+  min-height: 0;
+  padding: 0;
+  border: none;
+  box-shadow: none;
+  background: transparent;
+  color: var(--list-muted);
+  transition:
+    color 0.15s,
+    background 0.15s;
+}
+.assetSheet .deviceList .assetRowActions button:hover {
+  background: #e6f1ff;
+  color: #145db1;
+}
+.assetSheet .deviceList .assetRowActions button.erase:hover {
+  background: #fde8e8;
+  color: #bd201b;
+}
+.assetSheet .deviceList td.deviceEmpty {
+  height: 158px;
+  text-align: center;
+  white-space: normal;
+  cursor: default;
+}
+.deviceList td.deviceEmpty .empty {
+  display: block;
+  padding: 36px 8px;
+  min-height: 0;
+  line-height: 2;
+  color: var(--list-muted);
+}
+.deviceList .deviceEmpty a {
+  color: var(--accent);
+  font-weight: 500;
+}
+.deviceColumns {
+  position: relative;
+  z-index: 3;
+}
+.deviceColumns summary.uiControl {
+  display: flex;
+  cursor: pointer;
+  list-style: none;
+  gap: 5px;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+}
+.deviceColumns summary::-webkit-details-marker {
+  display: none;
+}
+.deviceColumns > div {
+  position: absolute;
+  top: calc(100% + 5px);
+  left: 0;
+  width: 188px;
+  max-height: min(365px, 55vh);
+  overflow: auto;
+  padding: 12px;
+  background: var(--sheet);
+  border: 1px solid var(--border);
+  box-shadow: 0 8px 28px #11234120;
+  border-radius: 8px;
+}
+.deviceColumns strong {
+  font-size: 13px;
+  display: block;
+  margin-bottom: 6px;
+}
+.assetFilters .deviceColumns label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  cursor: pointer;
+  min-height: 32px;
+  font-size: 13px;
+}
+.deviceColumns label:hover {
+  background: var(--base);
+}
+.deviceScroll:focus-visible,
+.deviceColumns :focus-visible,
+.deviceList :focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: -2px;
+}
+@media (max-width: 760px) {
+  .assetSheet .deviceList .deviceActions {
+    position: static;
+  }
+  .assetSheet .deviceList .assetRowActions button {
+    height: 44px;
+    width: 38px;
+  }
+  .preadmin .assetSheet .assetFilters:has(.deviceColumns) select {
+    flex: 1 1 40%;
+    min-width: 110px;
+  }
+  .deviceColumns summary.uiControl {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .assetSheet .deviceList td.deviceEmpty {
+    padding: 0;
+    text-align: start;
+  }
+  .deviceList td.deviceEmpty .empty {
+    position: sticky;
+    left: 0;
+    width: calc(100vw - 75px);
+    text-align: center;
+  }
+  .assetSheet .deviceList td.deviceEmpty {
+    overflow: visible;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .deviceList * {
+    transition: none !important;
+  }
+}
+
+.deviceList .deviceEmpty .empty strong,
+.deviceList .deviceEmpty .empty span {
+  display: block;
+}
+.deviceList .deviceEmpty .empty strong {
+  color: var(--list-text);
+  font-size: 15px;
+}
+.deviceList .deviceEmpty .empty div {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+}
+.deviceList .deviceEmpty .empty a {
+  color: var(--accent);
+  text-decoration: none;
+}
+.deviceList .deviceEmpty .empty a:hover {
+  text-decoration: underline;
+}

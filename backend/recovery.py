@@ -51,6 +51,7 @@ def tables():
         "record_sources",
         "operations",
         "asset_store",
+        "asset_components",
     ]
 
 
@@ -109,6 +110,7 @@ def tenant_backup(id: uuid.UUID, db=Depends(platform)):
 
 def apply_snapshot(db, tid, raw):
     data = json.loads(raw)
+    data['tables'].setdefault('asset_components',[])
     if 'asset_store' not in data['tables']:
         data['tables']['asset_store']=[]
     check(

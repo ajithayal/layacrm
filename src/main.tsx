@@ -84,7 +84,7 @@ import './style.css'
 import Entry, { Company, Theme, DisplayTools, useBrandIcon } from './Tenants'
 import './console.css'
 import { AssetPage } from './AssetPage'
-import { Assets, AssetFields, assetPayload, type Detail } from './Assets'
+import { Assets, AssetFields, assetPayload, type Detail, type InventoryPosition } from './Assets'
 import { PanelLeft, RefreshCw, Bell } from 'lucide-react'
 
 export type Person = {
@@ -127,6 +127,8 @@ export type Item = {
   }[]
   work?: Work[]
   asset?: Detail
+  hardwareSearch?: string[]
+  hardwareList?: Record<string, string>
   assetKey?: string
   imported?: boolean
   sheet?: {
@@ -1048,12 +1050,18 @@ function Home({
     editor?.kind === 'IT assets' &&
     !editor.balance &&
     (!editor.item?.asset || editor.item.asset.mode === 'Device')
+  const inventoryPosition = useRef<InventoryPosition | undefined>(undefined)
   const lastAssetList = useRef('it/inventory/all-assets')
   const assetClose = () => {
-    edit(undefined)
-    location.hash = itGroups.length
+    const destination = itGroups.length
       ? lastAssetList.current
       : encodeURIComponent('IT assets')
+    // Let the hash handler close the editor and mount the list in one render.
+    if (location.hash.slice(1) !== destination) {
+      location.hash = destination
+      return
+    }
+    edit(undefined)
     go('IT assets')
     window.scrollTo(0, 0)
   }
@@ -1090,6 +1098,7 @@ function Home({
         r.branch,
         '#' + r.id,
         ...Object.values(r.asset || {}).map(String),
+        ...(r.hardwareSearch || []),
         r.sheet?.legacy || '',
         r.sheet?.originalTag || '',
         r.sheet?.status || '',
@@ -1130,7 +1139,17 @@ function Home({
       ? [...staff, ...(data.deletedStaff || [])].filter(
           (p) =>
             (!branch || p.branch === branch) &&
-            matches(p.name, p.email, p.username || '', p.workPhone || '', p.staffNumber || '', p.department, p.team, p.branch, p.role),
+            matches(
+              p.name,
+              p.email,
+              p.username || '',
+              p.workPhone || '',
+              p.staffNumber || '',
+              p.department,
+              p.team,
+              p.branch,
+              p.role,
+            ),
         )
       : []
   const events =
@@ -1324,8 +1343,11 @@ function Home({
       toggle(false)
       openPanel('')
       setQuick(false)
-      find('')
-      setBranch('')
+      if (inventoryPosition.current?.route !== location.hash) {
+        inventoryPosition.current = undefined
+        find('')
+        setBranch('')
+      }
       showFinder(false)
       edit(
         shortcut?.route?.[1] === 'create' && target && can(target, 'Create')
@@ -1536,7 +1558,9 @@ function Home({
           }))}
         />
         <div className="account">
-          <b><EmployeePhoto person={user} /></b>
+          <b>
+            <EmployeePhoto person={user} />
+          </b>
           <div>
             {user.name}
             <small>{user.jobTitle || user.role}</small>
@@ -1700,7 +1724,9 @@ function Home({
                   <>
                     <strong>{user.name}</strong>
                     <p>{user.email}</p>
-                    {user.staffNumber && <p>Employee number · {user.staffNumber}</p>}
+                    {user.staffNumber && (
+                      <p>Employee number · {user.staffNumber}</p>
+                    )}
                     {user.workPhone && <p>Work phone · {user.workPhone}</p>}
                     <p>
                       {user.role} · {user.branch}
@@ -1853,7 +1879,9 @@ function Home({
                   ))}
                 {(!assetMode ||
                   page !== 'IT assets' ||
-                  (inventoryView && view !== 'assetArchive') ||
+                  (inventoryView &&
+                    view !== 'assetArchive' &&
+                    view !== 'parts') ||
                   isExchange ||
                   view === 'Licenses' ||
                   view === 'Balances') && (
@@ -2186,6 +2214,7 @@ function Home({
                 />
               ) : page === 'IT assets' ? (
                 <Assets
+                  position={inventoryPosition}
                   managed={assetMode}
                   printSelection={printSelection}
                   navigate={assetNav}
@@ -2341,13 +2370,19 @@ function Home({
                         : page === 'Company settings'
                           ? 'Organization administration'
                           : page === 'Employees'
-                            ? companyAdmin ? 'User management' : 'People'
+                            ? companyAdmin
+                              ? 'User management'
+                              : 'People'
                             : page === 'Audit log'
                               ? 'Activity'
                               : list.length + ' records'}
                     </h3>
                     {page === 'Employees' && companyAdmin && data.company ? (
-                      <UserAccounts people={employees} adminId={user.id} refresh={refresh} />
+                      <UserAccounts
+                        people={employees}
+                        adminId={user.id}
+                        refresh={refresh}
+                      />
                     ) : page === 'Employees' ? (
                       <div className="scroll">
                         <table className="directory">

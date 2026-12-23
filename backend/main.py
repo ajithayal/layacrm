@@ -414,6 +414,7 @@ class ProjectFields(BaseModel):
 
 class Entry(BaseModel):
     project: ProjectFields | None = None
+    hardware: dict | None = None
     profile: asset_profiles.Profile | None = None
     asset: assets.Asset | None = None
     draw: assets.Draw | None = None
@@ -435,7 +436,9 @@ def save(data:Entry,record_id:int|None=None,user=Depends(current),db=Depends(dat
     return result
 
 
-def save_entry(data, record_id, user, db):
+def save_entry(data, record_id, user, db, *, excel=False):
+    if data.hardware is not None:
+        enterprise.check(data.kind==assets.KIND and data.asset and db.info.get("tenant"))
     rights=access.effective(db,user)
     action="Create" if record_id is None else "Edit"
     if data.project is not None:
@@ -475,7 +478,7 @@ def save_entry(data, record_id, user, db):
         enterprise.check(source and source.kind in registers.SOURCES.get(data.kind,[]) and not db.get(access.Archived,source.id),"Source unavailable.",403)
         owner=db.scalar(scope(user,select(Employee).where(Employee.id==source.owner)))
         enterprise.check(owner and access.permits(rights,user,source.kind,"View",owner),"Source unavailable.",403)
-    values=data.model_dump(exclude={"version","due","source","asset","draw","profile","project"})
+    values=data.model_dump(exclude={"version","due","source","asset","draw","profile","hardware","project"})
     values.update(due=data.due.isoformat() if data.due else "",title=data.title.strip())
     if record_id is None:
         record=Record(**values,created=now())
@@ -510,7 +513,9 @@ def save_entry(data, record_id, user, db):
             action=="Created" or access.permits(rights,user,data.kind,"Notes",source))
         def asset_permission(field):
             return access.permits(rights,user,data.kind,field,target) and (action=="Created" or access.permits(rights,user,data.kind,field,source))
-        assets.save_detail(db,user,data,record_id,action=="Created",notes_allowed,asset_permission("Value"),asset_permission("Assign"))
+        if data.hardware is not None:
+            enterprise.check(notes_allowed and asset_permission("Value"))
+        assets.save_detail(db,user,data,record_id,action=="Created",notes_allowed,asset_permission("Value"),asset_permission("Assign"),excel)
     enterprise.track(db,record_id,user.id)
     log(db,user,f"{action} {data.kind} #{record_id} · {data.stage}")
     return {"id":record_id}
@@ -519,6 +524,7 @@ from . import enterprise, commercial, access, tenancy, operations
 if tenancy.ENABLED:
     assets.migrate(engine)
     asset_profiles.migrate(engine)
+    from . import hardware, hardware_books
     asset_profiles.connect()
     from . import handover
 from . import record_import, menu_shortcuts, people_settings, employee_leave, employee_space, team_activity

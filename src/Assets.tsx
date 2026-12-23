@@ -1,3 +1,4 @@
+import { DeviceColumns, DeviceTable, type DeviceSort } from './DeviceTable'
 import { Handover, AssetReviews } from './Handover'
 import { ModuleNav } from './ModuleNav'
 import { useEffect, useRef, useState } from 'react'
@@ -465,7 +466,24 @@ export function DeleteAsset({
   )
 }
 
+export type InventoryPosition = {
+  route: string
+  extra: string[]
+  limit: number
+  sort?: DeviceSort
+  page: number
+  site: string
+  group: string
+  status: string
+  type: string
+  since: string
+  id: number
+  top: number
+  left: number
+}
+
 export function Assets({
+  position,
   managed = false,
   printSelection,
   navigate,
@@ -481,6 +499,7 @@ export function Assets({
 }: {
   refresh: () => Promise<void>
   managed?: boolean
+  position?: { current: InventoryPosition | undefined }
   printSelection?: (ids: number[]) => void
   navigate?: (hash: string) => void
   initialView?: string
@@ -500,10 +519,15 @@ export function Assets({
     faults: 'Stock fault',
   }
   const initialStatus = stages[initialView || '']
+  const [restored] = useState(() =>
+    position?.current?.route === location.hash ? position.current : undefined,
+  )
+  const [sort, order] = useState<DeviceSort | undefined>(restored?.sort)
   const [checked, check] = useState<number[]>([])
+  const [extra, setExtra] = useState<string[]>(restored?.extra ?? [])
   const [cards, setCards] = useState(false)
   const [batch, setBatch] = useState<Row[]>()
-  const [limit, resize] = useState(12)
+  const [limit, resize] = useState(restored?.limit ?? 12)
   function bulkActions(rows: Row[]) {
     const eligible = rows.filter((r) => r.actions.includes('Delete'))
     if (!eligible.length) return null
@@ -530,29 +554,34 @@ export function Assets({
   const mayChange = rows.some(
     (r) => r.actions.includes('Edit') || r.actions.includes('Delete'),
   )
-  function controls(r: Row) {
+  function controls(r: Row, compact = false) {
     const name = r.asset?.tag || r.title
     return (
       <div className="assetRowActions" onClick={(e) => e.stopPropagation()}>
         {r.actions.includes('Edit') && (
           <button
             type="button"
+            title={compact ? 'Edit asset' : undefined}
             aria-label={'Update ' + name}
-            onClick={() => update(r)}
+            onClick={() => {
+              if (compact) remember(r)
+              update(r)
+            }}
           >
-            <PencilLine size={14} />
-            Update
+            <PencilLine size={compact ? 16 : 14} />
+            {!compact && 'Update'}
           </button>
         )}
         {r.actions.includes('Delete') && (
           <button
             type="button"
             className="erase"
+            title={compact ? 'Delete asset' : undefined}
             aria-label={'Delete ' + name}
             onClick={() => setDeleting(r)}
           >
-            <Trash2 size={14} />
-            Delete
+            <Trash2 size={compact ? 16 : 14} />
+            {!compact && 'Delete'}
           </button>
         )}
       </div>
@@ -563,16 +592,49 @@ export function Assets({
   )
   const fixedGroup = data.assetWorkspace?.fixedGroup
   const [group, setGroup] = useState(
-      fixedGroup ? '' : filters.get('group') || '',
+      fixedGroup ? '' : (restored?.group ?? filters.get('group') ?? ''),
     ),
-    [type, setType] = useState(filters.get('type') || ''),
+    [type, setType] = useState(restored?.type ?? filters.get('type') ?? ''),
     [view, setView] = useState(
       initialStatus ? 'Devices' : initialView || 'Summary',
     ),
-    [status, setStatus] = useState(initialStatus || ''),
-    [page, go] = useState(0)
-  const [site, setSite] = useState(filters.get('site') || ''),
-    [since, setSince] = useState(filters.get('since') || '')
+    [status, setStatus] = useState(restored?.status ?? initialStatus ?? ''),
+    [page, go] = useState(restored?.page ?? 0)
+  const [site, setSite] = useState(restored?.site ?? filters.get('site') ?? ''),
+    [since, setSince] = useState(restored?.since ?? filters.get('since') ?? '')
+  // Keep only view preferences while visiting a device. Selections and records stay out of the snapshot.
+  function remember(r: Row) {
+    if (!position || !managed) return
+    position.current = {
+      route: location.hash,
+      extra,
+      limit,
+      sort,
+      page: index,
+      site,
+      group,
+      status,
+      type,
+      since,
+      id: r.id,
+      top: window.scrollY,
+      left: document.querySelector('.deviceScroll')?.scrollLeft || 0,
+    }
+  }
+  useEffect(() => {
+    if (position) position.current = undefined
+    if (!restored) return
+    const frame = requestAnimationFrame(() => {
+      const table = document.querySelector('.deviceScroll')
+      if (!table) return
+      table.scrollLeft = restored.left
+      table
+        .querySelector<HTMLElement>('[data-device="' + restored.id + '"]')
+        ?.focus({ preventScroll: true })
+      window.scrollTo(0, restored.top)
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [restored, position])
   const sites = unique(rows.map(assetSite))
   const groups = unique(rows.map((r) => r.asset?.group || 'Unspecified'))
   const shown = rows.filter(
@@ -808,7 +870,7 @@ export function Assets({
             }}
           />
         </label>
-        {(site || since || group) && (
+        {(site || since || group || type || (status && !initialStatus)) && (
           <button
             className="uiControl"
             onClick={() => {
@@ -906,16 +968,19 @@ export function Assets({
         ) : view === 'Issue & handover' && choices.includes(view) ? (
           <Handover rows={shown} refresh={refresh} />
         ) : view === 'All records' ? (
-          <Register
-            rows={shown}
-            open={open}
-            rowActions={mayChange ? controls : undefined}
-            bulkActions={bulkActions}
-            monetary={data.money}
-            stages={data.stages['IT assets']}
-            format={format}
-            date={date}
-          />
+          <>
+            <h3>Devices, balances and licenses · {shown.length}</h3>
+            <Register
+              rows={shown}
+              open={open}
+              rowActions={mayChange ? controls : undefined}
+              bulkActions={bulkActions}
+              monetary={data.money}
+              stages={data.stages['IT assets']}
+              format={format}
+              date={date}
+            />
+          </>
         ) : (
           <>
             {view === 'Summary' && !type && !status && total > 0 && (
@@ -1003,6 +1068,9 @@ export function Assets({
                       ? 'Software licenses'
                       : 'Individual devices'}
               </h3>
+              {view === 'Devices' && !cards && (
+                <DeviceColumns {...{ extra, setExtra }} />
+              )}
               {print && (
                 <button
                   className="uiControl"
@@ -1069,7 +1137,71 @@ export function Assets({
                 to add an individual ID without increasing the total.
               </p>
             )}
-            {!selected.length ? (
+            {view === 'Devices' && (!cards || !selected.length) ? (
+              <DeviceTable
+                rows={selected}
+                {...{
+                  data,
+                  index,
+                  size,
+                  go,
+                  extra,
+                  checked,
+                  check,
+                  selectable,
+                  sort,
+                  order,
+                }}
+                open={(r) => {
+                  remember(r)
+                  open(r)
+                }}
+                status={inventoryState}
+                model={equipmentModel}
+                actions={
+                  mayChange ||
+                  (!selected.length &&
+                    data.permissions['IT assets']?.some(
+                      (k) => k === 'Edit' || k === 'Delete',
+                    ))
+                    ? (r) => controls(r, true)
+                    : undefined
+                }
+                empty={
+                  <div className="empty">
+                    {!data.records.some(
+                      (r) =>
+                        r.kind === 'IT assets' &&
+                        (!r.asset || r.asset.mode === 'Device'),
+                    ) ? (
+                      <>
+                        <strong>No active devices</strong>
+                        <span>
+                          New devices will appear here when you save them.
+                        </span>
+                        <div>
+                          <a href="#it/inventory/all-records">
+                            View all records
+                          </a>
+                          {data.permissions['IT assets']?.includes(
+                            'Restore',
+                          ) && (
+                            <a href="#it/inventory/deleted-assets">
+                              Review deleted assets
+                            </a>
+                          )}
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        <strong>No matching devices</strong>
+                        <span>Try another search or clear your filters.</span>
+                      </>
+                    )}
+                  </div>
+                }
+              />
+            ) : !selected.length ? (
               <div className="empty">
                 No matching{' '}
                 {view === 'Summary' ? 'equipment' : view.toLowerCase()}
@@ -1265,27 +1397,16 @@ export function Assets({
                               />
                             </th>
                           )}
-                          {(view === 'Devices'
-                            ? [
-                                'Asset ID / Serial',
-                                'Type / Model',
-                                'Status',
-                                'Condition',
-                                'User / Room',
-                                'Location',
-                                'Group',
-                              ]
-                            : [
-                                'Type',
-                                'Group',
-                                'Total',
-                                'Live',
-                                'Stock',
-                                ...(view === 'Balances' ? ['Faults'] : []),
-                                'Remarks',
-                                '',
-                              ]
-                          ).map((k) => (
+                          {[
+                            'Type',
+                            'Group',
+                            'Total',
+                            'Live',
+                            'Stock',
+                            ...(view === 'Balances' ? ['Faults'] : []),
+                            'Remarks',
+                            '',
+                          ].map((k) => (
                             <th key={k}>{k}</th>
                           ))}
                           {mayChange && (
@@ -1333,86 +1454,37 @@ export function Assets({
                                     />
                                   </td>
                                 )}
-                                {view === 'Devices' ? (
-                                  <>
-                                    <td>
-                                      <button>
-                                        <Laptop size={15} />
-                                        {a?.tag || r.title}
-                                      </button>
-                                      <small>{a?.serial}</small>
-                                      {r.sheet && (
-                                        <small>{r.sheet.legacy}</small>
-                                      )}
-                                    </td>
-                                    <td>
-                                      {a?.type || '—'}
-                                      <small>{equipmentModel(r)}</small>
-                                    </td>
-                                    <td>
-                                      <span
-                                        className={
-                                          'assetState ' +
-                                          (f
-                                            ? 'assetFault'
-                                            : l
-                                              ? 'assetLive'
-                                              : '')
-                                        }
+                                <td>
+                                  <button>
+                                    {a?.tag || a?.type || r.title}
+                                  </button>
+                                  {a?.tag && (
+                                    <small>
+                                      {a.type} · {a.serial}
+                                    </small>
+                                  )}
+                                </td>
+                                <td>{a?.group}</td>
+                                <td>{n}</td>
+                                <td>{l}</td>
+                                <td>{s}</td>
+                                {view === 'Balances' && <td>{f || '—'}</td>}
+                                <td className="assetRemark">{a?.remarks}</td>
+                                <td>
+                                  {view === 'Balances' &&
+                                    n > 0 &&
+                                    canTag &&
+                                    r.actions.includes('Edit') && (
+                                      <button
+                                        onClick={(e) => {
+                                          e.stopPropagation()
+                                          tag(r)
+                                        }}
                                       >
-                                        {inventoryState(r)}
-                                      </span>
-                                      <small>{a?.issue}</small>
-                                    </td>
-                                    <td>{a?.condition || '—'}</td>
-                                    <td>
-                                      {a?.custodian || a?.area || '—'}
-                                      <small>{a?.department}</small>
-                                    </td>
-                                    <td>
-                                      {[a?.location, a?.floor]
-                                        .filter(Boolean)
-                                        .join(' · ') || '—'}
-                                    </td>
-                                    <td>{a?.group}</td>
-                                  </>
-                                ) : (
-                                  <>
-                                    <td>
-                                      <button>
-                                        {a?.tag || a?.type || r.title}
+                                        <Tag size={14} /> Tag unit
                                       </button>
-                                      {a?.tag && (
-                                        <small>
-                                          {a.type} · {a.serial}
-                                        </small>
-                                      )}
-                                    </td>
-                                    <td>{a?.group}</td>
-                                    <td>{n}</td>
-                                    <td>{l}</td>
-                                    <td>{s}</td>
-                                    {view === 'Balances' && <td>{f || '—'}</td>}
-                                    <td className="assetRemark">
-                                      {a?.remarks}
-                                    </td>
-                                    <td>
-                                      {view === 'Balances' &&
-                                        n > 0 &&
-                                        canTag &&
-                                        r.actions.includes('Edit') && (
-                                          <button
-                                            onClick={(e) => {
-                                              e.stopPropagation()
-                                              tag(r)
-                                            }}
-                                          >
-                                            <Tag size={14} /> Tag unit
-                                          </button>
-                                        )}
-                                    </td>
-                                  </>
-                                )}
+                                    )}
+                                </td>
                                 {mayChange && (
                                   <td className="assetActionsCell">
                                     {controls(r)}

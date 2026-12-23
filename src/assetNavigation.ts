@@ -35,6 +35,7 @@ import {
 } from 'lucide-react'
 
 export type AssetCapabilities = {
+  hardware?: boolean
   fixedGroup?: string
   issue: boolean
   approve: boolean
@@ -147,6 +148,7 @@ export function assetMenu(data: Workspace, pages: string[]): MenuGroup[] {
           add('Retired', 'retired')
           add('Stock faults', 'faults')
           add('All records', 'All records')
+          add('Component search', 'parts', !!caps.hardware)
           add('Deleted assets', 'assetArchive', !!has('Restore'))
           break
         case 'mine':
@@ -262,6 +264,7 @@ export function assetMenu(data: Workspace, pages: string[]): MenuGroup[] {
           break
         case 'reports':
           add('Asset Reports', 'report')
+          add('Hardware reports', 'partReports', !!caps.hardware)
           add('Employee Reports', 'employees')
           add('Stock Reports', 'stock')
           add('Software Reports', 'softwareReport')
@@ -280,10 +283,12 @@ export function assetMenu(data: Workspace, pages: string[]): MenuGroup[] {
           add('Printer Connections', 'printers', caps.settings)
           break
         case 'exchange':
+          add('Excel templates', 'partBooks', !!caps.hardware)
           add('Import History', 'imported', !!has('Create'))
           add('Exports', 'exports', !!has('Export'))
           break
         case 'settings':
+          add('Asset Configuration', 'partSettings', !!caps.hardware)
           add('Categories & Custom Fields', 'custom', caps.settings)
           shared('Role management', 'Roles & Permissions')
           break

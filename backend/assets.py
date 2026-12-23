@@ -223,7 +223,7 @@ def attach(db, visible):
 
 
 def save_detail(
-    db, user, data, rid, is_new, notes_allowed, value_allowed, assign_allowed
+    db, user, data, rid, is_new, notes_allowed, value_allowed, assign_allowed, excel=False
 ):
     from . import enterprise, operations
     from .main import Record, log
@@ -303,8 +303,8 @@ def save_detail(
             f"Itemized {draw.bucket} unit from asset balance #{parent.id} as #{rid}",
         )
     persist(db, rid, a, data.stage, notes_allowed)
-    from . import asset_profiles
-
+    from . import asset_profiles, hardware
+    hardware.apply(db,user,rid,data,old,excel)
     asset_profiles.save(
         db, user, data, rid, is_new, old, notes_allowed, value_allowed, assign_allowed
     )

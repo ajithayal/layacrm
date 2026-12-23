@@ -148,6 +148,39 @@ class Tenants(unittest.TestCase):
         self.assertEqual(call(local,"archive"),[])
         self.assertIn("Tenant one inspection",json.dumps(call(local,"workspace")))
         call(a,task+"restore",dict(version=record["version"]+1))
+        # Hardware configuration survives a new application process and stays tenant scoped.
+        import subprocess, sys
+        route="assets/hardware/"
+        config=call(local,route+"schema")["config"]
+        config["fields"].append(dict(key="qa_rack",label="Rack code",category="Server",required=True))
+        saved_config=call(local,route+"schema",config,method="PUT")
+        call(local,route+"schema",config,409,"PUT")
+        self.assertNotIn("qa_rack",json.dumps(call(other,route+"schema")))
+        server=dict(kind="IT assets",title="QA hardware",stage="In stock",owner=inventory["user"]["id"],
+                    asset=dict(type="Server",group="HQ",tag="QA-HW"),hardware=dict(
+                        version=saved_config["version"],values={},parts=[{
+                            "id":str(uuid.uuid4()),"Component Type":"NVMe SSD","Component Status":"Installed",
+                            "Serial Number":"HW-SSD-01","Capacity":"2","Capacity Unit":"TB"}]))
+        call(local,"records",server,422)
+        server["hardware"]["values"]["qa_rack"]="R12"
+        parent=call(local,"records",server)["id"]
+        self.assertNotIn("HW-SSD-01",json.dumps(call(other,route+"reports")))
+        self.assertEqual(call(local,route+"reports")["rows"][0]["Serial Number"],"HW-SSD-01")
+        report_row=next(r for r in call(local,route+"reports?index=14")["rows"] if r["Asset ID"]==str(parent))
+        self.assertEqual(report_row["Raw storage (GB)"],2048)
+        with m.Session(m.engine) as db:
+            tid=m.tenancy.sql(db,"select id from laya_control.tenants where slug='one'").scalar_one()
+        subprocess.run([sys.executable,"-c","""
+import sys
+from backend import main as m
+assert m.engine.url.database==sys.argv[1] and sys.argv[1].startswith('qa_t_')
+with m.Session(m.engine) as db:
+    m.tenancy.enter(db,sys.argv[2])
+    assert m.hardware.schema(db)['fields'][-1]['key']=='qa_rack'
+    row=m.tenancy.sql(db,"select components,custom_fields from asset_register where asset_id=:r",r=int(sys.argv[3])).one()
+    assert row.components[0]['Serial Number']=='HW-SSD-01'
+    assert row.custom_fields['values']['qa_rack']=='R12'
+""",dbname,str(tid),str(parent)],check=True,timeout=90)
         cfg=call(owners[0],"company")
         file=cfg["documents"][0]["id"]
         call(owners[1],"company/files/"+str(file),code=404)

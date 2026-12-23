@@ -74,16 +74,24 @@ def attach(db, user, result, visible):
     from .assets import fixed_group
     caps["fixedGroup"] = fixed_group(db)
     result["assetWorkspace"] = caps
-    for rid, warranty, amc, building, rack in sql(
+    from . import hardware
+    hardware.attach(db,user,result,visible)
+    staff_ids = {str(person["id"]) for person in result["staff"]}
+    for rid, warranty, amc, building, rack, purchased, start, employee in sql(
         db,
         """
         select id,asset_profile#>>'{facts,warrantyEnd}',asset_profile#>>'{facts,amcEnd}',
-        asset_profile#>>'{facts,building}',asset_profile#>>'{facts,rack}'
+        asset_profile#>>'{facts,building}',asset_profile#>>'{facts,rack}',
+        asset_profile#>>'{facts,purchaseDate}',asset_profile#>>'{facts,warrantyStart}',
+        asset_profile#>>'{facts,employeeId}'
         from records where kind='IT assets' and asset_profile is not null""",
     ):
         if rid in visible:
             visible[rid]["coverage"] = dict(
-                warranty=warranty, amc=amc, building=building, rack=rack
+                warranty=warranty, amc=amc, building=building, rack=rack,
+                warrantyStart=start,
+                purchaseDate=purchased if "Value" in visible[rid]["actions"] else None,
+                employeeId=employee if employee in staff_ids else None,
             )
     for rid, state in sql(
         db,

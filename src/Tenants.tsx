@@ -1,4 +1,5 @@
 import { ModuleNav, useSection } from './ModuleNav'
+import { Governance } from './AssetFlow'
 import { EmployeeSpace } from './EmployeeSpace'
 import { BrandingControls, CompanyBrand, companyName } from './CompanyBrand'
 import PlatformConsole, { Activate } from './Platform'
@@ -822,14 +823,22 @@ function Wizard({
 }
 
 export function Company({
+  governance = false,
+  roles,
   refresh,
   initialTab,
 }: {
   refresh: () => Promise<void>
   initialTab?: string
+  governance?: boolean
+  roles?: () => void
 }) {
+  const assetSettings = governance
+    ? ['Asset Governance', 'Mail Setup', 'Delivery Monitor', 'Audit']
+    : []
   const tabs = [
     'Profile',
+    ...assetSettings,
     'Branding',
     'Branches',
     'Departments',
@@ -866,7 +875,14 @@ export function Company({
           open: () => go(name),
         }))}
       />
-      {tab === 'Employee publishing' ? (
+      {assetSettings.includes(tab) ? (
+        <Governance
+          key={tab}
+          tab={tab}
+          branding={() => go('Branding')}
+          roles={roles}
+        />
+      ) : tab === 'Employee publishing' ? (
         <EmployeeSpace label="Employee publishing" />
       ) : (
         <form
@@ -1593,7 +1609,11 @@ export default function Entry({ refresh }: { refresh: () => Promise<void> }) {
                     <input
                       readOnly
                       disabled
-                      value={options.offline ? 'Workspace unavailable' : 'Loading workspace...'}
+                      value={
+                        options.offline
+                          ? 'Workspace unavailable'
+                          : 'Loading workspace...'
+                      }
                     />
                   ) : listedWorkspaces?.length === 1 ? (
                     <input

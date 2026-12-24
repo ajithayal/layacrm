@@ -12,7 +12,6 @@ import { Tickets, TicketForm } from './Tickets'
 import { PersonalAssets } from './PersonalAssets'
 import { ModuleNav } from './ModuleNav'
 import {
-  Governance,
   MailboxResult,
   ContactPanel,
   FlowDialog,
@@ -143,8 +142,11 @@ export type Item = {
   asset?: Detail
   hardwareSearch?: string[]
   hardwareList?: Record<string, string>
+  inventoryFacts?: Record<string, string>
+  inventorySubcategory?: string
   assetKey?: string
   imported?: boolean
+  labelParts?: { kind: string; connection: string; serial: string }[]
   sheet?: {
     legacy: string
     originalTag: string
@@ -2341,8 +2343,13 @@ function Home({
                 />
               ) : page === 'Company settings' ? (
                 <>
-                  {companyAdmin && <Governance />}
                   <Company
+                    governance={companyAdmin}
+                    roles={
+                      pages.includes('Role management')
+                        ? () => selectPage('Role management')
+                        : undefined
+                    }
                     key={activeMenu?.id || page}
                     initialTab={view}
                     refresh={refresh}

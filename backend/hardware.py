@@ -190,6 +190,16 @@ class Definition(Strict):
     width: int = Field(1, ge=1, le=3)
 
 
+def draft_fields(draft):
+    if not draft:
+        return []
+    return draft["fields"] if "fields" in draft else [draft["field"]]
+
+
+def field_identity(f):
+    return tuple(f[k] for k in ("category", "sub", "part", "key"))
+
+
 class Schema(Strict):
     version: int = 0
     categories: dict[str, list[str]]
@@ -242,7 +252,8 @@ def schema(db):
 def credential_field(key, label):
     return re.search(
         r"password|passphrase|secret|token|(?:private|api|access|ssh|encryption)[ _-]*key",
-        key + " " + label, re.I,
+        key + " " + label,
+        re.I,
     )
 
 
@@ -261,7 +272,8 @@ def applicable(cfg, category, sub="", part="", role=None, include_retired=False)
     return {
         k: v
         for k, v in result.items()
-        if (v["active"] or include_retired) and (not role or not v["roles"] or role in v["roles"])
+        if (v["active"] or include_retired)
+        and (not role or not v["roles"] or role in v["roles"])
     }
 
 
@@ -487,7 +499,7 @@ def configuration(user=Depends(current), db=Depends(database)):
     cfg = schema(db)
     return dict(
         config=cfg,
-        draft=read(db,f"forms/draft/{user.id}"),
+        draft=read(db, f"forms/draft/{user.id}"),
         defaults=defaults(),
         fields=CAT["fields"],
         kinds=CAT["kinds"],
@@ -503,7 +515,8 @@ def configure(data: Schema, user=Depends(current), db=Depends(database)):
     guard(db, user, "Edit")
     saas.lock(db, db.info["tenant"])
     from .asset_flow import change
-    change(db,user,"publish")
+
+    change(db, user, "publish")
     prior = schema(db)
     check(
         prior["version"] == data.version,
@@ -518,9 +531,30 @@ def configure(data: Schema, user=Depends(current), db=Depends(database)):
         sql(db, "update asset_components set serial_key=null")
         for row in rows:
             set_serial(db, row.id, row.details, cfg)
-    draft=read(db,f"forms/draft/{user.id}")
-    if draft and draft["field"] in cfg["fields"]:
-        sql(db,"delete from asset_store where key=:k",k=f"forms/draft/{user.id}")
+    draft_key = f"forms/draft/{user.id}"
+    draft = read(db, draft_key)
+    if draft:
+        pending = [f for f in draft_fields(draft) if f not in cfg["fields"]]
+        if not pending:
+            sql(db, "delete from asset_store where key=:k", k=draft_key)
+        elif draft["base"] == prior["version"]:
+            # Keep other drafts only against an unchanged field definition.
+            before = {field_identity(f): f for f in prior["fields"]}
+            after = {field_identity(f): f for f in cfg["fields"]}
+            if all(
+                before.get(field_identity(f)) == after.get(field_identity(f))
+                for f in pending
+            ):
+                store(
+                    db,
+                    user,
+                    draft_key,
+                    dict(
+                        base=data.version,
+                        revision=draft["revision"] + 1,
+                        fields=pending,
+                    ),
+                )
     store(db, user, "hardware/config", cfg)
     store(db, user, "hardware/schema/" + str(data.version), cfg)
     ap.enforce_storage(db)
@@ -571,21 +605,33 @@ def detail(db, user, rid, cat):
     cfg = schema(db)
     data = attributes(db, rid)
     sub = data["sub"]
-    historic = applicable(cfg, cat, sub, "", user.role, include_retired=True)
-    data["retired"] = [
-        {"label": f["label"], "value": data["values"][key]}
-        for key, f in historic.items()
-        if not f["active"] and f.get("details", True)
-        and data["values"].get(key)
-        and not data["values"][key].startswith("data:")
-        and not f.get("rules")
-    ]
-    data["values"] = filtered(cfg, user, cat, sub, "", data["values"])
+    base = sql(db, "select asset,stage from records where id=:r", r=rid).one()
+    context = dict(base.asset or {}, stage=base.stage, subcategory=sub)
+
+    def expose(row, part=""):
+        definitions = applicable(cfg, cat, sub, part, user.role, include_retired=True)
+        values = row.get("values", {})
+        visible = {k: v for k, v in values.items() if k in definitions}
+        criteria = {**context, **(row if part else {}), **visible}
+        row["retired"] = [
+            dict(label=f["label"], value=visible[k], attachment=f["kind"] in FILES)
+            for k, f in definitions.items()
+            if not f["active"]
+            and f.get("details", True)
+            and visible.get(k)
+            and all(
+                condition["field"] in criteria
+                for rule in f.get("rules", [])
+                for condition in rule["when"]
+            )
+            and resolve(f, criteria)["show"]
+        ]
+        row["values"] = filtered(cfg, user, cat, sub, part, values)
+
+    expose(data)
     data["parts"] = parts(db, rid)
     for part in data["parts"]:
-        part["values"] = filtered(
-            cfg, user, cat, sub, part["Component Type"], part.get("values", {})
-        )
+        expose(part, part["Component Type"])
     return dict(data, version=cfg["version"])
 
 
@@ -662,7 +708,7 @@ def validate_fields(
             validate_value(f, v)
             if f["unique"]:
                 table = (
-                    "select id::text as ref,details->'values' as vals from asset_components"
+                    "select id::text as ref,details->'values' as vals from asset_components order by asset_id,id"
                     if part
                     else "select split_part(key,'/',3) as ref,data->'values' as vals from asset_store where key like 'hardware/fields/%'"
                 )
@@ -854,7 +900,7 @@ def apply(db, user, rid, data, old, excel=False):
             "Component changed. Reload the record.",
             409,
         )
-        p = {k: v for k, v in row.items() if k not in ("id", "version")}
+        p = {k: v for k, v in row.items() if k not in ("id", "version", "retired")}
         if before and before["Component Status"] in END:
             check(
                 {
@@ -1149,9 +1195,15 @@ def attach(db, user, result, visible):
     if not caps["hardware"]:
         return
     cfg = schema(db)
+    caps["listingFields"] = {
+        f["key"]: f["label"]
+        for f in cfg["fields"]
+        if f["active"] and f["listing"] and not f["part"] and f["kind"] not in FILES
+        and (not f["roles"] or user.role in f["roles"])
+    }
     for r in sql(
         db,
-        """select r.id,r.asset->>'type' cat,s.data, r.asset_profile->'facts' facts from records r
+        """select r.id,r.asset->>'type' cat,r.asset,r.stage,s.data, r.asset_profile->'facts' facts from records r
           left join asset_store s on s.key='hardware/fields/'||r.id where r.kind='IT assets'""",
     ):
         row = visible.get(r.id)
@@ -1172,11 +1224,15 @@ def attach(db, user, result, visible):
             and definitions[k]["search"]
             and not v.startswith("data:")
         ]
+        criteria = {**(r.asset or {}), "stage": r.stage, "subcategory": sub,
+                    **{k: v for k, v in vals.items() if k in definitions}}
         row["hardwareList"] = {
-            f["label"]: vals[k]
-            for k, f in definitions.items()
-            if f["listing"] and vals.get(k) and not vals[k].startswith("data:")
+            k: vals[k] for k, f in definitions.items()
+            if f["listing"] and k in caps["listingFields"] and vals.get(k)
+            and not vals[k].startswith("data:") and resolve(f, criteria)["show"]
         }
+        if sub:
+            row["inventorySubcategory"] = sub
     for r in sql(
         db,
         "select asset_id,details-'Component Image'-'Supporting Documents'-'values' p,details->'values' vals from asset_components",
@@ -1184,6 +1240,19 @@ def attach(db, user, result, visible):
         row = visible.get(r.asset_id)
         if row and "hardwareSearch" in row:
             row["hardwareSearch"].extend(r.p.values())
+            kind = r.p["Component Type"]
+            if (
+                "Export" in row["actions"]
+                and r.p["Component Status"] == "Installed"
+                and kind in {"Accessory", "Keyboard", "Mouse", "Charger", "Docking Station"}
+            ):
+                row.setdefault("labelParts", []).append(
+                    dict(
+                        kind=kind,
+                        serial=r.p.get("Serial Number") or r.p.get("OEM Serial Number") or "",
+                        connection="",
+                    )
+                )
             if r.vals:
                 defs = applicable(
                     cfg,

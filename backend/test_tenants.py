@@ -19,6 +19,8 @@ class Tenants(unittest.TestCase):
         os.environ.pop("CRM_SMTP",None)
         from . import main as m
         assert m.engine.url.database==dbname
+        from .queue_checks import check_delivery, check_worker
+        check_delivery(self)
         self.addCleanup(m.engine.dispose)
         def client():
             return TestClient(m.app,headers={"x-laya":"web"})
@@ -102,8 +104,23 @@ class Tenants(unittest.TestCase):
         # The second tenant also has an MD with the module, but no access to this device.
         asset=call(a,"records",dict(kind="IT assets",title="Tenant one device",stage="In stock",
                    owner=call(a,"workspace")["user"]["id"],asset=dict(mode="Device",tag="QA-BOUNDARY",type="Laptop",group="HQ")))
+        layout = "assets/inventory-columns"
+        picked = ["tag", "title", "purchaseDate"]
+        call(a,layout,dict(columns=picked),method="PUT")
+        call(a,layout,dict(columns=["tag","tag"]),422,"PUT")
+        self.assertEqual(call(a,"workspace")["assetWorkspace"]["columns"],picked)
+        self.assertEqual(call(b,"workspace")["assetWorkspace"]["columns"],[])
+        call(a,layout,dict(columns=[]),method="PUT")
+        self.assertEqual(call(a,"workspace")["assetWorkspace"]["columns"],[])
         path="assets/"+str(asset["id"])
         work=dict(kind="audit",state="Verified",description="Tenant one inspection",version=0)
+        self.assertEqual(call(a,path+"/repairs"),[])
+        call(b,path+"/repairs",code=404)
+        from unittest.mock import patch
+        with patch.dict(os.environ, CRM_SIGNIN_WORKSPACE="one"):
+            self.assertEqual(call(a,path+"/repairs"),[])
+        with patch.dict(os.environ, CRM_SIGNIN_WORKSPACE="two"):
+            call(a,path+"/repairs",code=404)
         call(a,path+"/work",work)
         call(b,path+"/work",work,404)
         snapshot=call(a,path+"/work",dict(kind="backup",state="Saved",version=0,
@@ -333,6 +350,7 @@ with m.Session(m.engine) as db:
         self.assertFalse(staff_entry()["active"])
         call(client(),"company-login",login,403)
         self.assertEqual(call(b,"workspace")["user"]["email"],md["email"])
+        check_worker(self, call(b,"workspace")["user"]["id"])
         call(admin,"platform/status/one",dict(status="Suspended"))
         call(a,"workspace",code=401)
         self.assertEqual(call(b,"workspace")["records"][0]["title"],"private-two")

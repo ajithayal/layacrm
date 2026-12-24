@@ -73,6 +73,7 @@ def change(db, u, kind):
 @app.get("/api/v1/governance")
 def setup(u=Depends(current), db=Depends(database)):
     from .business_mail import SERVICES, REDIRECT
+    from .business_queue import enabled as dispatch_enabled
 
     admin(db, u)
     items = sql(
@@ -85,6 +86,7 @@ def setup(u=Depends(current), db=Depends(database)):
     )
     return dict(
         policy=policy(db),
+        dispatch=dispatch_enabled(),
         redirect=REDIRECT,
         service=(hw.read(db, "business/service") or {}).get("email"),
         lab=qa(db),
@@ -247,6 +249,7 @@ def enqueue(db, u, recipient, ref, retry=None, *, system=False):
             "Resolve the mailbox issue before retrying.",
             409,
         )
+        retry.pop("reason", None)
         retry.update(status=status, attempts=retry["attempts"] + 1)
         hw.store(db, u, key, retry)
         log(db, u, "Mailbox retry " + status + " " + str(ref))
@@ -629,35 +632,77 @@ def purge(rid: int, data: Purge, u=Depends(current), db=Depends(database)):
     return {"ok": True}
 
 
-class FormDraft(Strict):
+class DraftVersion(Strict):
     base: int
     revision: int
+
+
+class FormDraft(DraftVersion):
     field: hw.Definition
 
 
-@app.put("/api/v1/assets/hardware/form-draft")
-def save_draft(data: FormDraft, u=Depends(current), db=Depends(database)):
+def checked_draft(db, u, data, discard=False):
     hw.guard(db, u, "Edit")
     saas.lock(db, db.info["tenant"])
     key = f"forms/draft/{u.id}"
     prior = hw.read(db, key) or {}
     check(
-        data.base == hw.schema(db)["version"]
-        and data.revision == prior.get("revision", 0),
+        data.revision == prior.get("revision", 0)
+        and data.base == prior.get("base", data.base)
+        and (discard or data.base == hw.schema(db)["version"]),
         "Form changed. Reload and compare before saving.",
         409,
     )
+    return key, hw.draft_fields(prior)
+
+
+@app.put("/api/v1/assets/hardware/form-draft")
+def save_draft(data: FormDraft, u=Depends(current), db=Depends(database)):
+    key, fields = checked_draft(db, u, data)
+    field = data.field.model_dump()
     check(
-        not hw.credential_field(data.field.key, data.field.label),
-        "Do not store credentials.",
+        field["label"].strip()
+        and not hw.credential_field(field["key"], field["label"]),
+        "Use a descriptive field name. Do not store credentials.",
         422,
     )
-    data.revision += 1
-    hw.store(db, u, key, data.model_dump())
+    pending = {hw.field_identity(f): f for f in fields}
+    pending[hw.field_identity(field)] = field
+    draft = dict(
+        base=data.base, revision=data.revision + 1, fields=list(pending.values())
+    )
+    check(
+        len(pending) <= 100 and len(json.dumps(draft)) < 1500000,
+        "Draft too large.",
+        422,
+    )
+    hw.store(db, u, key, draft)
     ap.enforce_storage(db)
-    log(db, u, f"Saved asset form draft v{data.revision}")
+    log(db, u, f"Saved asset form draft v{draft['revision']}")
     db.commit()
-    return data
+    return draft
+
+
+@app.post("/api/v1/assets/hardware/form-draft/publish")
+def publish_draft(data: DraftVersion, u=Depends(current), db=Depends(database)):
+    key, fields = checked_draft(db, u, data)
+    check(fields, "Draft unavailable.", 409)
+    schema = hw.schema(db)
+    merged = {hw.field_identity(f): f for f in schema["fields"]}
+    merged.update((hw.field_identity(f), f) for f in fields)
+    config = hw.Schema.model_validate(dict(schema, fields=list(merged.values())))
+    # The shared schema writer validates the whole set before committing once.
+    return hw.configure(config, u, db)
+
+
+@app.delete("/api/v1/assets/hardware/form-draft")
+def discard_draft(data: DraftVersion, u=Depends(current), db=Depends(database)):
+    key, fields = checked_draft(db, u, data, discard=True)
+    check(fields, "Draft unavailable.", 409)
+    sql(db, "delete from asset_store where key=:k", k=key)
+    log(db, u, "Discarded unpublished asset form draft")
+    db.commit()
+    return {"ok": True}
 
 
 class Return(Strict):

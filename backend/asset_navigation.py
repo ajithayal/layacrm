@@ -74,16 +74,31 @@ def attach(db, user, result, visible):
     from .assets import fixed_group
     caps["fixedGroup"] = fixed_group(db)
     result["assetWorkspace"] = caps
-    from . import hardware
+    from . import asset_profiles, hardware
     hardware.attach(db,user,result,visible)
+    caps["columns"] = (hardware.read(db, f"inventory/columns/{user.id}") or {}).get("keys", [])
+    requested = set(caps["columns"])
+    custom = set()
+    if caps["notes"]:
+        settings = hardware.read(db, "settings") or {}
+        custom.update("custom:" + name for names in settings.get("fields", {}).values()
+                      for name in names if not hardware.credential_field(name, ""))
+    # Never use client-supplied column names to project arbitrary profile data.
+    attributes = set(
+        "subcategory description raid power interface sensor dpi battery layout keys "
+        "screen resolution refresh ports technology speed cartridge duplex poe managed "
+        "wan wifi throughput firmware subscription bays capacity runtime voltage lens "
+        "night storage frequency rackUnits dimensions material specification warrantyType "
+        "provider amcStart support siteBranch assignedDate manager tags".split()
+    )
     staff_ids = {str(person["id"]) for person in result["staff"]}
-    for rid, warranty, amc, building, rack, purchased, start, employee in sql(
+    for rid, warranty, amc, building, rack, purchased, start, employee, facts in sql(
         db,
         """
         select id,asset_profile#>>'{facts,warrantyEnd}',asset_profile#>>'{facts,amcEnd}',
         asset_profile#>>'{facts,building}',asset_profile#>>'{facts,rack}',
         asset_profile#>>'{facts,purchaseDate}',asset_profile#>>'{facts,warrantyStart}',
-        asset_profile#>>'{facts,employeeId}'
+        asset_profile#>>'{facts,employeeId}',asset_profile->'facts'
         from records where kind='IT assets' and asset_profile is not null""",
     ):
         if rid in visible:
@@ -93,6 +108,20 @@ def attach(db, user, result, visible):
                 purchaseDate=purchased if "Value" in visible[rid]["actions"] else None,
                 employeeId=employee if employee in staff_ids else None,
             )
+            row = visible[rid]
+            allowed = attributes
+            if "Value" in row["actions"]:
+                allowed = allowed | asset_profiles.FINANCE
+            if "Notes" in row["actions"]:
+                names = {k for k in (facts or {}) if k.startswith("custom:")
+                         and not hardware.credential_field(k, "")}
+                custom.update(names)
+                allowed = allowed | names
+            row["inventoryFacts"] = {
+                k: v for k, v in (facts or {}).items() if k in allowed and k in requested
+                and isinstance(v, str) and not v.startswith("data:")
+            }
+    caps["customColumns"] = sorted(custom, key=str.casefold)
     for rid, state in sql(
         db,
         """select distinct on (data->>'rid') (data->>'rid')::int, data->>'state'

@@ -674,6 +674,19 @@ export function Designer({
   )
 }
 
+function accessoryLabels(row?: AssetRow) {
+  const serials = new Set<string>()
+  return [...(row?.sheet?.parts || []), ...(row?.labelParts || [])].filter(
+    (part) => {
+      const key = part.serial.trim().toLowerCase()
+      if (!key) return true
+      if (serials.has(key)) return false
+      serials.add(key)
+      return true
+    },
+  )
+}
+
 export function Center({
   mode,
   selectedIds,
@@ -785,8 +798,8 @@ export function Center({
   )
   const [bundle, setBundle] = useState(false)
   const batch = labels.flatMap((sticker) => {
-    const parts = selected.find((r) => r.id === sticker.id)?.sheet?.parts || []
     if (!bundle) return [sticker]
+    const parts = accessoryLabels(selected.find((r) => r.id === sticker.id))
     return [
       sticker,
       ...parts.map((part, index) => ({
@@ -1054,7 +1067,7 @@ export function Center({
             Clear selection
           </button>
           <span>{selected.length} selected</span>
-          {selected.some((r) => r.sheet?.parts.length) && (
+          {selected.some((r) => accessoryLabels(r).length) && (
             <label>
               <input
                 type="checkbox"

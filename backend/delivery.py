@@ -12,7 +12,9 @@ from .tenancy import platform, sql, check, limit, Strict, ENABLED
 
 _identities = ROOT / ".local" / "crm-identities.json"
 SENDER = os.getenv("CRM_MAIL_SENDER") or (
-    json.loads(_identities.read_text(encoding="utf8"))["sender"] if _identities.is_file() else ""
+    json.loads(_identities.read_text(encoding="utf8"))["sender"]
+    if _identities.is_file()
+    else ""
 )
 FROM = "Application Administration"
 DATA = Path(os.getenv("CRM_PRIVATE_DIR", str(ROOT / ".local" / "private")))
@@ -139,7 +141,8 @@ def smtp(password, message=None):
         server.ehlo()
         server.starttls(context=ssl.create_default_context())
         server.ehlo()
-        if not SENDER: raise ValueError("Configure CRM_MAIL_SENDER first.")
+        if not SENDER:
+            raise ValueError("Configure CRM_MAIL_SENDER first.")
         server.login(SENDER, password)
         if message is not None:
             if server.send_message(message):
@@ -306,9 +309,20 @@ def deliver_one():
         ).first()
         if not row:
             return False
-        if row.kind=="Invitation" and (not row.dedup.startswith("registration/") or not sql(db,"""select 1 from laya_control.jobs where 'registration/'||tracking::text=:k
-           and tenant is null and expires>extract(epoch from now())""",k=row.dedup).first()):
-            sql(db,"update laya_control.outbox set state='Cancelled',payload=null where id=:i",i=row.id)
+        if row.kind == "Invitation" and (
+            not row.dedup.startswith("registration/")
+            or not sql(
+                db,
+                """select 1 from laya_control.jobs where 'registration/'||tracking::text=:k
+           and tenant is null and expires>extract(epoch from now())""",
+                k=row.dedup,
+            ).first()
+        ):
+            sql(
+                db,
+                "update laya_control.outbox set state='Cancelled',payload=null where id=:i",
+                i=row.id,
+            )
             db.commit()
             return True
         if (
@@ -448,7 +462,16 @@ if ENABLED:
         stop.clear()
         app.state.processor = threading.Thread(target=work, daemon=True)
         app.state.processor.start()
+        from . import business_queue
+
+        if business_queue.enabled():
+            app.state.business_mail = threading.Thread(
+                target=business_queue.work, daemon=True
+            )
+            app.state.business_mail.start()
 
     def shutdown():
         stop.set()
         app.state.processor.join(timeout=15)
+        if getattr(app.state, "business_mail", None):
+            app.state.business_mail.join(timeout=30)

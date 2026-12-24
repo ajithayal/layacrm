@@ -1,0 +1,508 @@
+.ap.avView {
+  --avBlue: #12679b;
+  --avGreen: #11763d;
+  --avBg: color-mix(in srgb, var(--avBlue) 7%, var(--sheet));
+}
+.dark .ap.avView,
+[data-mode='dark'] .ap.avView {
+  --avBlue: #78c9ff;
+  --avGreen: #6fe3a6;
+}
+.avView .avTools {
+  justify-content: flex-end;
+  gap: 8px;
+  margin: 0 0 16px;
+}
+.avView .apTop {
+  margin-bottom: 10px;
+}
+.avView .avLayout {
+  display: grid;
+  grid-template-columns: minmax(236px, 25%) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+.avProfile {
+  position: sticky;
+  top: calc(var(--top, 56px) + 10px);
+  max-height: calc(100dvh - var(--top, 56px) - 20px);
+  overflow: auto;
+  scrollbar-width: thin;
+  background: var(--sheet);
+  border: 1px solid var(--edge);
+  border-radius: 11px;
+  box-shadow: 0 2px 6px #14254507;
+}
+.avIdentity {
+  padding: 14px 16px;
+}
+.avPictures,
+.avSerial,
+.avUser,
+.avBadges,
+.avTicketHead,
+.avPeriod,
+.avReply {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.avProduct {
+  position: relative;
+  flex: 1;
+  display: grid;
+  place-items: center;
+  height: 100px;
+  background: var(--base);
+  border-radius: 8px;
+  color: var(--quiet);
+}
+.avProduct img {
+  object-fit: contain;
+  max-height: 100px;
+  width: 100%;
+  border-radius: 7px;
+}
+.avView .avIcon,
+.avView .avLink,
+.avView .avProfile nav button,
+.avQR a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  cursor: pointer;
+  font: inherit;
+  color: var(--avBlue);
+  text-decoration: none;
+  min-height: 30px;
+  padding: 2px;
+}
+.avView .avIcon {
+  width: 30px;
+  flex-shrink: 0;
+  border-radius: 6px;
+}
+.avProduct .avIcon {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  background: var(--sheet);
+  border: 1px solid var(--edge);
+}
+.avQR {
+  display: grid;
+  justify-items: center;
+}
+.avQR img {
+  width: 78px;
+  height: 78px;
+}
+.avQR a,
+.avView .avLink {
+  font-size: 13px;
+  font-weight: 500;
+  min-height: 24px;
+}
+.avView .avLink:hover,
+.avQR a:hover {
+  text-decoration: underline;
+}
+.avView .avIcon:hover {
+  background: var(--avBg);
+}
+.ap.avView .avProfile .avIdentity h1 {
+  font-size: 18px;
+  line-height: 1.3;
+  margin: 14px 0 3px;
+  overflow-wrap: anywhere;
+}
+.avIdentity p {
+  margin: 0 0 10px;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+.avSerial {
+  justify-content: space-between;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  padding: 5px 5px 5px 9px;
+  margin-bottom: 6px;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+.avSerial strong,
+.avView .avSerial small,
+.avFacts small,
+.avLog small {
+  display: block;
+}
+.avBadges {
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 10px 0;
+}
+.avUser {
+  margin-bottom: 7px;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+.avUser svg,
+.avProfile nav svg {
+  flex-shrink: 0;
+}
+.avView .avProfile nav {
+  display: block;
+  position: static;
+  background: none;
+  padding: 0;
+  margin: 0;
+  width: auto;
+  overflow: visible;
+}
+.avView .avProfile nav button {
+  display: flex;
+  justify-content: flex-start;
+  width: 100%;
+  min-height: 40px;
+  border-top: 1px solid var(--edge);
+  border-radius: 0;
+  color: var(--ink);
+  padding: 9px 14px;
+  gap: 10px;
+  font-size: 13px;
+  line-height: 1.4;
+  font-weight: 500;
+  text-align: left;
+  white-space: normal;
+}
+.avView .avProfile nav button:hover,
+.avView .avProfile nav button[aria-current] {
+  color: var(--avBlue);
+  background: var(--avBg);
+}
+.avView .avProfile nav button[aria-current] {
+  box-shadow: inset -3px 0 var(--avBlue);
+  font-weight: 650;
+}
+.avView label.avMobile {
+  display: none;
+}
+.avContent {
+  scroll-margin-top: calc(var(--top, 56px) + 12px);
+  outline: none;
+}
+.avView .apCard[hidden] {
+  display: none !important;
+}
+.avView .apCard h2 svg {
+  color: var(--avBlue);
+  background: var(--avBg);
+}
+.avView .apCard {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  scroll-margin-top: calc(var(--top, 56px) + 14px);
+}
+.avView .apSections {
+  gap: 14px;
+}
+.avView .apCard.apHalf {
+  grid-column: span 12;
+}
+.avView .apGrid + .apGrid {
+  margin-top: 16px;
+}
+.avView .good {
+  --avTone: var(--avGreen);
+}
+.avView .blue {
+  --avTone: var(--avBlue);
+}
+.avView .orange {
+  --avTone: #c65a0e;
+}
+.avView .amber {
+  --avTone: #a57b08;
+}
+.avView .bad {
+  --avTone: #d32e3f;
+}
+.avView .neutral {
+  --avTone: var(--quiet);
+}
+.avView .avPill {
+  display: inline-flex;
+  align-items: center;
+  background: color-mix(in srgb, var(--avTone) 10%, var(--sheet));
+  color: var(--avTone);
+  border: 1px solid color-mix(in srgb, var(--avTone) 22%, var(--sheet));
+  padding: 3px 8px;
+  border-radius: 14px;
+  line-height: 1.35;
+  font-size: 12px;
+  font-weight: 600;
+}
+.avFacts,
+.avCoverage {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+.avFacts > div,
+.avPeriod {
+  border: 1px solid var(--edge);
+  border-radius: 7px;
+  padding: 10px 12px;
+}
+.avFacts strong {
+  display: block;
+  margin-top: 4px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.avSummary strong {
+  font-size: 16px;
+}
+.avCoverage {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0 0 20px;
+}
+.avPeriod {
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.avPeriod span {
+  color: var(--avTone);
+  font-weight: 600;
+}
+.avPeriod progress {
+  width: 100%;
+  height: 9px;
+  accent-color: var(--avTone);
+}
+.avView .avTicketHead {
+  flex-wrap: wrap;
+  font-size: 15px;
+}
+.avTicketHead strong {
+  font-weight: 500;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.avTicketHead .avIcon {
+  margin-left: auto;
+}
+.avTrack {
+  display: flex;
+  overflow: auto;
+  padding: 12px 0 6px;
+  margin: 14px 0;
+  gap: 0;
+}
+.avTrack > div {
+  position: relative;
+  text-align: center;
+  flex: 1 0 84px;
+  color: var(--avTone);
+  font-size: 12px;
+  font-weight: 600;
+}
+.avTrack > div::before,
+.avTrack > div::after {
+  position: absolute;
+  top: 11px;
+  height: 2px;
+  background: var(--avTone);
+  content: '';
+  width: 50%;
+  left: 0;
+  opacity: 0.65;
+}
+.avTrack > div::after {
+  left: 50%;
+}
+.avTrack > div:first-child:before,
+.avTrack > div:last-child:after {
+  display: none;
+}
+.avTrack span {
+  position: relative;
+  z-index: 1;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--sheet);
+  background: var(--avTone);
+  margin: 0 auto 6px;
+  box-shadow: 0 0 0 4px var(--sheet);
+}
+.avTrack .neutral span {
+  background: var(--sheet);
+  border: 2px solid var(--border);
+}
+.avTrack .neutral:before {
+  background: var(--border);
+}
+.avLog {
+  padding: 0;
+  display: grid;
+  gap: 10px;
+  list-style: none;
+  margin: 12px 0 20px;
+}
+.avLog li {
+  display: grid;
+  grid-template-columns: minmax(110px, 1fr) minmax(128px, 1.2fr) 2fr;
+  align-items: center;
+  gap: 16px;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  padding: 14px;
+  white-space: pre-line;
+  font-size: 13px;
+}
+.avLog time {
+  color: var(--quiet);
+}
+.avView .avRepair h3 {
+  margin: 22px 0 12px;
+  font-size: 16px;
+}
+.avScroll {
+  max-width: 100%;
+  overflow: auto;
+}
+.avScroll table {
+  min-width: 850px;
+  width: 100%;
+  font-size: 13px;
+}
+.avScroll :is(th, td) {
+  padding: 10px;
+  white-space: normal;
+  text-align: left;
+}
+.avScroll th {
+  background: var(--base);
+}
+.avScroll td {
+  border-bottom: 1px solid var(--edge);
+}
+.avReply {
+  align-items: end;
+  flex-wrap: wrap;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--edge);
+}
+.avReply label:nth-child(2) {
+  flex: 1;
+  min-width: 160px;
+}
+.avReply p {
+  width: 100%;
+  color: var(--accent);
+}
+.avView :is(button, a, select):focus-visible {
+  outline: 2px solid var(--avBlue);
+  outline-offset: -2px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .avTrack .blue span {
+    animation: avPulse 1.9s infinite;
+  }
+  @keyframes avPulse {
+    50% {
+      box-shadow: 0 0 0 6px var(--avBg);
+    }
+  }
+}
+@media (max-width: 1200px) {
+  .avFacts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .avView .apGrid > *:not(.long) {
+    grid-column: span 6;
+  }
+  .avView .avLayout {
+    gap: 12px;
+  }
+  .avLog li {
+    grid-template-columns: 1fr 1.5fr;
+    gap: 6px;
+  }
+  .avLog li > div {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 760px) {
+  .avView .avLayout {
+    display: block;
+  }
+  .avView .avProfile {
+    position: static;
+    max-height: none;
+    margin-bottom: 12px;
+  }
+  .avView .avProfile nav {
+    display: none;
+  }
+  .avView label.avMobile {
+    display: flex;
+    padding: 0 14px 14px;
+  }
+  .avView .avTools {
+    justify-content: flex-start;
+    gap: 6px;
+  }
+  .avIdentity {
+    padding: 12px 14px;
+  }
+  .avView .avIdentity h1 {
+    margin-top: 6px;
+  }
+  .avView .avProduct {
+    height: 84px;
+  }
+  .avView .avProduct img {
+    max-height: 84px;
+  }
+  .avView .avSerial {
+    display: inline-flex;
+    vertical-align: top;
+    width: calc(50% - 4px);
+    gap: 0;
+  }
+  .avSerial + .avSerial {
+    margin-left: 8px;
+  }
+  .avCoverage {
+    grid-template-columns: 1fr;
+  }
+  .avView .apGrid > *:not(.long) {
+    grid-column: 1/-1;
+  }
+  .avView .apCard {
+    padding: 14px;
+  }
+  .avView .avTicketHead strong {
+    width: 100%;
+  }
+  .avView .avFacts > div {
+    padding: 8px;
+  }
+  .avLog li {
+    grid-template-columns: 1fr;
+  }
+  .avView .avReply label {
+    width: 100%;
+    flex: auto;
+  }
+}

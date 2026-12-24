@@ -20,6 +20,7 @@ type Policy = {
 }
 type Governance = {
   policy: Policy
+  dispatch: boolean
   configured: string[]
   redirect: string
   lab: boolean
@@ -34,6 +35,8 @@ type Governance = {
     at: string
     actor: string
     status: string
+    reason?: string
+    due?: number
     sender: string
     recipient: string
   }[]
@@ -80,9 +83,16 @@ function usePanel<T>(path: string) {
   return { info, busy, save, alerts }
 }
 
-export function Governance() {
+export function Governance({
+  tab,
+  branding,
+  roles,
+}: {
+  tab: string
+  branding: () => void
+  roles?: () => void
+}) {
   const { info, busy, save, alerts } = usePanel<Governance>('governance')
-  const [tab, choose] = useState('Asset Governance')
   const config = info?.policy
   const flags =
     tab === 'Mail Setup'
@@ -101,15 +111,12 @@ export function Governance() {
         }
   return (
     <section className="card flow">
-      <div className="flowTabs">
-        {['Asset Governance', 'Mail Setup', 'Delivery Monitor', 'Audit'].map(
-          (t) => (
-            <button key={t} aria-pressed={t === tab} onClick={() => choose(t)}>
-              {t}
-            </button>
-          ),
-        )}
-      </div>
+      {tab === 'Asset Governance' && (
+        <div className="hwBar">
+          <button onClick={branding}>Manage company branding</button>
+          {roles && <button onClick={roles}>Manage role permissions</button>}
+        </div>
+      )}
       {alerts}
       {config &&
         (tab === 'Audit' ? (
@@ -125,6 +132,13 @@ export function Governance() {
         ) : tab === 'Delivery Monitor' ? (
           <>
             <h3>Business notifications</h3>
+            <p>
+              {info.policy.simulation
+                ? 'Test mode. Only simulated delivery is available.'
+                : info.dispatch
+                  ? 'Business mail processing enabled.'
+                  : 'Dispatch is disabled. Valid events stay queued.'}
+            </p>
             {!info.mail.length && <p>No business deliveries recorded.</p>}
             {info.mail.map((x, i) => (
               <article key={i}>
@@ -136,6 +150,19 @@ export function Governance() {
                   {x.recipient || 'Unverified recipient'}
                 </p>
                 {x.subject && <p>{x.subject}</p>}
+                <p>
+                  Attempt {x.attempts || 1}
+                  {x.reason && x.reason !== x.status ? ' · ' + x.reason : ''}
+                  {x.due
+                    ? ' · Next retry ' + new Date(x.due * 1000).toLocaleString()
+                    : ''}
+                </p>
+                {x.status === 'Delivery uncertain' && (
+                  <p role="alert">
+                    Check the sender’s Sent folder before taking further action.
+                    Automatic retries stopped.
+                  </p>
+                )}
                 <small>{new Date(x.at).toLocaleString()}</small>
                 {x.senderId &&
                   x.attempts < 4 &&
@@ -220,8 +247,8 @@ export function Governance() {
                 <p>Use {'{reference}'} for the request number.</p>
                 <p>
                   Simulation is available only for disposable test users.
-                  Delivery stays queued outside simulation. Business mail cannot
-                  use the activation sender.
+                  Outside test mode, sending requires a separately enabled mail
+                  processor. Business mail cannot use the activation sender.
                 </p>
               </>
             ) : (

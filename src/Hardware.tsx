@@ -314,18 +314,7 @@ export function HardwarePanel({
         mode={editing ? (item ? 'edit' : 'add') : 'details'}
         update={(values) => patch({ values })}
       />
-      {!editing && !!h.retired?.length && (
-        <section>
-          <h4>Retired fields</h4>
-          {h.retired.map(
-            (field: { label: string; value: string }, index: number) => (
-              <p key={index}>
-                <b>{field.label}</b> · {field.value}
-              </p>
-            ),
-          )}
-        </section>
-      )}
+      {!editing && <RetiredFields rows={h.retired} />}
       <h4>Components · {parts.length}</h4>
       {editing && (
         <div className="hwBar">
@@ -640,6 +629,7 @@ export function HardwarePanel({
             mode={view ? 'details' : p.version ? 'edit' : 'add'}
             update={(values) => edit({ ...p, values })}
           />
+          {view && <RetiredFields rows={p.retired} />}
           <footer>
             <button onClick={close}>{view ? 'Close details' : 'Cancel'}</button>
             {!view && (
@@ -651,5 +641,30 @@ export function HardwarePanel({
         </Modal>
       )}
     </div>
+  )
+}
+
+function RetiredFields({ rows }: { rows?: Row[] }) {
+  if (!rows?.length) return null
+  return (
+    <section>
+      <h4>Retired fields</h4>
+      {rows.map((field, i) => (
+        <p key={i}>
+          <b>{field.label}</b> ·{' '}
+          {field.attachment ? (
+            field.value.startsWith('data:') ? (
+              <a href={field.value} download={field.label}>
+                Download archived attachment
+              </a>
+            ) : (
+              'Attachment unavailable'
+            )
+          ) : (
+            field.value
+          )}
+        </p>
+      ))}
+    </section>
   )
 }

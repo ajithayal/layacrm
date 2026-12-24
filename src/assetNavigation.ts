@@ -35,6 +35,9 @@ import {
 } from 'lucide-react'
 
 export type AssetCapabilities = {
+  columns?: string[]
+  listingFields?: Record<string, string>
+  customColumns?: string[]
   hardware?: boolean
   fixedGroup?: string
   issue: boolean

@@ -90,7 +90,7 @@
   padding: 0;
 }
 .assetSheet .deviceList .deviceCheck input,
-.deviceColumns input[type='checkbox'] {
+.inventoryPicker input[type='checkbox'] {
   width: 17px;
   height: 17px;
   min-height: 0;
@@ -266,53 +266,226 @@
   color: var(--accent);
   font-weight: 500;
 }
-.deviceColumns {
-  position: relative;
-  z-index: 3;
+
+.deviceColumns span {
+  padding: 1px 6px;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 9%, var(--sheet));
+  border-radius: 6px;
+  font-size: 12px;
 }
-.deviceColumns summary.uiControl {
-  display: flex;
-  cursor: pointer;
-  list-style: none;
-  gap: 5px;
-  align-items: center;
-  justify-content: center;
-  min-height: 36px;
-}
-.deviceColumns summary::-webkit-details-marker {
-  display: none;
-}
-.deviceColumns > div {
-  position: absolute;
-  top: calc(100% + 5px);
-  left: 0;
-  width: 188px;
-  max-height: min(365px, 55vh);
-  overflow: auto;
-  padding: 12px;
+dialog.inventoryPicker {
+  width: min(750px, 96vw);
+  max-width: 96vw;
+  height: min(650px, 94dvh);
+  max-height: 94dvh;
+  padding: 0;
+  margin: auto;
   background: var(--sheet);
+  color: var(--ink);
   border: 1px solid var(--border);
-  box-shadow: 0 8px 28px #11234120;
-  border-radius: 8px;
+  border-radius: 14px;
+  box-shadow: 0 18px 65px #142b4d36;
+  font-size: 14px;
 }
-.deviceColumns strong {
-  font-size: 13px;
-  display: block;
-  margin-bottom: 6px;
+.inventoryPicker::backdrop {
+  background: #11233d68;
 }
-.assetFilters .deviceColumns label {
+.inventoryPicker[open] {
+  display: flex;
+  flex-direction: column;
+}
+.inventoryPicker header,
+.inventoryPicker footer,
+.pickerTools,
+.pickedColumn,
+.inventoryPicker .pickerSearch {
   display: flex;
   align-items: center;
-  gap: 9px;
-  cursor: pointer;
-  min-height: 32px;
+  gap: 8px;
+}
+.inventoryPicker header,
+.inventoryPicker footer {
+  padding: 16px 20px;
+  height: auto;
+  flex: none;
+  background: var(--sheet);
+  position: static;
+  width: auto;
+  margin: 0;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  border: 0;
+}
+.inventoryPicker header {
+  border-bottom: 1px solid var(--border);
+}
+.inventoryPicker footer {
+  border-top: 1px solid var(--border);
+  justify-content: flex-end;
+}
+.inventoryPicker footer button:first-child {
+  margin-right: auto;
+}
+.inventoryPicker h2 {
+  font-size: 19px;
+  margin: 0;
+}
+.inventoryPicker p {
+  margin: 4px 0 0;
+  color: var(--muted);
   font-size: 13px;
 }
-.deviceColumns label:hover {
+.inventoryPicker .pickerPanes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 0;
+  flex: 1;
+}
+.pickerPanes section {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  padding: 16px 18px 8px;
+}
+.pickerPanes section + section {
+  border-left: 1px solid var(--border);
   background: var(--base);
 }
+.inventoryPicker .pickerSearch {
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding-left: 10px;
+  color: var(--muted);
+}
+.inventoryPicker .pickerSearch input {
+  margin: 0;
+  box-shadow: none;
+  min-width: 0;
+  flex: 1;
+  background: transparent;
+  border: 0;
+  height: 36px;
+  padding: 4px;
+}
+.inventoryPicker .pickerSearch input:focus-visible {
+  outline: none;
+}
+.inventoryPicker .pickerSearch:focus-within {
+  outline: 2px solid var(--accent);
+}
+.pickerTools {
+  justify-content: space-between;
+  min-height: 42px;
+}
+.inventoryPicker .pickerTools button,
+.inventoryPicker .pickedColumn button,
+.inventoryPicker header button {
+  padding: 5px;
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+  min-height: 30px;
+  color: var(--muted);
+}
+.inventoryPicker .pickerTools button {
+  color: var(--accent);
+  font-size: 13px;
+}
+.inventoryPicker .pickedColumn button:enabled:hover,
+.inventoryPicker header button:hover {
+  background: var(--base);
+  color: var(--accent);
+}
+.pickerScroll {
+  overflow: auto;
+  overscroll-behavior: contain;
+  flex: 1;
+  padding: 0 4px 8px 0;
+}
+.inventoryPicker .pickerScroll h3 {
+  font-size: 12px;
+  line-height: 18px;
+  padding: 6px 9px;
+  margin: 4px 0;
+  background: var(--base);
+  border-radius: 4px;
+  color: var(--muted);
+}
+.inventoryPicker .pickerScroll h3:before {
+  display: none;
+}
+.assetFilters .inventoryPicker .pickerScroll label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  min-height: 34px;
+  padding: 4px 8px;
+  cursor: pointer;
+  margin: 0;
+  word-break: break-word;
+}
+.inventoryPicker input[type='checkbox'] {
+  flex: none;
+}
+.pickerScroll label:hover {
+  background: var(--base);
+}
+.pickedColumn {
+  gap: 2px;
+  padding: 5px 6px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  margin-bottom: 6px;
+  background: var(--sheet);
+}
+.pickedColumn small {
+  width: 24px;
+  text-align: center;
+  color: var(--muted);
+}
+.pickedColumn span {
+  flex: 1;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+.inventoryPicker [role='alert'] {
+  color: var(--accent);
+  padding: 6px 16px;
+}
+@media (max-width: 620px) {
+  .inventoryPicker .pickerPanes {
+    grid-template-columns: 1fr;
+    grid-template-rows: 55% 45%;
+  }
+  .pickerPanes section + section {
+    border-left: none;
+    border-top: 1px solid var(--border);
+  }
+  .inventoryPicker header,
+  .inventoryPicker footer,
+  .pickerPanes section {
+    padding: 8px 10px;
+  }
+  .inventoryPicker header div {
+    flex: 1;
+  }
+  .inventoryPicker footer {
+    gap: 4px;
+  }
+  .inventoryPicker footer button {
+    font-size: 12px;
+    padding: 6px 8px;
+  }
+  .inventoryPicker .pickedColumn button {
+    width: 34px;
+    height: 34px;
+  }
+}
 .deviceScroll:focus-visible,
-.deviceColumns :focus-visible,
+.inventoryPicker :focus-visible,
 .deviceList :focus-visible {
   outline: 2px solid #2563eb;
   outline-offset: -2px;
@@ -329,7 +502,7 @@
     flex: 1 1 40%;
     min-width: 110px;
   }
-  .deviceColumns summary.uiControl {
+  .deviceColumns.uiControl {
     min-width: 44px;
     min-height: 44px;
   }

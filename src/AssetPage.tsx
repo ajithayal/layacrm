@@ -1,3 +1,13 @@
+import {
+  AssetFrame,
+  AssetSummary,
+  CoverageBars,
+  Assignment,
+  RepairPanel,
+  WorkHistory,
+  useAssetRepairs,
+} from './AssetView'
+import { AppWindow, Network, ArrowUpCircle } from 'lucide-react'
 import { HardwarePanel, useCatalog, changePreview } from './Hardware'
 import { ModuleNav } from './ModuleNav'
 import { DeleteAsset } from './Assets'
@@ -395,10 +405,44 @@ function Form({
     [custom, configure] = useState(''),
     [service, note] = useState(''),
     [history, events] = useState<Entry[]>(detail?.history || []),
-    [more, menu] = useState(false)
+    [view, choose] = useState('overview')
   const active = useRef(false),
     [archiving, archive] = useState(false)
+  const relatedLicenses =
+    !editing && item
+      ? data.records.filter(
+          (r) =>
+            r.kind === 'IT assets' &&
+            r.asset?.mode === 'License' &&
+            (r.source === item.id || item.source === r.id),
+        )
+      : []
   const selected = item
+  const canSeeRepairs =
+    !!data.assetWorkspace?.issue && !!item?.actions.includes('Notes')
+  const repairs = useAssetRepairs(
+    !editing && canSeeRepairs ? item?.id : undefined,
+  )
+  const assignee = data.staff.find(
+    (member) => String(member.id) === state.employeeId,
+  )
+  const pages: Record<string, string[]> = {
+    overview: ['summary', 'basic', 'assignment', 'location', 'extra'],
+    hardware: ['technical'],
+    parts: ['components'],
+    software: ['software'],
+    network: ['network'],
+    purchase: ['finance'],
+    warranty: ['warranty'],
+    assignment: ['assignment', 'location', 'transfers'],
+    repairs: ['repairs'],
+    service: ['service'],
+    upgrade: ['upgrade'],
+    movement: ['transfers'],
+    documents: ['documents'],
+    activity: ['audit', 'timeline'],
+    more: ['more', 'sticker'],
+  }
   const actions = selected?.actions || data.permissions['IT assets']
   const can = (x: string) => actions.includes(x)
   const patch = (v: Partial<Profile>) => profile((s) => ({ ...s, ...v }))
@@ -453,7 +497,9 @@ function Form({
         updates.siteBranch = staff[0].branch
         updates.department = staff[0].department
       }
-      if (v && !state.assignedDate)
+      const handingOver = p.operation === 'Assign' || p.operation === 'Transfer'
+      if (handingOver && staff.length === 1) updates.stage = 'Assigned'
+      if (v && (!state.assignedDate || (handingOver && staff.length === 1)))
         updates.assignedDate = new Date().toLocaleDateString('sv-SE')
     }
     if (k === 'bucket')
@@ -469,6 +515,7 @@ function Form({
       return null
     const required =
       ['tag', 'title', 'group', 'type', 'quantity', 'stage'].includes(k) ||
+      (p.operation === 'Assign' && k === 'custodian') ||
       (!item && k === 'condition')
     const disabled =
       fixed.includes(k) ||
@@ -629,7 +676,7 @@ function Form({
   const dirty =
     editing &&
     (hardware !== initialHardware.current ||
-      state !== original.state ||
+      Object.keys(state).some((k) => state[k] !== original.state[k]) ||
       Object.keys(p).some(
         (k) =>
           k !== 'operation' &&
@@ -713,6 +760,7 @@ function Form({
       <section
         key={id}
         id={'block-' + id}
+        hidden={!editing && !pages[view]?.includes(id)}
         className={'apCard ' + (half ? 'apHalf' : '')}
       >
         <h2>
@@ -787,6 +835,16 @@ function Form({
       ...(item ? [] : ['condition']),
     ])
       if (!state[k]?.trim()) e[k] = 'Required'
+    if (
+      p.operation === 'Assign' ||
+      (p.operation === 'Transfer' &&
+        (state.custodian || '') !== (original.state.custodian || ''))
+    ) {
+      if (!state.employeeId)
+        e.custodian = 'Select a unique employee from the directory.'
+      if (state.stage !== 'Assigned')
+        e.stage = 'Choose Live to hand over this device.'
+    }
     if (!Number.isInteger(n) || n < 1 || n > 100000)
       e.quantity = 'Enter a whole number from 1 to 100,000.'
     if (n > 1 && state.serial)
@@ -908,6 +966,7 @@ function Form({
     original.profile = { ...details() }
     finish(result.id)
     enable(false)
+    choose('overview')
     const saved = { ...asset, id: result.id }
     say('Asset saved.')
     try {
@@ -939,7 +998,8 @@ function Form({
     setSection(action === 'Edit' ? 'basic' : 'assignment')
     enable(true)
     patch({ operation: action })
-    menu(false)
+    if (action === 'Assign') set((s) => ({ ...s, stage: 'Assigned' }))
+    choose('overview')
     say('')
     if (action === 'Edit') window.scrollTo(0, 0)
     else setTimeout(() => jump('assignment'), 20)
@@ -1015,13 +1075,27 @@ function Form({
     )) {
       line(block.querySelector('h2')!.innerText, 13)
       for (const el of block.querySelectorAll<HTMLElement>(
-        '.apValue,.apEvents li,.docName',
-      ))
-        line(el.innerText.replaceAll('\\n', '   '))
+        '.apValue,.apEvents li,.docName,.avFacts>div,.avLog li',
+      )) {
+        const value = Array.from(
+          el.childNodes,
+          (node) => node.textContent || '',
+        ).join('   ')
+        if (value.trim()) line(value)
+      }
+    }
+    for (const ticket of repairs.tickets || []) {
+      line(ticket.id + ' / ' + ticket.status + ' / ' + dt(ticket.updated))
+      line(ticket.summary)
+      for (const event of ticket.messages)
+        line(
+          [dt(event.at), event.action, event.actor, event.message].join(' | '),
+        )
     }
     if (!unregistered) {
       const canvas = await raster(svg(asset), p.label.width, p.label.height)
       pdf.addPage()
+      y = 18
       line('Asset sticker', 14)
       const scale = Math.min(1, 175 / p.label.width, 240 / p.label.height)
       pdf.addImage(
@@ -1037,7 +1111,7 @@ function Form({
   }
 
   return (
-    <div className="ap apProfile">
+    <div className={'ap apProfile' + (editing ? '' : ' avView')}>
       <div className="apTop">
         <button
           className="apBack"
@@ -1046,53 +1120,33 @@ function Form({
           }}
         >
           <ArrowLeft size={16} />
-          IT assets
+          {editing ? 'IT assets' : 'Back to assets'}
         </button>
         <span>/</span>
         <span>
           {editing ? (item ? 'Edit asset' : 'Add asset') : 'Asset details'}
         </span>
       </div>
-      <div className={'apHero ' + (editing ? '' : 'viewHero')}>
-        <div className="apPhoto">
-          {image ? (
-            <img alt="Asset photograph" src={image.data} />
-          ) : (
-            <Box size={32} />
-          )}
-        </div>
-        <div className="heroText">
-          <small>{editing ? state.tag : state.type + ' · ' + state.tag}</small>
-          <h1>
-            {editing
-              ? item
-                ? p.operation + ' asset'
-                : 'Add asset'
-              : state.title === state.tag && state.model
-                ? [state.make, state.model].filter(Boolean).join(' ')
-                : state.title}
-          </h1>
-          {editing ? (
-            <p>
-              {origin
-                ? 'Tag a unit from an existing balance.'
-                : 'Fields marked * are required.'}
-            </p>
-          ) : (
-            <div className="apMeta">
-              <span>{states[state.stage]}</span>
-              <UserRound size={14} />
-              {state.custodian || 'Unassigned'}
-              <MapPin size={14} />
-              {[state.location || state.siteBranch, state.floor, state.area]
-                .filter(Boolean)
-                .join(' · ')}
+      {editing && (
+        <>
+          <div className="apHero">
+            <div className="apPhoto">
+              {image ? (
+                <img alt="Asset photograph" src={image.data} />
+              ) : (
+                <Box size={32} />
+              )}
             </div>
-          )}
-        </div>
-        <div className="apButtons">
-          {editing ? (
-            <>
+            <div className="heroText">
+              <small>{state.tag}</small>
+              <h1>{item ? p.operation + ' asset' : 'Add asset'}</h1>
+              <p>
+                {origin
+                  ? 'Tag a unit from an existing balance.'
+                  : 'Fields marked * are required.'}
+              </p>
+            </div>
+            <div className="apButtons">
               <input
                 type="file"
                 ref={photoInput}
@@ -1108,481 +1162,631 @@ function Form({
                 <ImagePlus size={16} />
                 {image ? 'Change photo' : 'Add photograph'}
               </button>
-            </>
-          ) : (
-            <>
-              {can('Edit') && (
-                <button
-                  className="primary"
-                  disabled={busy}
-                  onClick={() => begin('Edit')}
-                >
-                  <PencilLine size={15} /> Edit asset
-                </button>
-              )}
-              {can('Assign') && can('Edit') && (
-                <>
-                  <button disabled={busy} onClick={() => begin('Assign')}>
-                    <UserPlus size={15} />
-                    Assign asset
-                  </button>
-                  <button disabled={busy} onClick={() => begin('Transfer')}>
-                    <ArrowRightLeft size={15} />
-                    Transfer asset
-                  </button>
-                </>
-              )}
-              {can('Export') && (
-                <>
-                  <button
-                    disabled={!controls || busy}
-                    onClick={() =>
-                      run(async () =>
-                        say(await printLabels([asset], printer, p.copies)),
-                      )
-                    }
-                  >
-                    <Printer size={15} />
-                    Print sticker
-                  </button>
-                  <button disabled={busy} onClick={() => run(report)}>
-                    <FileDown size={15} />
-                    Download PDF
-                  </button>
-                </>
-              )}
-              {can('Delete') && selected && (
-                <button
-                  type="button"
-                  className="erase"
-                  disabled={busy}
-                  onClick={() => archive(true)}
-                >
-                  Delete asset
-                </button>
-              )}
-              {archiving && selected && can('Delete') && (
-                <DeleteAsset
-                  item={selected}
-                  cancel={() => archive(false)}
-                  saved={async () => {
-                    close()
-                    await refresh()
-                  }}
-                />
-              )}
-              <button aria-expanded={more} onClick={() => menu(!more)}>
-                <MoreHorizontal size={16} />
-                More actions
-              </button>
-              {more && (
-                <div className="apButtons">
-                  <button onClick={openCenter}>Sticker center</button>
-                  <button onClick={() => jump('service')}>
-                    Service history
-                  </button>
-                </div>
-              )}
-            </>
-          )}
-        </div>
-      </div>
-      <div className="apNav">
-        <ModuleNav
-          label="Asset sections"
-          links={Object.entries(nav).map(([k, name]) => ({
-            name,
-            active: k === section,
-            open: () => jump(k),
-          }))}
-        />
-      </div>
-      {notice && (
-        <div className="apNotice" role="status">
-          <span>{notice}</span>
-          <button aria-label="Dismiss" onClick={() => say('')}>
-            <X size={16} />
-          </button>
-        </div>
+            </div>
+          </div>
+          <div className="apNav">
+            <ModuleNav
+              label="Asset sections"
+              links={Object.entries(nav).map(([k, name]) => ({
+                name,
+                active: k === section,
+                open: () => jump(k),
+              }))}
+            />
+          </div>
+        </>
       )}
-      <div className="apSections">
-        {card(
-          'basic',
-          editing ? 'Basic asset information' : 'General asset information',
-          Box,
+      <AssetFrame
+        editing={editing}
+        state={state}
+        photo={image?.data}
+        url={unregistered ? undefined : asset.url}
+        status={
+          item?.reserved ? 'Reserved' : states[state.stage] || state.stage
+        }
+        exportable={controls}
+        changeAsset={close}
+        page={view}
+        choose={choose}
+        parts={extended}
+        purchase={can('Value')}
+        repairs={canSeeRepairs}
+        changePhoto={
+          can('Edit')
+            ? () => {
+                begin('Edit')
+                requestAnimationFrame(() => photoInput.current?.click())
+              }
+            : undefined
+        }
+        actions={
           <>
-            {a && editing && (
-              <label>
-                Deduct one unit from
-                <select
-                  name="bucket"
-                  value={state.bucket}
-                  onChange={(e) => change('bucket', e.target.value)}
-                >
-                  {!!a.live && <option value="live">Live · {a.live}</option>}
-                  {a.stock > a.faulty && (
-                    <option value="stock">Stock · {a.stock - a.faulty}</option>
-                  )}
-                  {!!a.faulty && (
-                    <option value="faulty">Faulty stock · {a.faulty}</option>
-                  )}
-                </select>
-              </label>
-            )}
-            {grid(basics)}
-            {item?.sheet && (
-              <div className="apGrid">
-                {[
-                  ['Legacy asset ID', item.sheet.legacy],
-                  ['Source tag', item.sheet.originalTag],
-                  ['Register reference', item.sheet.row],
-                  ['Source status', item.sheet.status],
-                  ['Ownership', item.sheet.ownership],
-                  ['Source serial', detail?.sheet?.sourceSerial],
-                  ['Source holder', detail?.sheet?.sourceHolder],
-                  ['Device user account', detail?.sheet?.userAccount],
-                  ['Device admin account', detail?.sheet?.adminAccount],
-                  ['Previous custody', detail?.sheet?.previous],
-                ].map(([key, value]) =>
-                  value ? (
-                    <div
-                      className={
-                        'apValue' + (key === 'Previous custody' ? ' long' : '')
-                      }
-                      key={key}
-                    >
-                      <small>{key}</small>
-                      <span>{value}</span>
-                    </div>
-                  ) : null,
-                )}
-              </div>
-            )}
-          </>,
-        )}
-        {card(
-          'technical',
-          'Technical specifications',
-          Cpu,
-          <>
-            {grid(tech.join(' '))}
-            {customKeys.map(field)}
-            {editing && can('Notes') && c.admin && (
-              <div className="apButtons">
-                <input
-                  placeholder={'New field for ' + state.type}
-                  aria-label="Custom field name"
-                  value={custom}
-                  onChange={(e) => configure(e.target.value)}
-                  maxLength={64}
-                />
-                <button
-                  onClick={() =>
-                    run(async () => {
-                      const key = custom.trim(),
-                        current = c.settings.fields[state.type] || []
-                      if (
-                        !key ||
-                        current.includes(key) ||
-                        /password|token|secret/i.test(key)
-                      )
-                        throw Error('Choose a unique, non-secret field name.')
-                      await settings({
-                        ...c.settings,
-                        fields: {
-                          ...c.settings.fields,
-                          [state.type]: [...current, key],
-                        },
-                      })
-                      configure('')
-                    })
-                  }
-                >
-                  <Plus size={15} /> Add custom field
-                </button>
-              </div>
-            )}
-          </>,
-        )}
-        {extended &&
-          card(
-            'components',
-            'Hardware Components & Part Details',
-            Cpu,
-            catalogError ? (
-              <p role="alert">{catalogError}</p>
-            ) : (
-              <HardwarePanel
-                {...{
-                  data,
-                  catalog,
-                  setCatalog,
-                  hardware,
-                  setHardware,
-                  editing,
-                  state,
-                  item,
-                }}
-              />
-            ),
-          )}
-        {can('Value') &&
-          card(
-            'finance',
-            'Purchase & financial details',
-            IndianRupee,
-            grid(finance),
-          )}
-        {card(
-          'warranty',
-          'Warranty & AMC details',
-          ShieldCheck,
-          grid(coverage),
-        )}
-        {card(
-          'assignment',
-          editing ? 'Location & employee assignment' : 'Employee assignment',
-          UserRound,
-          grid((editing ? place + ' ' : '') + person),
-          !editing,
-        )}
-        {!editing &&
-          card('location', 'Physical location', MapPin, grid(place), true)}
-        {card(
-          'documents',
-          'Documents & attachments',
-          Files,
-          <>
-            {editing && (
+            <button type="button" onClick={() => choose('more')}>
+              <MoreHorizontal size={16} />
+              More actions
+            </button>
+            {can('Assign') && can('Edit') && (
               <>
-                <label>
-                  Document type
-                  <select
-                    aria-label="Document type"
-                    value={kind}
-                    onChange={(e) => fileKind(e.target.value)}
-                  >
-                    {fileTypes
-                      .filter(
-                        (_, i) => i === 0 || (can('Notes') && can('Value')),
-                      )
-                      .map((k) => (
-                        <option key={k}>{k}</option>
-                      ))}
-                  </select>
-                </label>
-                <input
-                  ref={upload}
-                  type="file"
-                  multiple
-                  hidden
-                  accept={
-                    kind === fileTypes[0]
-                      ? 'image/png,image/jpeg'
-                      : 'image/png,image/jpeg,application/pdf'
-                  }
-                  onChange={(e) => {
-                    const files = Array.from(e.target.files || [])
-                    e.target.value = ''
-                    run(() => addFiles(files, kind))
-                  }}
-                />
-                <button
-                  className="apDrop"
-                  onDragOver={(e) => {
-                    e.preventDefault()
-                    e.currentTarget.classList.add('over')
-                  }}
-                  onDragLeave={(e) => e.currentTarget.classList.remove('over')}
-                  onDrop={(e) => {
-                    e.preventDefault()
-                    e.currentTarget.classList.remove('over')
-                    const files = Array.from(e.dataTransfer.files)
-                    run(() => addFiles(files, kind))
-                  }}
-                  onClick={() => upload.current?.click()}
-                >
-                  <CloudUpload />
-                  <strong>Drop files here or browse</strong>
-                  <small>
-                    JPEG, PNG or PDF · 3 MB per file · 10 MB combined
-                  </small>
+                <button disabled={busy} onClick={() => begin('Assign')}>
+                  <UserPlus size={15} />
+                  Assign asset
+                </button>
+                <button disabled={busy} onClick={() => begin('Transfer')}>
+                  <ArrowRightLeft size={15} />
+                  Transfer asset
                 </button>
               </>
             )}
-            {!p.files.length && !editing && <p>No documents attached.</p>}
-            {p.files.map((f, i) => (
-              <div key={i} className="apJob">
+            {can('Export') && (
+              <>
                 <button
-                  className="docName"
-                  onClick={() => look(preview === i ? -1 : i)}
+                  disabled={!controls || busy}
+                  onClick={() =>
+                    run(async () =>
+                      say(await printLabels([asset], printer, p.copies)),
+                    )
+                  }
                 >
-                  {f.kind} · {f.name} <ArrowUpRight size={14} />
+                  <Printer size={15} />
+                  Print sticker
                 </button>
-                <div className="apButtons">
-                  {can('Export') && (
-                    <a download={f.name} href={f.data}>
-                      Download
-                    </a>
-                  )}
-                  {editing && (
-                    <button
-                      onClick={() => {
-                        if (
-                          !confirm(
-                            'Remove this attachment from the asset form?',
-                          )
-                        )
-                          return
-                        patch({ files: p.files.filter((_, x) => i !== x) })
-                        look(-1)
-                      }}
-                    >
-                      Remove
-                    </button>
-                  )}
-                </div>
-              </div>
-            ))}
-            {p.files[preview] && (
-              <div className="apPreview">
-                {p.files[preview].data.startsWith('data:image') ? (
-                  <img
-                    src={p.files[preview].data}
-                    alt={p.files[preview].name}
-                  />
-                ) : (
-                  <iframe
-                    title="Document preview"
-                    src={p.files[preview].data}
-                  />
-                )}
-              </div>
+                <button disabled={busy} onClick={() => run(report)}>
+                  <FileDown size={15} />
+                  Download PDF
+                </button>
+              </>
             )}
-          </>,
+            {can('Delete') && selected && (
+              <button
+                type="button"
+                className="erase"
+                disabled={busy}
+                onClick={() => archive(true)}
+              >
+                Delete asset
+              </button>
+            )}
+            {archiving && selected && can('Delete') && (
+              <DeleteAsset
+                item={selected}
+                cancel={() => archive(false)}
+                saved={async () => {
+                  close()
+                  await refresh()
+                }}
+              />
+            )}
+            {can('Edit') && (
+              <button
+                className="primary"
+                disabled={busy}
+                onClick={() => begin('Edit')}
+              >
+                <PencilLine size={15} /> Edit asset
+              </button>
+            )}
+          </>
+        }
+      >
+        {notice && (
+          <div className="apNotice" role="status">
+            <span>{notice}</span>
+            <button aria-label="Dismiss" onClick={() => say('')}>
+              <X size={16} />
+            </button>
+          </div>
         )}
-        {card(
-          'sticker',
-          'QR code & asset sticker',
-          QrCode,
-          unregistered ? (
-            <div className="apButtons">
-              <p>This older record needs a permanent QR link.</p>
-              <button onClick={openCenter}>Preview registration</button>
-            </div>
-          ) : (
-            <Designer
-              s={asset}
-              c={c}
-              p={p}
-              patch={patch}
-              editable={editing}
-              exportable={controls}
-              saveSettings={settings}
-            />
-          ),
-        )}
-        {!editing && (
-          <>
-            {card(
-              'service',
-              'Maintenance & service history',
-              Wrench,
-              <>
-                {timeline(
-                  entries.filter((e) => e.action === 'Service'),
-                  'No service visits recorded.',
-                )}
-                {can('Edit') && can('Notes') && selected && (
-                  <div className="apButtons">
-                    <input
-                      maxLength={1500}
-                      aria-label="Service note"
-                      placeholder="Record service work"
-                      value={service}
-                      onChange={(e) => note(e.target.value)}
-                    />
-                    <button
-                      disabled={!service.trim() || busy}
-                      onClick={() =>
-                        run(async () => {
-                          await api('assets/' + selected.id + '/service', {
-                            note: service,
-                          })
-                          note('')
-                          events((await api('assets/' + selected.id)).history)
-                        })
-                      }
-                    >
-                      Log service
-                    </button>
-                  </div>
-                )}
-              </>,
-              true,
+        <div className="apSections">
+          {!editing &&
+            card(
+              'summary',
+              'Asset Overview',
+              Box,
+              <AssetSummary
+                state={state}
+                tickets={repairs.tickets}
+                history={history}
+              />,
             )}
-            {card(
-              'transfers',
-              'Asset transfer history',
-              ArrowRightLeft,
-              timeline(
-                entries.filter((e) =>
-                  ['Assignment', 'Transfer'].includes(e.action),
-                ),
-                'No transfers recorded.',
-              ),
-              true,
-            )}
-            {card(
-              'audit',
-              'Asset audit history',
-              ClipboardList,
-              timeline(
-                entries.filter(
-                  (e) =>
-                    !['Service', 'Transfer', 'Assignment'].includes(e.action),
-                ),
-                'No changes recorded.',
-              ),
-              true,
-            )}
-            {card(
-              'timeline',
-              'Asset activity timeline',
-              Clock3,
-              <>
-                <label>
-                  Activity type
-                  <select
-                    value={eventFilter}
-                    onChange={(e) => setEvent(e.target.value)}
-                  >
-                    <option value="">All events</option>
-                    {Array.from(new Set(entries.map((e) => e.action))).map(
-                      (a) => (
-                        <option key={a}>{a}</option>
+          {!editing && item && (
+            <>
+              {card(
+                'software',
+                'Software & License',
+                AppWindow,
+                <>
+                  {grid('os firmware subscription')}
+                  <h4>Related software licenses</h4>
+                  {relatedLicenses.length ? (
+                    relatedLicenses.map((r) => (
+                      <div className="apValue" key={r.id}>
+                        <small>{r.asset?.type}</small>
+                        <span>{r.title}</span>
+                      </div>
+                    ))
+                  ) : (
+                    <p>No license records linked to this asset.</p>
+                  )}
+                  {customKeys
+                    .filter((k) =>
+                      /software|licen[sc]e|activation|publisher|renewal/i.test(
+                        k,
                       ),
+                    )
+                    .map(field)}
+                </>,
+              )}
+              {card(
+                'network',
+                'Network Information',
+                Network,
+                <>
+                  {grid(
+                    'hostname ip physicalIp lan wlan mac gateway dns managementIP ports wan wifi',
+                  )}
+                  {customKeys
+                    .filter((k) => /network|vlan|domain|subnet|switch/i.test(k))
+                    .map(field)}
+                  <WorkHistory
+                    item={item}
+                    kinds={['ip', 'link', 'monitoring', 'discovery']}
+                  />
+                </>,
+              )}
+              {canSeeRepairs &&
+                card(
+                  'repairs',
+                  'Repair Status',
+                  Wrench,
+                  <RepairPanel
+                    feed={repairs}
+                    editable={can('Edit')}
+                    updated={async () => {
+                      const latest = await api('assets/' + item.id)
+                      events(latest.history)
+                    }}
+                  />,
+                )}
+              {card(
+                'upgrade',
+                'Upgrade History',
+                ArrowUpCircle,
+                timeline(
+                  entries.filter((e) => e.action.startsWith('Component ')),
+                  'No component changes recorded.',
+                ),
+              )}
+              {card(
+                'more',
+                'More Actions',
+                MoreHorizontal,
+                <div className="apButtons">
+                  <button onClick={openCenter}>Sticker center</button>
+                  <button onClick={() => choose('service')}>
+                    Service history
+                  </button>
+                  <button onClick={() => choose('documents')}>
+                    Documents & attachments
+                  </button>
+                </div>,
+              )}
+            </>
+          )}
+
+          {card(
+            'basic',
+            editing ? 'Basic asset information' : 'General asset information',
+            Box,
+            <>
+              {a && editing && (
+                <label>
+                  Deduct one unit from
+                  <select
+                    name="bucket"
+                    value={state.bucket}
+                    onChange={(e) => change('bucket', e.target.value)}
+                  >
+                    {!!a.live && <option value="live">Live · {a.live}</option>}
+                    {a.stock > a.faulty && (
+                      <option value="stock">
+                        Stock · {a.stock - a.faulty}
+                      </option>
+                    )}
+                    {!!a.faulty && (
+                      <option value="faulty">Faulty stock · {a.faulty}</option>
                     )}
                   </select>
                 </label>
-                {timeline(
-                  entries
-                    .filter((e) => !eventFilter || e.action === eventFilter)
-                    .sort((a, b) => Date.parse(a.at) - Date.parse(b.at)),
-                  'No activity recorded.',
-                )}
-              </>,
-              true,
+              )}
+              {grid(basics)}
+              {item?.sheet && (
+                <div className="apGrid">
+                  {[
+                    ['Legacy asset ID', item.sheet.legacy],
+                    ['Source tag', item.sheet.originalTag],
+                    ['Register reference', item.sheet.row],
+                    ['Source status', item.sheet.status],
+                    ['Ownership', item.sheet.ownership],
+                    ['Source serial', detail?.sheet?.sourceSerial],
+                    ['Source holder', detail?.sheet?.sourceHolder],
+                    ['Device user account', detail?.sheet?.userAccount],
+                    ['Device admin account', detail?.sheet?.adminAccount],
+                    ['Previous custody', detail?.sheet?.previous],
+                  ].map(([key, value]) =>
+                    value ? (
+                      <div
+                        className={
+                          'apValue' +
+                          (key === 'Previous custody' ? ' long' : '')
+                        }
+                        key={key}
+                      >
+                        <small>{key}</small>
+                        <span>{value}</span>
+                      </div>
+                    ) : null,
+                  )}
+                </div>
+              )}
+            </>,
+          )}
+          {card(
+            'technical',
+            'Technical specifications',
+            Cpu,
+            <>
+              {grid(tech.join(' '))}
+              {customKeys.map(field)}
+              {editing && can('Notes') && c.admin && (
+                <div className="apButtons">
+                  <input
+                    placeholder={'New field for ' + state.type}
+                    aria-label="Custom field name"
+                    value={custom}
+                    onChange={(e) => configure(e.target.value)}
+                    maxLength={64}
+                  />
+                  <button
+                    onClick={() =>
+                      run(async () => {
+                        const key = custom.trim(),
+                          current = c.settings.fields[state.type] || []
+                        if (
+                          !key ||
+                          current.includes(key) ||
+                          /password|token|secret/i.test(key)
+                        )
+                          throw Error('Choose a unique, non-secret field name.')
+                        await settings({
+                          ...c.settings,
+                          fields: {
+                            ...c.settings.fields,
+                            [state.type]: [...current, key],
+                          },
+                        })
+                        configure('')
+                      })
+                    }
+                  >
+                    <Plus size={15} /> Add custom field
+                  </button>
+                </div>
+              )}
+            </>,
+          )}
+          {extended &&
+            card(
+              'components',
+              'Hardware Components & Part Details',
+              Cpu,
+              catalogError ? (
+                <p role="alert">{catalogError}</p>
+              ) : (
+                <HardwarePanel
+                  {...{
+                    data,
+                    catalog,
+                    setCatalog,
+                    hardware,
+                    setHardware,
+                    editing,
+                    state,
+                    item,
+                  }}
+                />
+              ),
             )}
-          </>
-        )}
-        {card(
-          'extra',
-          editing ? 'Additional information' : 'Additional notes',
-          Tags,
-          grid('tags due source remarks comments notes'),
-        )}
-      </div>
+          {can('Value') &&
+            card(
+              'finance',
+              'Purchase & financial details',
+              IndianRupee,
+              grid(finance),
+            )}
+          {card(
+            'warranty',
+            'Warranty & AMC details',
+            ShieldCheck,
+            <>
+              {!editing && <CoverageBars state={state} />}
+              {grid(coverage)}
+              {!editing && item && (
+                <WorkHistory item={item} kinds={['maintenance']} />
+              )}
+            </>,
+          )}
+          {card(
+            'assignment',
+            editing ? 'Location & employee assignment' : 'Employee assignment',
+            UserRound,
+            <>
+              {grid((editing ? place + ' ' : '') + person)}
+              {!editing && <Assignment person={assignee} />}
+            </>,
+            !editing,
+          )}
+          {!editing &&
+            card('location', 'Physical location', MapPin, grid(place), true)}
+          {card(
+            'documents',
+            'Documents & attachments',
+            Files,
+            <>
+              {editing && (
+                <>
+                  <label>
+                    Document type
+                    <select
+                      aria-label="Document type"
+                      value={kind}
+                      onChange={(e) => fileKind(e.target.value)}
+                    >
+                      {fileTypes
+                        .filter(
+                          (_, i) => i === 0 || (can('Notes') && can('Value')),
+                        )
+                        .map((k) => (
+                          <option key={k}>{k}</option>
+                        ))}
+                    </select>
+                  </label>
+                  <input
+                    ref={upload}
+                    type="file"
+                    multiple
+                    hidden
+                    accept={
+                      kind === fileTypes[0]
+                        ? 'image/png,image/jpeg'
+                        : 'image/png,image/jpeg,application/pdf'
+                    }
+                    onChange={(e) => {
+                      const files = Array.from(e.target.files || [])
+                      e.target.value = ''
+                      run(() => addFiles(files, kind))
+                    }}
+                  />
+                  <button
+                    className="apDrop"
+                    onDragOver={(e) => {
+                      e.preventDefault()
+                      e.currentTarget.classList.add('over')
+                    }}
+                    onDragLeave={(e) =>
+                      e.currentTarget.classList.remove('over')
+                    }
+                    onDrop={(e) => {
+                      e.preventDefault()
+                      e.currentTarget.classList.remove('over')
+                      const files = Array.from(e.dataTransfer.files)
+                      run(() => addFiles(files, kind))
+                    }}
+                    onClick={() => upload.current?.click()}
+                  >
+                    <CloudUpload />
+                    <strong>Drop files here or browse</strong>
+                    <small>
+                      JPEG, PNG or PDF · 3 MB per file · 10 MB combined
+                    </small>
+                  </button>
+                </>
+              )}
+              {!p.files.length && !editing && <p>No documents attached.</p>}
+              {p.files.map((f, i) => (
+                <div key={i} className="apJob">
+                  <button
+                    className="docName"
+                    onClick={() => look(preview === i ? -1 : i)}
+                  >
+                    {f.kind} · {f.name} <ArrowUpRight size={14} />
+                  </button>
+                  <div className="apButtons">
+                    {can('Export') && (
+                      <a download={f.name} href={f.data}>
+                        Download
+                      </a>
+                    )}
+                    {editing && (
+                      <button
+                        onClick={() => {
+                          if (
+                            !confirm(
+                              'Remove this attachment from the asset form?',
+                            )
+                          )
+                            return
+                          patch({ files: p.files.filter((_, x) => i !== x) })
+                          look(-1)
+                        }}
+                      >
+                        Remove
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ))}
+              {p.files[preview] && (
+                <div className="apPreview">
+                  {p.files[preview].data.startsWith('data:image') ? (
+                    <img
+                      src={p.files[preview].data}
+                      alt={p.files[preview].name}
+                    />
+                  ) : (
+                    <iframe
+                      title="Document preview"
+                      src={p.files[preview].data}
+                    />
+                  )}
+                </div>
+              )}
+            </>,
+          )}
+          {card(
+            'sticker',
+            'QR code & asset sticker',
+            QrCode,
+            unregistered ? (
+              <div className="apButtons">
+                <p>This older record needs a permanent QR link.</p>
+                <button onClick={openCenter}>Preview registration</button>
+              </div>
+            ) : (
+              <Designer
+                s={asset}
+                c={c}
+                p={p}
+                patch={patch}
+                editable={editing}
+                exportable={controls}
+                saveSettings={settings}
+              />
+            ),
+          )}
+          {!editing && (
+            <>
+              {card(
+                'service',
+                'Maintenance & service history',
+                Wrench,
+                <>
+                  {item && (
+                    <WorkHistory
+                      item={item}
+                      kinds={['repair', 'maintenance']}
+                    />
+                  )}
+                  {repairs.tickets?.map((t) => (
+                    <p key={t.id}>
+                      <strong>{t.status}</strong> · {dt(t.updated)} ·{' '}
+                      {t.summary}
+                    </p>
+                  ))}
+                  {timeline(
+                    entries.filter((e) => e.action === 'Service'),
+                    'No service visits recorded.',
+                  )}
+                  {can('Edit') && can('Notes') && selected && (
+                    <div className="apButtons">
+                      <input
+                        maxLength={1500}
+                        aria-label="Service note"
+                        placeholder="Record service work"
+                        value={service}
+                        onChange={(e) => note(e.target.value)}
+                      />
+                      <button
+                        disabled={!service.trim() || busy}
+                        onClick={() =>
+                          run(async () => {
+                            await api('assets/' + selected.id + '/service', {
+                              note: service,
+                            })
+                            note('')
+                            events((await api('assets/' + selected.id)).history)
+                          })
+                        }
+                      >
+                        Log service
+                      </button>
+                    </div>
+                  )}
+                </>,
+                true,
+              )}
+              {card(
+                'transfers',
+                'Asset transfer history',
+                ArrowRightLeft,
+                <>
+                  {item && (
+                    <WorkHistory
+                      item={item}
+                      kinds={['floor', 'rack', 'rental']}
+                    />
+                  )}
+                  {timeline(
+                    entries.filter((e) =>
+                      /assignment|transfer|issued|return|handover|acknowledge/i.test(
+                        e.action,
+                      ),
+                    ),
+                    'No transfers recorded.',
+                  )}
+                </>,
+                true,
+              )}
+              {card(
+                'audit',
+                'Asset audit history',
+                ClipboardList,
+                timeline(
+                  entries.filter(
+                    (e) =>
+                      !['Service', 'Transfer', 'Assignment'].includes(e.action),
+                  ),
+                  'No changes recorded.',
+                ),
+                true,
+              )}
+              {card(
+                'timeline',
+                'Asset activity timeline',
+                Clock3,
+                <>
+                  <label>
+                    Activity type
+                    <select
+                      value={eventFilter}
+                      onChange={(e) => setEvent(e.target.value)}
+                    >
+                      <option value="">All events</option>
+                      {Array.from(new Set(entries.map((e) => e.action))).map(
+                        (a) => (
+                          <option key={a}>{a}</option>
+                        ),
+                      )}
+                    </select>
+                  </label>
+                  {timeline(
+                    entries
+                      .filter((e) => !eventFilter || e.action === eventFilter)
+                      .sort((a, b) => Date.parse(a.at) - Date.parse(b.at)),
+                    'No activity recorded.',
+                  )}
+                </>,
+                true,
+              )}
+            </>
+          )}
+          {card(
+            'extra',
+            editing ? 'Additional information' : 'Additional notes',
+            Tags,
+            grid('tags due source remarks comments notes'),
+          )}
+        </div>
+      </AssetFrame>
       {editing && (
         <div className="apActions" aria-busy={busy}>
           <button

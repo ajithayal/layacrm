@@ -88,6 +88,7 @@ export function Designer({
   action?: string
 }) {
   const [draft, setDraft] = useState<Row | undefined>(cat.draft)
+  const pending: Row[] = draft?.fields || (draft?.field ? [draft.field] : [])
   const c = cat.config,
     fields: Row[] = c.fields
   const [category, choose] = useState(initial),
@@ -112,15 +113,7 @@ export function Designer({
     say('')
     try {
       const config = await api('assets/hardware/schema', { ...c, ...v }, 'PUT')
-      const remaining =
-        draft &&
-        config.fields.some(
-          (item: Row) =>
-            item.key === draft.field.key &&
-            item.category === draft.field.category,
-        )
-          ? undefined
-          : draft
+      const remaining = (await api('assets/hardware/schema')).draft
       setDraft(remaining)
       setCatalog({ ...cat, config, draft: remaining })
       say('Saved configuration · Version ' + config.version)
@@ -180,6 +173,40 @@ export function Designer({
     set(undefined)
     at(-1)
     preview(undefined)
+  }
+  async function completeDraft(publish: boolean) {
+    if (!draft || busy) return
+    if (
+      !confirm(
+        publish
+          ? 'Publish all listed fields as one version?'
+          : 'Discard all unpublished changes in this draft?',
+      )
+    )
+      return
+    lock(true)
+    try {
+      const result = await api(
+        'assets/hardware/form-draft' + (publish ? '/publish' : ''),
+        { base: draft.base, revision: draft.revision },
+        publish ? 'POST' : 'DELETE',
+      )
+      setDraft(undefined)
+      setCatalog({
+        ...cat,
+        config: publish ? result : cat.config,
+        draft: undefined,
+      })
+      say(
+        publish
+          ? 'Published form version ' + result.version
+          : 'Draft discarded.',
+      )
+    } catch (e) {
+      say((e as Error).message)
+    } finally {
+      lock(false)
+    }
   }
   const submit = async (again: boolean) => {
     if (!f) return
@@ -471,7 +498,9 @@ export function Designer({
                   'PUT',
                 )
                 setDraft(d)
-                say('Draft saved. This field is not published.')
+                setCatalog({ ...cat, draft: d })
+                finish()
+                say('Draft saved. Add another field or publish the form.')
               } catch (e) {
                 say((e as Error).message)
               } finally {
@@ -518,32 +547,67 @@ export function Designer({
   return (
     <div className="hw">
       {draft && (
-        <div className="hwBar">
-          <strong>
-            Draft {draft.revision} · {draft.field.label}
-          </strong>
-          <button
-            disabled={draft.base !== c.version}
-            onClick={() => {
-              at(
-                fields.findIndex((x) =>
-                  ['part', 'sub', 'category', 'key'].every(
-                    (k) => x[k] === draft.field[k],
-                  ),
-                ),
-              )
-              set(draft.field)
-            }}
-          >
-            Resume draft
-          </button>
+        <section className="draftReview">
+          <header>
+            <strong>
+              Draft {draft.revision} · {pending.length} unpublished{' '}
+              {pending.length === 1 ? 'field' : 'fields'}
+            </strong>
+            <div className="hwBar">
+              <button disabled={busy} onClick={() => completeDraft(false)}>
+                Discard draft
+              </button>
+              <button
+                className="hwPrimary"
+                disabled={busy || draft.base !== c.version}
+                onClick={() => completeDraft(true)}
+              >
+                Publish form
+              </button>
+            </div>
+          </header>
+          {pending.map((item: Row, i: number) => (
+            <div className="draftLine" key={i}>
+              <div>
+                <strong>{item.label}</strong>
+                <small>
+                  {[
+                    item.category || 'All categories',
+                    item.sub,
+                    item.part,
+                    item.group,
+                    item.kind,
+                    item.active ? '' : 'Retire',
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </small>
+              </div>
+              <button
+                disabled={busy}
+                onClick={() => {
+                  at(
+                    fields.findIndex((x) =>
+                      ['part', 'sub', 'category', 'key'].every(
+                        (k) => x[k] === item[k],
+                      ),
+                    ),
+                  )
+                  set(item)
+                  say('')
+                }}
+              >
+                {draft.base === c.version ? 'Resume draft' : 'Review field'}
+              </button>
+            </div>
+          ))}
           {draft.base !== c.version && (
-            <small>
-              Published settings have changed. Compare the field before creating
-              another draft.
-            </small>
+            <p role="alert">
+              The published form changed. Review the fields and discard this
+              stale draft before saving another.
+            </p>
           )}
-        </div>
+        </section>
       )}
       <h3>Asset Configuration · v{c.version}</h3>
       {msg}

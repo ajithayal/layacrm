@@ -52,6 +52,7 @@ const menu = {
   'Security & Audit': ShieldCheck,
   'Backup & recovery': Database,
   Settings: Settings,
+  'My Profile': Users,
   Invitations: Send,
   'Menu directory': LayoutDashboard,
   'System health': Activity,
@@ -763,7 +764,10 @@ export function Activate({
               {info.admin} · {info.email}
             </p>
           ) : resetting ? (
-            <p>Verify the single-use key in your reset email. It expires after 30 minutes.</p>
+            <p>
+              Verify the single-use key in your reset email. It expires after 30
+              minutes.
+            </p>
           ) : (
             <p>Use the single-use key from your organization email.</p>
           )}
@@ -1613,9 +1617,54 @@ export default function PlatformConsole({
             <p>{!err && 'Loading platform…'}</p>
           ) : (
             <fieldset disabled={busy}>
+              {page === 'My Profile' && (
+                <section className="card">
+                  <h3>Contact</h3>
+                  <p>{d.platformContact}</p>
+                  <h3>Connected Mailbox</h3>
+                  <p>
+                    Platform service ·{' '}
+                    {d.email.configured
+                      ? d.email.result || 'Configured'
+                      : 'Not configured'}
+                  </p>
+                  <p>
+                    This mailbox handles platform messages. Company approvals
+                    stay in their own workspaces.
+                  </p>
+                  <button onClick={() => nav('Email Manager')}>
+                    Manage platform mail
+                  </button>
+                  <h3>Notification Preferences</h3>
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={d.settings.mailAlerts ?? true}
+                      onChange={(e) =>
+                        run(
+                          'platform/preferences',
+                          { ...d.settings, mailAlerts: e.target.checked },
+                          'PUT',
+                          'Notification preferences saved.',
+                        )
+                      }
+                    />{' '}
+                    Show failed delivery alerts on my dashboard
+                  </label>
+                </section>
+              )}
               {page === 'System health' && <Health d={d} />}
               {page === 'Dashboard' && (
                 <>
+                  {(d.settings.mailAlerts ?? true) &&
+                    Number(d.counts.Failed) > 0 && (
+                      <div className="pNote" role="status">
+                        Failed deliveries · {d.counts.Failed}{' '}
+                        <button onClick={() => nav('Email Manager')}>
+                          Review deliveries
+                        </button>
+                      </div>
+                    )}
                   {!d.email.configured && (
                     <div className="pNote">
                       Mail password required. Activation emails will wait in the

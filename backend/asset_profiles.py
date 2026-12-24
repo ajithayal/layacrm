@@ -82,6 +82,10 @@ class Upload(Strict):
         return self
 
 
+class InventoryLayout(Strict):
+    columns: list[str] = Field(max_length=512)
+
+
 class Profile(Strict):
     key: uuid.UUID
     facts: dict[str, str] = Field(default_factory=dict, max_length=110)
@@ -227,6 +231,25 @@ def connect():
         result = delivery.unseal(entry["sealed"])
         db.commit()
         return {"snapshot": result}
+
+    @app.put("/api/v1/assets/inventory-columns")
+    def save_columns(data: InventoryLayout, u=Depends(current), db=Depends(database)):
+        from .asset_flow import enabled
+
+        auth(db, u)
+        enabled(db)
+        check(not access.employee_role(u, access.effective(db, u)))
+        keys = data.columns
+        check(
+            len(keys) == len(set(keys))
+            and all(0 < len(k) <= 120 and k.isprintable() for k in keys),
+            "Choose distinct inventory fields.",
+            422,
+        )
+        # IDs only. A saved preference never authorizes an additional value.
+        put(db, u, f"inventory/columns/{u.id}", {"keys": keys})
+        db.commit()
+        return {"ok": True}
 
     @app.get("/api/v1/assets/config")
     def config(u=Depends(current), db=Depends(database)):
@@ -410,6 +433,47 @@ def connect():
             history=history,
             version=r.version,
         )
+
+    @app.get("/api/v1/assets/{rid}/repairs")
+    def repair_history(rid: int, u=Depends(current), db=Depends(database)):
+        from .handover import require_issuer
+
+        require_issuer(db, u)
+        # A single-workspace installation only rolls out this new read endpoint
+        # to the pinned workspace. Use the authenticated profile, never the URL.
+        pinned = os.getenv("CRM_SIGNIN_WORKSPACE", "").strip().lower()
+        company = db.info["company"]["profile"]
+        if pinned:
+            check(pinned in (company.get("slug"), company.get("code")),
+                  "Asset unavailable.", 404)
+        device(db, u, rid, "Notes")
+        # Keep the internal repair queue's scope. Never include private notes,
+        # other employee requests or the full mobile report payload.
+        rows = sql(
+            db,
+            """select m.id, m.at, m.summary, m.details
+               from mobile_reports m
+               where m.kind='IT Support' and m.employee<>:actor
+                 and m.details->>'direct'='true' and m.details->>'asset'=:rid
+                 and not exists (select 1 from archived_records where record=:record)
+               order by m.at desc, m.id""",
+            actor=u.id, rid=str(rid), record=rid,
+        )
+        tickets = []
+        for row in rows:
+            details = row.details
+            tickets.append(dict(
+                id=row.id, created=row.at, summary=row.summary,
+                updated=details.get("updated") or row.at,
+                status=details.get("state") or "New",
+                priority=details.get("priority"), engineer=details.get("agent"),
+                version=details.get("version", 0),
+                messages=[
+                    {key: message.get(key) for key in ("at", "actor", "action", "message")}
+                    for message in details.get("messages", [])
+                ],
+            ))
+        return tickets
 
     @app.post("/api/v1/assets/{rid}/service")
     def service(rid: int, data: Service, u=Depends(current), db=Depends(database)):
@@ -728,6 +792,15 @@ def save(db, user, data, rid, new, old, notes, value, assign):
     assigned = (old or {}).get("custodian", "") != a.custodian or prior.get(
         "employeeId", ""
     ) != facts.get("employeeId", "")
+    if meta and (
+        meta.operation == "Assign" or (meta.operation == "Transfer" and assigned)
+    ):
+        check(assign, "Assignment permission required.")
+        check(
+            facts.get("employeeId") and data.stage == "Assigned",
+            "Choose an active employee and Live status for handover.",
+            422,
+        )
     if assigned or (moved and not new):
         check(assign, "Assignment permission required.")
     if not new and not assign:
@@ -763,7 +836,7 @@ def save(db, user, data, rid, new, old, notes, value, assign):
             rid,
             (
                 "Transfer"
-                if not new and (moved or (old or {}).get("custodian"))
+                if not new and (not assigned or (old or {}).get("custodian"))
                 else "Assignment"
             ),
             where(old or {}, prior) + " → " + where(a.model_dump(), facts),

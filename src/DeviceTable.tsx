@@ -1,37 +1,29 @@
-import { useEffect, useMemo, useRef } from 'react'
-import {
-  ArrowDown,
-  ArrowUp,
-  ArrowUpDown,
-  Columns3,
-  UserRound,
-} from 'lucide-react'
+import { useMemo } from 'react'
+import type { Field } from './InventoryColumns'
+import { ArrowDown, ArrowUp, ArrowUpDown, UserRound } from 'lucide-react'
 import type { Item, Workspace } from './main'
 import { EmployeePhoto } from './UserAccounts'
 import './device-table.css'
 
-const columns = [
-  'Asset Name',
-  'Asset User',
-  'Purchase Date',
-  'Warranty',
-  'Warranty End Date',
-  'Status',
-] as const
-type Column = (typeof columns)[number]
-const optional = [
-  'Asset ID',
-  'Serial',
-  'Type',
-  'Model',
-  'Condition',
-  'Issue',
-  'Room',
-  'Department',
-  'Location',
-  'Group',
-  'Legacy ID',
-]
+const dates = new Set([
+  'created',
+  'due',
+  'assignedDate',
+  'warrantyStart',
+  'warrantyEnd',
+  'purchaseDate',
+  'amcStart',
+  'amcEnd',
+])
+const numbers = new Set([
+  'quantity',
+  'price',
+  'gst',
+  'total',
+  'usefulLife',
+  'residual',
+  'sheetRow',
+])
 const dateFormat = new Intl.DateTimeFormat('en-GB', {
   day: '2-digit',
   month: 'short',
@@ -62,69 +54,7 @@ function duration(start: Date | undefined, end: Date | undefined) {
   }
 }
 
-export function DeviceColumns({
-  extra,
-  setExtra,
-}: {
-  extra: string[]
-  setExtra: (cols: string[]) => void
-}) {
-  const ref = useRef<HTMLDetailsElement>(null)
-  useEffect(() => {
-    const close = (e: Event) => {
-      if (ref.current && !ref.current.contains(e.target as Node))
-        ref.current.open = false
-    }
-    document.addEventListener('pointerdown', close)
-    document.addEventListener('focusin', close)
-    return () => {
-      document.removeEventListener('pointerdown', close)
-      document.removeEventListener('focusin', close)
-    }
-  }, [])
-  return (
-    <details
-      className="deviceColumns"
-      ref={ref}
-      onKeyDown={(e) => {
-        if (e.key === 'Escape') {
-          e.currentTarget.open = false
-          e.currentTarget.querySelector('summary')?.focus()
-        }
-      }}
-    >
-      <summary
-        className="uiControl"
-        title="Additional columns"
-        aria-label="Additional columns"
-      >
-        <Columns3 size={16} />
-        {!!extra.length && extra.length}
-      </summary>
-      <div>
-        <strong>Additional columns</strong>
-        {optional.map((key) => (
-          <label key={key}>
-            <input
-              type="checkbox"
-              checked={extra.includes(key)}
-              onChange={(e) =>
-                setExtra(
-                  e.target.checked
-                    ? [...extra, key]
-                    : extra.filter((k) => k !== key),
-                )
-              }
-            />
-            {key}
-          </label>
-        ))}
-      </div>
-    </details>
-  )
-}
-
-export type DeviceSort = { key: Column; desc: boolean }
+export type DeviceSort = { key: string; desc: boolean }
 type Props = {
   sort?: DeviceSort
   order: (next: DeviceSort) => void
@@ -133,7 +63,7 @@ type Props = {
   index: number
   size: number
   go: (p: number) => void
-  extra: string[]
+  columns: Field[]
   checked: number[]
   check: (ids: number[]) => void
   selectable: (r: Item) => boolean
@@ -152,7 +82,7 @@ export function DeviceTable({
   go,
   sort,
   order,
-  extra,
+  columns,
   checked,
   check,
   selectable,
@@ -172,6 +102,10 @@ export function DeviceTable({
       data.permissions['IT assets']?.some(
         (x) => x === 'Delete' || x === 'Export',
       ))
+  const titles = useMemo(
+    () => new Map(data.records.map((r) => [r.id, r.title])),
+    [data.records],
+  )
   const available = rows.map((r) => {
     const a = r.asset,
       c = r.coverage
@@ -180,28 +114,52 @@ export function DeviceTable({
       r.title?.trim() || model(r) || a?.tag || 'Unnamed asset',
     )
     const user = employee?.name || String(a?.custodian || '').trim()
-    const purchased = parseDate(c?.purchaseDate)
-    const end = parseDate(c?.warranty)
-    const term = duration(parseDate(c?.warrantyStart), end)
+    const term = duration(parseDate(c?.warrantyStart), parseDate(c?.warranty))
     const state = r.reserved ? 'Reserved' : status(r)
-    const values: Record<Column, string | number | undefined> = {
-      'Asset Name': name,
-      'Asset User': user || undefined,
-      'Purchase Date': purchased?.valueOf(),
-      Warranty: term?.days,
-      'Warranty End Date': end?.valueOf(),
-      Status: state,
+    const values: Record<string, string | number | undefined> = {
+      ...a,
+      ...r.inventoryFacts,
+      title: name,
+      custodian: user || undefined,
+      term: term?.days,
+      stage: state,
+      purchaseDate: c?.purchaseDate,
+      warrantyStart: c?.warrantyStart,
+      warrantyEnd: c?.warranty,
+      amcEnd: c?.amc,
+      building: c?.building,
+      rack: c?.rack,
+      created: r.created?.slice(0, 10),
+      due: r.due,
+      owner: employees.get(r.owner)?.name || r.person,
+      org: data.company?.display,
+      source: r.source ? titles.get(r.source) : undefined,
+      notes: r.actions.includes('Notes') ? r.notes : undefined,
+      legacy: r.sheet?.legacy,
+      originalTag: r.sheet?.originalTag,
+      sheetStatus: r.sheet?.status,
+      ownership: r.sheet?.ownership,
+      sheetRow: r.sheet?.row,
+      subcategory: r.inventorySubcategory || r.inventoryFacts?.subcategory,
     }
-    return { r, employee, name, user, purchased, term, end, state, values }
+    for (const [k, v] of Object.entries(r.hardwareList || {}))
+      values['hw:' + k] = v
+    return { r, employee, name, user, term, state, values }
   })
-  if (sort) {
+  if (sort && columns.some((f) => f.key === sort.key)) {
     const collator = new Intl.Collator(undefined, {
       numeric: true,
       sensitivity: 'base',
     })
     available.sort((a, b) => {
-      const x = a.values[sort.key],
-        y = b.values[sort.key]
+      const normalized = (v: string | number | undefined) =>
+        v == null || v === ''
+          ? undefined
+          : numbers.has(sort.key) && Number.isFinite(Number(v))
+            ? Number(v)
+            : v
+      const x = normalized(a.values[sort.key]),
+        y = normalized(b.values[sort.key])
       if (x === undefined || y === undefined)
         return Number(x === undefined) - Number(y === undefined)
       const diff =
@@ -216,12 +174,11 @@ export function DeviceTable({
   const selection = new Set(checked)
   const selected = ids.filter((id) => selection.has(id)).length
   const all = !!ids.length && selected === ids.length
-  const fields = Array.from(
-    new Set(rows.flatMap((r) => Object.keys(r.hardwareList || {}))),
-  )
-  const optionalCount = extra.length + fields.length
-  const count =
-    columns.length + Number(!!canSelect) + Number(!!actions) + optionalCount
+  const count = columns.length + Number(!!canSelect) + Number(!!actions)
+  const link =
+    columns.find((f) => f.key === 'title') ||
+    columns.find((f) => f.key === 'tag') ||
+    columns[0]
   return (
     <div
       className="deviceScroll"
@@ -234,22 +191,18 @@ export function DeviceTable({
         aria-label="Asset inventory"
         style={{
           minWidth:
-            854 +
+            columns.reduce((sum, f) => sum + f.width, 0) +
             (canSelect ? 52 : 0) +
-            (actions ? 90 : 0) +
-            optionalCount * 150,
+            (actions ? 90 : 0),
         }}
       >
         <colgroup>
           {canSelect && <col style={{ width: 52 }} />}
-          <col />
-          <col style={{ width: optionalCount ? 196 : '19%' }} />
-          <col style={{ width: 134 }} />
-          <col style={{ width: 110 }} />
-          <col style={{ width: 162 }} />
-          <col style={{ width: 106 }} />
-          {Array.from({ length: optionalCount }, (_, i) => (
-            <col key={i} style={{ width: 150 }} />
+          {columns.map((f) => (
+            <col
+              key={f.key}
+              style={{ width: f === link ? undefined : f.width }}
+            />
           ))}
           {actions && <col style={{ width: 90 }} />}
         </colgroup>
@@ -275,7 +228,7 @@ export function DeviceTable({
                 />
               </th>
             )}
-            {columns.map((key) => {
+            {columns.map(({ key, label }) => {
               const active = sort?.key === key
               const Icon = !active
                 ? ArrowUpDown
@@ -297,17 +250,12 @@ export function DeviceTable({
                       go(0)
                     }}
                   >
-                    {key}
+                    {label}
                     <Icon aria-hidden size={15} />
                   </button>
                 </th>
               )
             })}
-            {[...extra, ...fields].map((k, i) => (
-              <th scope="col" key={i} title={k}>
-                {k}
-              </th>
-            ))}
             {actions && (
               <th scope="col" aria-label="Actions" className="deviceActions" />
             )}
@@ -321,137 +269,133 @@ export function DeviceTable({
               </td>
             </tr>
           )}
-          {page.map(
-            ({ r, employee, name, user, purchased, term, end, state }) => {
-              const a = r.asset
-              const info: Record<string, string | number | undefined> = {
-                'Asset ID': a?.tag,
-                Serial: a?.serial,
-                Type: a?.type,
-                Model: model(r),
-                Condition: a?.condition,
-                Issue: a?.issue,
-                Room: a?.area,
-                Department: a?.department,
-                Location: [a?.location, a?.floor].filter(Boolean).join(' · '),
-                Group: a?.group,
-                'Legacy ID': r.sheet?.legacy,
-              }
-              const label = [
-                name,
-                a?.tag && a.tag !== name ? a.tag : '',
-                a?.serial,
-              ]
-                .filter(Boolean)
-                .join(' · ')
-              const tone = r.reserved
-                ? 'attention'
-                : r.stage === 'Assigned'
-                  ? 'positive'
-                  : r.stage === 'In stock'
-                    ? 'stock'
-                    : r.stage === 'Stock fault' || r.sheet?.status === 'SCRAP'
-                      ? 'negative'
-                      : r.stage === 'Under repair'
-                        ? 'attention'
-                        : 'neutral'
-              return (
-                <tr
-                  key={r.id}
-                  data-checked={selection.has(r.id)}
-                  onClick={() => open(r)}
-                >
-                  {canSelect && (
-                    <td
-                      className="deviceCheck"
-                      onClick={(e) => e.stopPropagation()}
-                    >
-                      <input
-                        type="checkbox"
-                        aria-label={'Select ' + (a?.tag || name)}
-                        checked={selection.has(r.id)}
-                        disabled={!selectable(r)}
-                        onChange={(e) =>
-                          check(
-                            e.target.checked
-                              ? [...checked, r.id]
-                              : checked.filter((id) => id !== r.id),
-                          )
-                        }
-                      />
-                    </td>
-                  )}
-                  <td>
-                    <button
-                      className="deviceName"
-                      data-device={r.id}
-                      type="button"
-                      title={label}
-                      aria-label={'View ' + label}
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        open(r)
-                      }}
-                    >
-                      {name}
-                    </button>
+          {page.map(({ r, employee, name, user, term, state, values }) => {
+            const a = r.asset
+            const label = [
+              name,
+              a?.tag && a.tag !== name ? a.tag : '',
+              a?.serial,
+            ]
+              .filter(Boolean)
+              .join(' Â· ')
+            const tone = r.reserved
+              ? 'attention'
+              : r.stage === 'Assigned'
+                ? 'positive'
+                : r.stage === 'In stock'
+                  ? 'stock'
+                  : r.stage === 'Stock fault' || r.sheet?.status === 'SCRAP'
+                    ? 'negative'
+                    : r.stage === 'Under repair'
+                      ? 'attention'
+                      : 'neutral'
+            return (
+              <tr
+                key={r.id}
+                data-checked={selection.has(r.id)}
+                onClick={() => open(r)}
+              >
+                {canSelect && (
+                  <td
+                    className="deviceCheck"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <input
+                      type="checkbox"
+                      aria-label={'Select ' + (a?.tag || name)}
+                      checked={selection.has(r.id)}
+                      disabled={!selectable(r)}
+                      onChange={(e) =>
+                        check(
+                          e.target.checked
+                            ? [...checked, r.id]
+                            : checked.filter((id) => id !== r.id),
+                        )
+                      }
+                    />
                   </td>
-                  <td>
-                    <div className="deviceUser" title={user || 'Unassigned'}>
+                )}
+                {columns.map((f) => {
+                  const raw = values[f.key]
+                  const date = dates.has(f.key)
+                    ? parseDate(String(raw))
+                    : undefined
+                  const text =
+                    f.key === 'term'
+                      ? term?.label
+                      : date
+                        ? shortDate(date)
+                        : raw
+                  const content =
+                    f.key === 'custodian' ? (
+                      <div className="deviceUser" title={user || 'Unassigned'}>
+                        <span
+                          className={
+                            'deviceAvatar avatar' +
+                            ((employee?.id || user.charCodeAt(0) || 0) % 5)
+                          }
+                          aria-hidden="true"
+                        >
+                          {employee?.photoId ? (
+                            <EmployeePhoto person={employee} />
+                          ) : user ? (
+                            user
+                              .split(/\s+/)
+                              .slice(0, 2)
+                              .map((x) => x[0])
+                              .join('')
+                              .toUpperCase()
+                          ) : (
+                            <UserRound size={15} />
+                          )}
+                        </span>
+                        <span>{user || 'Unassigned'}</span>
+                      </div>
+                    ) : f.key === 'stage' ? (
                       <span
-                        className={
-                          'deviceAvatar avatar' +
-                          ((employee?.id || user.charCodeAt(0) || 0) % 5)
-                        }
-                        aria-hidden="true"
+                        className={'deviceBadge ' + tone}
+                        title={String(a?.issue || state)}
                       >
-                        {employee?.photoId ? (
-                          <EmployeePhoto person={employee} />
-                        ) : user ? (
-                          user
-                            .split(/\s+/)
-                            .slice(0, 2)
-                            .map((x) => x[0])
-                            .join('')
-                            .toUpperCase()
-                        ) : (
-                          <UserRound size={15} />
-                        )}
+                        {state}
                       </span>
-                      <span>{user || 'Unassigned'}</span>
-                    </div>
-                  </td>
-                  <td>{purchased ? shortDate(purchased) : '—'}</td>
-                  <td>{term?.label || '—'}</td>
-                  <td>{end ? shortDate(end) : '—'}</td>
-                  <td>
-                    <span
-                      className={'deviceBadge ' + tone}
-                      title={String(a?.issue || state)}
-                    >
-                      {state}
-                    </span>
-                  </td>
-                  {[
-                    ...extra.map((k) => info[k]),
-                    ...fields.map((k) => r.hardwareList?.[k]),
-                  ].map((v, i) => (
-                    <td key={i} title={String(v ?? '')}>
-                      {v || '—'}
+                    ) : text == null || text === '' ? (
+                      '—'
+                    ) : (
+                      text
+                    )
+                  return (
+                    <td key={f.key} title={String(text ?? '')}>
+                      {f === link ? (
+                        <button
+                          className="deviceName"
+                          data-device={r.id}
+                          type="button"
+                          title={label}
+                          aria-label={'View ' + label}
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            open(r)
+                          }}
+                        >
+                          {content}
+                        </button>
+                      ) : (
+                        content
+                      )}
                     </td>
-                  ))}
-                  {actions && (
-                    <td
-                      className="deviceActions"
-                      onClick={(e) => e.stopPropagation()}
-                    >
-                      {actions(r)}
-                    </td>
-                  )}
-                </tr>
-              )
-            },
-          )}
+                  )
+                })}
+                {actions && (
+                  <td
+                    className="deviceActions"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    {actions(r)}
+                  </td>
+                )}
+              </tr>
+            )
+          })}
         </tbody>
       </table>
     </div>

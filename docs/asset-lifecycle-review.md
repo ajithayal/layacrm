@@ -1,5 +1,7 @@
 # Laya CRM · Local asset lifecycle review
 
+This is the initial review. See the [follow-up verification](asset-follow-up.md) for updated implementation, coverage and remaining limits.
+
 Worktree D:\LayaCRM on main at 3047d9b. The earlier snapshot bee9dcb was a reference only. The changes in this review are local and uncommitted. No deployment or changes to the live company database, credentials, SMTP accounts or printers were requested for this phase.
 
 ## Reproduction and data model

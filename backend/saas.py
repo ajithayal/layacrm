@@ -904,6 +904,7 @@ class Preferences(Strict):
     retention: int = Field(ge=1, le=365)
     schedule: bool
     reminders: bool
+    mailAlerts: bool = True
     passwordMin: int = Field(ge=12, le=64)
     sessionHours: int = Field(ge=1, le=24)
     title: str = Field(min_length=1, max_length=60)
@@ -951,6 +952,7 @@ def overview(db=Depends(platform)):
         where least(s.expires,r.expires)>extract(epoch from now())""",
         ).scalar(),
         settings=prefs(db),
+        platformContact=sql(db,"select email from laya_control.platform where id=1").scalar(),
         backups=[
             dict(r)
             for r in sql(

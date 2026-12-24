@@ -1,4 +1,5 @@
-import { DeviceColumns, DeviceTable, type DeviceSort } from './DeviceTable'
+import { DeviceTable, type DeviceSort } from './DeviceTable'
+import { DeviceColumns, inventoryLayout } from './InventoryColumns'
 import { Handover, AssetReviews } from './Handover'
 import { ModuleNav } from './ModuleNav'
 import { useEffect, useRef, useState } from 'react'
@@ -468,7 +469,6 @@ export function DeleteAsset({
 
 export type InventoryPosition = {
   route: string
-  extra: string[]
   limit: number
   sort?: DeviceSort
   page: number
@@ -524,7 +524,7 @@ export function Assets({
   )
   const [sort, order] = useState<DeviceSort | undefined>(restored?.sort)
   const [checked, check] = useState<number[]>([])
-  const [extra, setExtra] = useState<string[]>(restored?.extra ?? [])
+  const layout = inventoryLayout(data)
   const [cards, setCards] = useState(false)
   const [batch, setBatch] = useState<Row[]>()
   const [limit, resize] = useState(restored?.limit ?? 12)
@@ -607,7 +607,6 @@ export function Assets({
     if (!position || !managed) return
     position.current = {
       route: location.hash,
-      extra,
       limit,
       sort,
       page: index,
@@ -1069,7 +1068,7 @@ export function Assets({
                       : 'Individual devices'}
               </h3>
               {view === 'Devices' && !cards && (
-                <DeviceColumns {...{ extra, setExtra }} />
+                <DeviceColumns layout={layout} refresh={refresh} onSave={() => order(undefined)} />
               )}
               {print && (
                 <button
@@ -1145,7 +1144,7 @@ export function Assets({
                   index,
                   size,
                   go,
-                  extra,
+                  columns: layout.columns,
                   checked,
                   check,
                   selectable,

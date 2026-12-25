@@ -485,6 +485,7 @@ export type InventoryPosition = {
 export function Assets({
   position,
   managed = false,
+  compactInventory = false,
   printSelection,
   navigate,
   refresh,
@@ -499,6 +500,7 @@ export function Assets({
 }: {
   refresh: () => Promise<void>
   managed?: boolean
+  compactInventory?: boolean
   position?: { current: InventoryPosition | undefined }
   printSelection?: (ids: number[]) => void
   navigate?: (hash: string) => void
@@ -842,7 +844,9 @@ export function Assets({
           {message}
         </p>
       )}
-      <div className="inventoryTools">
+      <div className={compactInventory && fixedGroup
+        ? 'inventoryTools inventoryFilterLine'
+        : 'inventoryTools'}>
         <label>
           Site
           <select

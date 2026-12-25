@@ -578,6 +578,9 @@ def connect():
 
 
 class Settings(Strict):
+    qrFields: list[Literal["title", "org", "type", "make", "model", "serial",
+                           "condition", "warrantyEnd", "location", "floor", "department"]] = Field(
+        default_factory=lambda: ["type", "make", "model", "serial"], max_length=11)
     version: int = 0
     templates: dict[str, Label] = Field(default_factory=dict, max_length=40)
     defaults: dict[str, str] = Field(default_factory=dict, max_length=100)
@@ -590,6 +593,8 @@ class Settings(Strict):
 
     @model_validator(mode="after")
     def valid(self):
+        if len(set(self.qrFields)) != len(self.qrFields):
+            raise ValueError("Duplicate QR fields")
         if len(self.model_dump_json()) > 3000000:
             raise ValueError("Too many templates")
         for names in self.fields.values():

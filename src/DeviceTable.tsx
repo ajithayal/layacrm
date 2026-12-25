@@ -277,7 +277,7 @@ export function DeviceTable({
               a?.serial,
             ]
               .filter(Boolean)
-              .join(' Â· ')
+              .join(' · ')
             const tone = r.reserved
               ? 'attention'
               : r.stage === 'Assigned'

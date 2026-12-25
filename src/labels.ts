@@ -1,3 +1,4 @@
+import { assetText, type QRField } from './assetQR'
 import QRCode from 'qrcode'
 import JsBarcode from 'jsbarcode'
 import { api } from './main'
@@ -94,6 +95,7 @@ export type Label = {
   positions: Record<string, [number, number]>
 }
 export type Settings = {
+  qrFields?: QRField[]
   version: number
   templates: Record<string, Label>
   defaults: Record<string, string>
@@ -141,6 +143,7 @@ export async function config(): Promise<Config> {
 export type Sticker = {
   key: string
   url: string
+  information?: string
   tag: string
   serial: string
   category: string
@@ -274,6 +277,10 @@ export function forRow(
     id: r.id,
     key,
     url: link(c.base, data.company!.slug, key),
+    information: data.company?.slug === 'layatech' ? assetText(c.settings.qrFields, {
+      ...a, ...profile?.facts, title: r.title, org: data.company.display,
+      tag: a?.tag || r.title, type: category, serial: a?.serial,
+    }) : undefined,
     tag: String(a?.tag || r.title),
     org: data.company!.display,
     serial: String(a?.serial || ''),
@@ -317,10 +324,10 @@ export function readable(s: Sticker) {
     l.size > 12
   )
     return 'Check dimensions and font size.'
-  if (l.qr / matrix(s.url).count < 0.25)
+  if (l.qr / matrix(s.information ?? s.url).count < 0.25)
     return (
       'Increase QR size to at least ' +
-      Math.ceil(matrix(s.url).count * 0.25) +
+      Math.ceil(matrix(s.information ?? s.url).count * 0.25) +
       ' mm.'
     )
   if (x < 0 || y < 0 || x + l.qr > l.width + 0.01 || y + l.qr > l.height + 0.01)
@@ -343,7 +350,7 @@ export function svg(s: Sticker) {
   const l = s.label,
     w = l.width,
     h = l.height,
-    q = matrix(s.url),
+    q = matrix(s.information ?? s.url),
     [qx, qy] = l.positions.qr
   let body = '<rect width="100%" height="100%" fill="' + esc(l.bg) + '"/>'
   if (l.border !== 'none')
@@ -483,9 +490,9 @@ export async function scan(s: Sticker) {
       box,
       box,
     )
-  if (decode(pixels.data, box, box)?.data !== s.url)
+  if (decode(pixels.data, box, box)?.data !== (s.information ?? s.url))
     throw Error('QR scan failed. Increase its size and try again.')
-  return s.url
+  return s.information ?? s.url
 }
 export type Sheet = { width: number; height: number; markup: string }
 export function sheets(

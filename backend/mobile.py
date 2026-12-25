@@ -879,6 +879,45 @@ def personal_sessions(request: Request, user=Depends(current), db=Depends(databa
             order by expires desc""", token=token, employee=user.id).mappings()]
 
 
+class OwnPassword(Strict):
+    replacement: SecretStr = Field(min_length=12, max_length=256)
+    confirm: SecretStr = Field(min_length=12, max_length=256)
+
+
+@app.post("/api/v1/me/password")
+def change_own_password(data: OwnPassword, request: Request, user=Depends(current), db=Depends(database)):
+    from .main import digest, hasher
+    from .tenancy import limit
+    from argon2.exceptions import VerifyMismatchError
+    check(db.info.get("tenant"))
+    limit(request, "profile-password", 5)
+    token = request.cookies.get("laya", "")
+    parts = token.split(".")
+    now = int(datetime.now(timezone.utc).timestamp())
+    check(len(parts) == 3 and parts[0] == "org" and parts[1].isdigit()
+          and 0 <= now - int(parts[1]) <= 600,
+          "For security, sign out and sign back in before changing your password.", 403)
+    value = data.replacement.get_secret_value()
+    check(value == data.confirm.get_secret_value() and len(value.strip()) >= 12,
+          "Use at least 12 characters and confirm the same password.", 422)
+    row = sql(db, "select password from employees where id=:i for update", i=user.id).one()
+    session = digest(token)
+    check(db.query(Login).filter(Login.employee == user.id, Login.digest == session,
+                                 Login.expires > now).with_for_update().first(),
+          "Sign in again.", 401)
+    try:
+        hasher.verify(row.password, value)
+    except VerifyMismatchError:
+        pass
+    else:
+        check(False, "Choose a different password.", 422)
+    user.password = hasher.hash(value)
+    db.query(Login).filter(Login.employee == user.id, Login.digest != session).delete()
+    log(db, user, "Changed own password")
+    db.commit()
+    return {"ok": True}
+
+
 class PersonalPassword(Strict):
     password: SecretStr = Field(min_length=1, max_length=256)
     replacement: SecretStr = Field(min_length=12, max_length=256)

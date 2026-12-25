@@ -145,6 +145,8 @@ def current(request: Request, db=Depends(database)):
     if not enterprise.active(db,login.employee):
         raise HTTPException(401,"Account suspended.")
     person=db.get(Employee, login.employee)
+    if db.info.get("tenant") and request.url.path == "/api/v1/me/password" and request.method == "POST":
+        return person  # Self only. No target account is accepted.
     if request.method == "GET" and re.fullmatch(r"/api/v1/employee-photo/[0-9a-f-]{36}",request.url.path):
         return person  # The photo endpoint checks ownership and company administration.
     if db.info.get("tenant") and request.url.path in ("/api/v1/work-mail","/api/v1/work-mail/connect","/api/v1/work-mail/complete"):

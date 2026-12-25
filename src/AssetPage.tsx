@@ -1,3 +1,4 @@
+import { assetText } from './assetQR'
 import {
   AssetFrame,
   AssetSummary,
@@ -56,8 +57,6 @@ import {
   output,
   sheets,
   printLabels,
-  svg,
-  raster,
   readable,
   type Config,
   type AssetRow,
@@ -470,6 +469,7 @@ function Form({
   ]
   const image = p.files.find((f) => f.kind === 'Asset photograph')
   const asset: Sticker = {
+    information: data.company?.slug === 'layatech' ? assetText(c.settings.qrFields, state) : undefined,
     id: selected?.id || 0,
     key: p.key,
     tag: state.tag,
@@ -661,7 +661,7 @@ function Form({
         )}
         {k === 'tag' && item && state.tag !== item.asset?.tag && (
           <small>
-            The QR link stays the same. Reprint the sticker for the new ID.
+            Reprint the sticker after saving to show the new asset ID.
           </small>
         )}
         {errors[k] && <small role="alert">{errors[k]}</small>}
@@ -1053,61 +1053,23 @@ function Form({
     extra: 'Additional',
   }
   async function report() {
-    const { jsPDF } = await import('jspdf')
-    const pdf = new jsPDF()
-    let y = 18
-    function line(v: string, size = 10) {
-      pdf.setFontSize(size)
-      for (const t of pdf.splitTextToSize(v.replaceAll('₹', 'INR '), 174)) {
-        if (y > 280) {
-          pdf.addPage()
-          y = 18
-        }
-        pdf.text(t, 16, y)
-        y += size * 0.5 + 1
-      }
-    }
-    line(state.org + ' / IT assets', 12)
-    line(state.title, 18)
-    line(state.tag + '  |  ' + state.type + '  |  ' + states[state.stage])
-    for (const block of document.querySelectorAll<HTMLElement>(
-      '.apProfile .apCard',
-    )) {
-      line(block.querySelector('h2')!.innerText, 13)
-      for (const el of block.querySelectorAll<HTMLElement>(
-        '.apValue,.apEvents li,.docName,.avFacts>div,.avLog li',
-      )) {
-        const value = Array.from(
-          el.childNodes,
-          (node) => node.textContent || '',
-        ).join('   ')
-        if (value.trim()) line(value)
-      }
-    }
+    if (canSeeRepairs && !repairs.tickets)
+      throw Error(repairs.error || 'Repair history is loading. Try again shortly.')
+    const { brochure, reportSections } = await import('./assetBrochure')
+    const sections = reportSections()
     for (const ticket of repairs.tickets || []) {
-      line(ticket.id + ' / ' + ticket.status + ' / ' + dt(ticket.updated))
-      line(ticket.summary)
-      for (const event of ticket.messages)
-        line(
-          [dt(event.at), event.action, event.actor, event.message].join(' | '),
-        )
+      sections.push({
+        name: 'Repair ' + ticket.id + ' / ' + ticket.status,
+        rows: [
+          [dt(ticket.updated), ticket.summary],
+          ...ticket.messages.map(event => [
+            dt(event.at), [event.action, event.actor, event.message].join(' / '),
+          ] as [string, string]),
+        ],
+      })
     }
-    if (!unregistered) {
-      const canvas = await raster(svg(asset), p.label.width, p.label.height)
-      pdf.addPage()
-      y = 18
-      line('Asset sticker', 14)
-      const scale = Math.min(1, 175 / p.label.width, 240 / p.label.height)
-      pdf.addImage(
-        canvas.toDataURL(),
-        'PNG',
-        16,
-        y,
-        p.label.width * scale,
-        p.label.height * scale,
-      )
-    }
-    pdf.save(state.tag.replaceAll('/', '-') + '.pdf')
+    await brochure(unregistered ? {...asset,key:''} : asset, state.title,
+      item?.reserved ? 'Reserved' : states[state.stage] || state.stage, p.files, sections)
   }
 
   return (
@@ -1180,7 +1142,7 @@ function Form({
         editing={editing}
         state={state}
         photo={image?.data}
-        url={unregistered ? undefined : asset.url}
+        url={unregistered ? undefined : asset.information ?? asset.url}
         status={
           item?.reserved ? 'Reserved' : states[state.stage] || state.stage
         }

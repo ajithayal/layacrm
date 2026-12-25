@@ -422,7 +422,8 @@ def company_login(data:CompanyIdentity,request:Request,response:Response,db=Depe
     if not complete_password_change(db,f"{tid}/{person.id}",data,person.id,tid):
         db.commit()
         return {"passwordChangeRequired":True}
-    token="org."+secrets.token_urlsafe(36)
+    # The complete opaque token, including issuance time, is authenticated by its stored digest.
+    token=f"org.{int(time.time())}."+secrets.token_urlsafe(36)
     duration=saas.prefs(db)['sessionHours']*3600
     expiry=int(time.time())+duration
     sql(db,"insert into laya_control.routes values (:k,:t,:e)",k=digest(token),t=tid,e=expiry)

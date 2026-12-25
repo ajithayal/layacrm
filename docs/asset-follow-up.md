@@ -96,3 +96,32 @@ The owner subsequently authorized the detail screen only on the laptop's port 80
 - The running server could not be restarted. The detail-only build reads the existing authorized issuer repair queue, filters by exact record ID and selects the needed fields in the browser. The server returns the authorized queue for this operation. The new single-device endpoint and pinned workspace check are tested locally and not running on port 80. Use the scoped endpoint when that backend is released. No schema changes or asset writes were made.
 - Six isolated tests, full project type check and targeted build passed. The build still warns about bundle size. In the existing Asset Manager session all 15 sections opened at 639 px, with no horizontal page overflow or browser errors. All 24 visible main menu entries matched the prior list in order. The QR image loaded, the inventory return and reopen controls worked and the same device opened after refresh. Desktop repair navigation worked at 1366 px and the mobile selector worked at 390 px. There were no tickets for this device. No fresh password test, live ticket changes, prints, or physical scans.
 - Additional source for the local build is tools/build_layatech_view.py. The pinned workspace check and tests are in backend/asset_profiles.py and backend/test_tenants.py. The compatibility reader is in src/AssetView.tsx. No files removed and AGENTS.md unchanged.
+
+## Laya Tech local Asset Manager follow-up
+
+This replaces the detail-only release on the local port 80 service. The server was restarted and the scoped repairs endpoint is registered. The selective build uses tools/build_layatech_assets.py and the 3047d9b shell. It loads the current internal Home for layatech, including shared profile and settings code. Review the baseline before reuse. The local entry is index-fYyFrZLK.js. To revert both frontend changes, check the installed entry and retained files, then atomically restore .local/layatech-assets-5hd0nvhh/rollback.html. The intermediate build is backed up under .local/layatech-assets-pp4nil9d/rollback.html. No schema changes.
+
+Chrome at 1366 × 720, signed-in Asset Manager. Navigation checks covered 69 distinct routes across 24 authorized menus. Counts by menu follow.
+
+| Menu | Routes | Menu | Routes |
+|---|---:|---|---:|
+| Dashboard | 3 | Asset Inventory | 10 |
+| Asset Requests | 1 | Issue, Transfer & Return | 4 |
+| Service Desk | 2 | Vendor RMA | 1 |
+| Rental & Standby | 2 | QR & Barcode Studio | 3 |
+| Warranty & AMC | 4 | Software Licenses | 2 |
+| Audits | 2 | Stock Rooms | 1 |
+| Sites & Locations | 4 | Employees & Custodians | 2 |
+| Network Topology | 6 | Floor Plans | 1 |
+| Rack Designer | 1 | IPAM | 3 |
+| Reports | 6 | Alerts & Notifications | 3 |
+| SOP & Knowledge Base | 1 | Integrations | 2 |
+| Import & Export Center | 3 | Settings | 2 |
+
+Checked all 15 detail sections, column dialog, add/edit/assign/transfer and cancellation, QR preview verification and subnet calculation. Asset requests had no HTTP errors in the reviewed logs. Separate authentication failures and rate limiting were recorded. After the tooltip fix, refreshed inventory and verified the separator and signed-in role. Six isolated tests passed and the selective TypeScript and Vite build passed with a size warning. Navigation coverage does not establish every action or permission. No live transaction submissions, external integrations, physical scans or print jobs were tested. Full browser write coverage on the selective build remains pending.
+
+## Laya Tech profile and asset brochure verification
+
+The signed-in Asset Manager opened My profile & password and confirmed that the form has two password inputs. A fresh organization sign-in within ten minutes is required. Password writes and QR setting saves were exercised only in isolated tests. The live settings view showed Asset ID locked and eleven optional fields. Offline labels are readable by anyone with the sticker and must be regenerated after a field change. Existing printed labels retain their original content.
+
+The browser displayed QR verified and downloaded a four-page asset PDF. Software decoding of the first page returned Asset ID, Category, Manufacturer, Model and Serial number with no URL. The PDF included image content and all four pages had text within page bounds. No physical print or phone scan was performed. Other roles were not individually browser-tested for these changes.

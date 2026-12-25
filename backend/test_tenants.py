@@ -143,6 +143,21 @@ class Tenants(unittest.TestCase):
             call(manager,"company-login",dict(email=info["email"],password=info["password"],workspace=slug))
             managers.append(manager)
         local,other=managers
+        # Only disposable users. A password change must revoke a parallel session.
+        parallel=client()
+        call(parallel,"company-login",dict(email=info["email"],password=info["password"],workspace=slug))
+        replacement=secrets.token_urlsafe(24)
+        change=dict(replacement=replacement,confirm=replacement)
+        call(other,"me/password",dict(change,confirm=info["password"]),422)
+        call(other,"me/password",dict(change,employee=1),422)
+        call(other,"me/password",change)
+        call(parallel,"workspace",code=401)
+        call(client(),"company-login",dict(email=info["email"],password=replacement,workspace=slug))
+        cfg=call(local,"assets/config")["settings"]
+        call(local,"assets/config",dict(cfg,qrFields=["password"]),422,"PUT")
+        saved=call(local,"assets/config",dict(cfg,qrFields=["type","model"]),200,"PUT")
+        self.assertEqual(saved["qrFields"],["type","model"])
+        self.assertNotEqual(call(other,"assets/config")["settings"].get("qrFields"),saved["qrFields"])
         inventory=call(local,"workspace")
         self.assertEqual(inventory["user"]["role"],"Asset Manager")
         device=next(r for r in inventory["records"] if r["id"]==asset["id"])

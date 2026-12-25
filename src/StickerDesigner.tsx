@@ -166,7 +166,7 @@ export function Designer({
       clearTimeout(timer)
       active = false
     }
-  }, [s.url, s.tag, s.serial, s.org, s.category, s.support, l])
+  }, [s.information, s.url, s.tag, s.serial, s.org, s.category, s.support, l])
   async function run(fn: () => Promise<void>) {
     say('')
     try {
@@ -300,7 +300,11 @@ export function Designer({
               <ScanLine size={14} /> {valid}
             </span>
           </div>
-          {s.id > 0 && s.key && (
+          {s.information ? (
+            <details><summary>QR information</summary>
+              <div style={{whiteSpace:'pre-wrap', overflowWrap:'anywhere'}}>{s.information}</div>
+            </details>
+          ) : s.id > 0 && s.key && (
             <a href={s.url} target="_blank" rel="noreferrer">
               Open asset link ↗
             </a>
@@ -988,6 +992,7 @@ export function Center({
                 run(async () => {
                   const settings = await api('assets/config', opt, 'PUT')
                   setOpt(settings)
+                  setC({ ...c, settings })
                   say('Printer settings saved.')
                 })
               }
@@ -1074,7 +1079,7 @@ export function Center({
                 checked={bundle}
                 onChange={(e) => setBundle(e.target.checked)}
               />
-              Include accessory labels · scan to open parent device
+              Include accessory labels · parent device QR
             </label>
           )}
           {missing.length > 0 && (
@@ -1190,7 +1195,7 @@ export function Center({
                 for (const l of batch) await scan(l)
                 say(
                   batch.length +
-                    ' QR codes verified against their asset links.',
+                    ' QR codes verified against their contents.',
                 )
               })
             }

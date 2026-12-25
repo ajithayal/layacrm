@@ -1,3 +1,4 @@
+import { defaultQR, qrChoices } from './assetQR'
 import { HardwareHub } from './HardwareHub'
 import { AssetReports } from './AssetReports'
 import { useEffect, useState } from 'react'
@@ -533,7 +534,7 @@ function WorkLog({
     </section>
   )
 }
-function Settings({ view }: Props) {
+function Settings({ view, data }: Props) {
   const [config, set] = useState<any>(),
     [msg, say] = useState(''),
     [error, fail] = useState(''),
@@ -566,6 +567,33 @@ function Settings({ view }: Props) {
             </>
           ) : (
             <>
+              {data.company?.slug === 'layatech' && config.admin && (
+                <form className="card" key={config.settings.version ?? 0} onSubmit={async event => {
+                  event.preventDefault()
+                  const qrFields = new FormData(event.currentTarget).getAll('qrFields')
+                  lock(true)
+                  fail('')
+                  say('')
+                  try {
+                    const settings = await api('assets/config', {...config.settings, qrFields}, 'PUT')
+                    set({...config, settings})
+                    say('QR fields saved for all assets. Reprint existing stickers to update them.')
+                  } catch (error) {
+                    fail((error as Error).message)
+                  } finally { lock(false) }
+                }}>
+                  <h2>QR information · All assets</h2>
+                  <p>Anyone can read the printed information without signing in. Choose only details suitable for public labels. Blank values are omitted and long descriptions are shortened to 40 characters.</p>
+                  <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(170px,1fr))',gap:12,marginBlock:18}}>
+                    <label><input type="checkbox" checked disabled /> Asset ID</label>
+                    {Object.entries(qrChoices).map(([key, label]) => (
+                      <label key={key}><input type="checkbox" name="qrFields" value={key}
+                        defaultChecked={(config.settings.qrFields ?? defaultQR).includes(key)} /> {label}</label>
+                    ))}
+                  </div>
+                  <button className="primary" disabled={busy}>Save QR fields</button>
+                </form>
+              )}
               <h2>Category fields</h2>
               <form
                 className="workForm"

@@ -1,0 +1,141 @@
+.preadmin .heading:has(.inventoryMenus) {
+  display: flex;
+  flex-flow: row wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.preadmin .inventoryMenus {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-inline-start: auto;
+  max-width: 100%;
+}
+.preadmin .inventoryMenus select,
+.preadmin .inventoryMenus summary.primary {
+  height: 39px;
+  min-height: 39px;
+  margin: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.preadmin .inventoryMenus select {
+  width: 195px;
+  min-width: 0;
+  padding: 0 12px;
+  color: var(--ink);
+  background-color: var(--sheet);
+  border: 1px solid var(--border);
+}
+.inventoryMenus details {
+  position: relative;
+}
+.preadmin .inventoryMenus summary.primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  list-style: none;
+  padding: 0 15px;
+  color: white;
+  background: var(--red);
+}
+.inventoryMenus summary::-webkit-details-marker {
+  display: none;
+}
+.inventoryMenus details[open] summary svg {
+  transform: rotate(180deg);
+}
+.inventoryMenus summary:focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: 3px;
+}
+.inventoryChoices {
+  position: absolute;
+  inset-inline-end: 0;
+  top: calc(100% + 6px);
+  z-index: 25;
+  width: min(234px, 85vw);
+  max-height: 55vh;
+  overflow: auto;
+  padding: 6px;
+  background: var(--sheet);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 8px 26px #10245924;
+}
+.preadmin .inventoryChoices .workspaceActions.pageActions {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 3px;
+  margin: 0;
+}
+.preadmin .inventoryChoices .pageActions :is(.exportLink, .primary) {
+  width: 100%;
+  justify-content: flex-start;
+  margin: 0;
+  border: 0;
+  box-shadow: none;
+  padding: 9px 12px;
+  font-size: 14px;
+}
+.preadmin .inventoryChoices .pageActions .exportLink:hover {
+  background: color-mix(in srgb, var(--red) 8%, var(--sheet));
+  color: var(--red);
+}
+.preadmin .assetModule .inventoryFilterLine {
+  display: flex;
+  align-items: end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.preadmin .inventoryFilterLine :is(label, .fixedAssetGroup) {
+  display: grid;
+  gap: 5px;
+  flex: 0 1 190px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: none;
+}
+.preadmin .inventoryFilterLine .fixedAssetGroup {
+  order: 1;
+}
+.preadmin .inventoryFilterLine .fixedAssetGroup small {
+  font-size: var(--ui-small);
+  color: var(--ui-secondary);
+}
+.preadmin .inventoryFilterLine :is(select, input[type='date'], strong) {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 40px;
+  min-height: 40px;
+  line-height: 38px;
+  padding: 0 12px;
+  margin: 0;
+  background-color: var(--sheet);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--ink);
+  font-size: 14px;
+}
+.preadmin .inventoryFilterLine .uiControl {
+  order: 2;
+  height: 40px;
+}
+@media (max-width: 680px) {
+  .preadmin .inventoryMenus {
+    width: 100%;
+  }
+  .preadmin .inventoryMenus select {
+    flex: 1;
+    width: 0;
+  }
+  .preadmin .inventoryFilterLine :is(label, .fixedAssetGroup) {
+    flex: 1 1 145px;
+  }
+}

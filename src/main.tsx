@@ -1,3 +1,5 @@
+import { MyProfile } from './MyProfile'
+import { InventoryActions } from './InventoryActions'
 import { employeeTabKey } from './employeeMenu'
 import { MainLinks, PageActions, PortalShell } from './WorkspaceNavigation'
 import {
@@ -1396,7 +1398,7 @@ function Home({
         (key.startsWith('personal-assets/') && pages.includes('My Assets')
           ? 'My Assets'
           : pages.find((p) => encodeURIComponent(p) === key))
-      if (!target && key)
+      if (!target && key && !(data.company && key === 'my-profile'))
         history.replaceState(null, '', location.pathname + location.search)
       go(target || pages[0] || 'Dashboard')
       toggle(false)
@@ -1547,6 +1549,154 @@ function Home({
     openPanel('')
     setQuick(false)
   }
+  const compactInventory = inventoryView && data.company?.slug === 'layatech'
+  const pageActions = (
+    <PageActions>
+      {data.onboarding && (
+        <button
+          className="exportLink"
+          onClick={() => showOverlay('Team asset requests')}
+        >
+          Team asset requests
+        </button>
+      )}
+      {assetMode && (
+        <button
+          className="exportLink"
+          onClick={() =>
+            refresh().catch((e) => setExitError(e.message))
+          }
+        >
+          <RefreshCw size={15} /> Refresh
+        </button>
+      )}
+      {data.employeePortalOnly &&
+        groupActions.map((item) => (
+          <button
+            key={item.id}
+            className="primary"
+            onClick={() => begin(item.route![0])}
+          >
+            <Plus size={16} />
+            {item.label}
+          </button>
+        ))}
+      {(!assetMode ||
+        page !== 'IT assets' ||
+        (inventoryView &&
+          view !== 'assetArchive' &&
+          view !== 'parts') ||
+        isExchange ||
+        view === 'Licenses' ||
+        view === 'Balances') && (
+        <>
+          {page === 'IT assets' && (
+            <>
+              {!isExchange && view !== 'Licenses' && (
+                <button className="exportLink" onClick={assetCenter}>
+                  Print QR
+                </button>
+              )}
+              {!isExchange && can(page, 'Create') && (
+                <>
+                  <button
+                    className="exportLink"
+                    onClick={() =>
+                      edit({ kind: page, balance: true })
+                    }
+                  >
+                    Add balance / license
+                  </button>
+                  {hasDraft && (
+                    <button
+                      className="exportLink"
+                      onClick={() =>
+                        edit({ kind: page, resume: true })
+                      }
+                    >
+                      Resume draft
+                    </button>
+                  )}
+                </>
+              )}
+            </>
+          )}
+          {(!isExchange || view === 'imported') &&
+            can(page, 'Create') &&
+            page in stages && (
+              <button
+                className="exportLink"
+                onClick={() => setImportKind(page)}
+              >
+                Import CSV
+              </button>
+            )}
+          {(!isExchange || view === 'exports') &&
+            can(page, 'Export') && (
+              <>
+                <a
+                  title="Export all permitted records"
+                  className="exportLink"
+                  href={'/api/v1/export/' + encodeURIComponent(page)}
+                >
+                  <Download size={15} /> Export CSV
+                </a>
+                <a
+                  title="Download permitted records in Excel"
+                  className="exportLink"
+                  href={
+                    '/api/v1/export/' +
+                    encodeURIComponent(page) +
+                    '?excel=true'
+                  }
+                >
+                  <Download size={15} /> Excel
+                </a>
+              </>
+            )}
+          {!isExchange &&
+            !special &&
+            !(
+              data.employeePortalOnly &&
+              groupActions.some((item) => item.route?.[0] === page)
+            ) &&
+            page !== 'Tickets' &&
+            page !== 'Audit log' &&
+            (page === 'Employees' ||
+              (dashboard
+                ? createKinds.length > 0
+                : can(page, 'Create'))) && (
+              <div className="quick">
+                <button
+                  className="primary"
+                  onClick={() =>
+                    dashboard ? setQuick(!quick) : begin(page)
+                  }
+                >
+                  <Plus size={17} />
+                  {page === 'Employees'
+                    ? 'Add employee'
+                    : page === 'IT assets'
+                      ? 'Add New Asset'
+                      : page === 'Projects'
+                        ? 'Add New Project'
+                        : 'Create'}
+                </button>
+                {quick && dashboard && (
+                  <div className="popover">
+                    {createKinds.map((k) => (
+                      <button key={k} onClick={() => begin(k)}>
+                        {k}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+        </>
+      )}
+    </PageActions>
+  )
   return (
     <div
       dir={rtl ? 'rtl' : 'ltr'}
@@ -1783,6 +1933,12 @@ function Home({
                   <>
                     <strong>{user.name}</strong>
                     <p>{user.email}</p>
+                    {data.company && (
+                      <button className="line" onClick={() => {
+                        openPanel('')
+                        location.hash = 'my-profile'
+                      }}>My profile &amp; password</button>
+                    )}
                     {user.staffNumber && (
                       <p>Employee number · {user.staffNumber}</p>
                     )}
@@ -1880,15 +2036,9 @@ function Home({
               )}
             </FlowDialog>
           )}
-          {data.onboarding && !fullAsset && (
-            <button
-              className="exportLink"
-              onClick={() => showOverlay('Team asset requests')}
-            >
-              Team asset requests
-            </button>
-          )}
-          {fullAsset && editor ? (
+          {personalKey === 'my-profile' && data.company ? (
+            <MyProfile user={user} company={data.company.display} />
+          ) : fullAsset && editor ? (
             <AssetPage
               key={
                 editor.center
@@ -1937,147 +2087,27 @@ function Home({
                     <small className="demoFlag">Demo data</small>
                   )}
                 </div>
+                {compactInventory && (
+                  <div className="inventoryMenus">
+                    {moduleLinks.length > 1 && (
+                      <select
+                        aria-label="Inventory view"
+                        value={moduleLinks.findIndex((item) => item.active)}
+                        onChange={(event) => moduleLinks[event.target.selectedIndex]?.open()}
+                      >
+                        {moduleLinks.map((item, index) => (
+                          <option key={item.name} value={index}>{item.name}</option>
+                        ))}
+                      </select>
+                    )}
+                    <InventoryActions key={assetTab?.id}>{pageActions}</InventoryActions>
+                  </div>
+                )}
               </div>
-              {selectedModule && moduleLinks.length > 1 && (
+              {!compactInventory && selectedModule && moduleLinks.length > 1 && (
                 <ModuleNav label={selectedModule.name} links={moduleLinks} />
               )}
-              <PageActions>
-                {assetMode && (
-                  <button
-                    className="exportLink"
-                    onClick={() =>
-                      refresh().catch((e) => setExitError(e.message))
-                    }
-                  >
-                    <RefreshCw size={15} /> Refresh
-                  </button>
-                )}
-                {data.employeePortalOnly &&
-                  groupActions.map((item) => (
-                    <button
-                      key={item.id}
-                      className="primary"
-                      onClick={() => begin(item.route![0])}
-                    >
-                      <Plus size={16} />
-                      {item.label}
-                    </button>
-                  ))}
-                {(!assetMode ||
-                  page !== 'IT assets' ||
-                  (inventoryView &&
-                    view !== 'assetArchive' &&
-                    view !== 'parts') ||
-                  isExchange ||
-                  view === 'Licenses' ||
-                  view === 'Balances') && (
-                  <>
-                    {page === 'IT assets' && (
-                      <>
-                        {!isExchange && view !== 'Licenses' && (
-                          <button className="exportLink" onClick={assetCenter}>
-                            Print QR
-                          </button>
-                        )}
-                        {!isExchange && can(page, 'Create') && (
-                          <>
-                            <button
-                              className="exportLink"
-                              onClick={() =>
-                                edit({ kind: page, balance: true })
-                              }
-                            >
-                              Add balance / license
-                            </button>
-                            {hasDraft && (
-                              <button
-                                className="exportLink"
-                                onClick={() =>
-                                  edit({ kind: page, resume: true })
-                                }
-                              >
-                                Resume draft
-                              </button>
-                            )}
-                          </>
-                        )}
-                      </>
-                    )}
-                    {(!isExchange || view === 'imported') &&
-                      can(page, 'Create') &&
-                      page in stages && (
-                        <button
-                          className="exportLink"
-                          onClick={() => setImportKind(page)}
-                        >
-                          Import CSV
-                        </button>
-                      )}
-                    {(!isExchange || view === 'exports') &&
-                      can(page, 'Export') && (
-                        <>
-                          <a
-                            title="Export all permitted records"
-                            className="exportLink"
-                            href={'/api/v1/export/' + encodeURIComponent(page)}
-                          >
-                            <Download size={15} /> Export CSV
-                          </a>
-                          <a
-                            title="Download permitted records in Excel"
-                            className="exportLink"
-                            href={
-                              '/api/v1/export/' +
-                              encodeURIComponent(page) +
-                              '?excel=true'
-                            }
-                          >
-                            <Download size={15} /> Excel
-                          </a>
-                        </>
-                      )}
-                    {!isExchange &&
-                      !special &&
-                      !(
-                        data.employeePortalOnly &&
-                        groupActions.some((item) => item.route?.[0] === page)
-                      ) &&
-                      page !== 'Tickets' &&
-                      page !== 'Audit log' &&
-                      (page === 'Employees' ||
-                        (dashboard
-                          ? createKinds.length > 0
-                          : can(page, 'Create'))) && (
-                        <div className="quick">
-                          <button
-                            className="primary"
-                            onClick={() =>
-                              dashboard ? setQuick(!quick) : begin(page)
-                            }
-                          >
-                            <Plus size={17} />
-                            {page === 'Employees'
-                              ? 'Add employee'
-                              : page === 'IT assets'
-                                ? 'Add New Asset'
-                                : page === 'Projects'
-                                  ? 'Add New Project'
-                                  : 'Create'}
-                          </button>
-                          {quick && dashboard && (
-                            <div className="popover">
-                              {createKinds.map((k) => (
-                                <button key={k} onClick={() => begin(k)}>
-                                  {k}
-                                </button>
-                              ))}
-                            </div>
-                          )}
-                        </div>
-                      )}
-                  </>
-                )}
-              </PageActions>
+              {!compactInventory && pageActions}
               {companyAdmin && attendanceCard}
               {!(companyAdmin && page === 'Projects') && (
                 <Operations
@@ -2309,6 +2339,7 @@ function Home({
                 <Assets
                   position={inventoryPosition}
                   managed={assetMode}
+                  compactInventory={compactInventory}
                   printSelection={printSelection}
                   navigate={assetNav}
                   refresh={refresh}
@@ -2810,10 +2841,7 @@ function Portal({
           />
         ) : kind === '@profile' ? (
           <section className="card">
-            <h3>My profile</h3>
-            <p>{data.user.name}</p>
-            <p>{data.user.email}</p>
-            <p>{data.user.role}</p>
+            <MyProfile user={data.user} company={data.company?.display || ""} />
             <ContactPanel email={data.user.email} />
           </section>
         ) : (

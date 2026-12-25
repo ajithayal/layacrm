@@ -119,6 +119,8 @@ export const slug = (s: string) =>
 export function assetMenu(data: Workspace, pages: string[]): MenuGroup[] {
   const caps = data.assetWorkspace
   if (!caps || !pages.includes(it) || data.employeePortalOnly) return []
+  // Preserve the installed Laya Tech sidebar, section order and default tabs.
+  const keepSidebar = data.company?.slug === 'layatech'
   const has = (a: string) => data.permissions[it]?.includes(a)
   const group = (
     key: string,
@@ -187,11 +189,14 @@ export function assetMenu(data: Workspace, pages: string[]): MenuGroup[] {
           add('Transfer & Return', 'transfer', !!has('Assign') && !!has('Edit'))
           break
         case 'service':
-          add('Internal repairs', 'directRepairs', caps.issue && caps.notes)
+          if (!keepSidebar)
+            add('Internal repairs', 'directRepairs', caps.issue && caps.notes)
           shared('Tickets', 'All Tickets')
           shared('Support queue', 'Support queue')
           shared('Service visits')
           add('Service history', 'serviceHistory', !!has('Notes'))
+          if (keepSidebar)
+            add('Internal repairs', 'directRepairs', caps.issue && caps.notes)
           break
         case 'rma':
           work('Vendor repairs', 'repair')
@@ -303,13 +308,14 @@ export function assetMenu(data: Workspace, pages: string[]): MenuGroup[] {
         id,
         name,
         items: items.map((item) =>
-          item.id === 'it/alerts/monitoring'
+          !keepSidebar && item.id === 'it/alerts/monitoring'
             ? { ...item, label: 'Monitoring alerts' }
             : item,
         ),
       }
     })
     .filter((g) => g.items.length)
+  if (keepSidebar) return original
   const sections = [
     [
       'Overview',

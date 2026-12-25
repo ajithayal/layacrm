@@ -523,8 +523,8 @@ export function EmployeeDesk({
               if (mode === 'password') {
                 if (fields.get('replacement') !== fields.get('repeat'))
                   throw new Error('Passwords do not match.')
-                await api('mobile/password', {
-                  password: fields.get('password'),
+                await api('me/password', {
+                  confirm: fields.get('repeat'),
                   replacement: fields.get('replacement'),
                 })
                 tell('Password updated. Other sessions have been signed out.')
@@ -555,17 +555,17 @@ export function EmployeeDesk({
         >
           {mode === 'password' ? (
             <>
-              {['Current password', 'New password', 'Confirm new password'].map(
+              {['New password', 'Confirm password'].map(
                 (name, i) => (
                   <label key={name}>
                     {name}
                     <input
-                      name={['password', 'replacement', 'repeat'][i]}
+                      name={['replacement', 'repeat'][i]}
                       type="password"
                       required
-                      minLength={i ? 12 : 1}
+                      minLength={12}
                       maxLength={256}
-                      autoComplete={i ? 'new-password' : 'current-password'}
+                      autoComplete="new-password"
                     />
                   </label>
                 ),

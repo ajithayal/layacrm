@@ -49,6 +49,7 @@ import { Designer, Center, type Profile } from './StickerDesigner'
 import {
   categories,
   deviceLabel,
+  withDetails,
   family,
   preset,
   config,
@@ -468,8 +469,8 @@ function Form({
     ]),
   ]
   const image = p.files.find((f) => f.kind === 'Asset photograph')
-  const asset: Sticker = {
-    values:state,
+  const asset: Sticker = withDetails({
+    values:{...state, stage: item?.stage || state.stage},
     id: selected?.id || 0,
     key: item?.qrToken??p.key,
     tag: state.tag,
@@ -479,7 +480,7 @@ function Form({
     support: state.support || '',
     url: link(c.base, data.company!.slug, item?.qrToken??p.key),
     label: p.label,
-  }
+  }, c.settings)
   const unregistered = !!item && !item.assetKey
   const controls = can('Export') && !unregistered && !!asset.key
   const printer = { ...c.settings, printer: p.printer }

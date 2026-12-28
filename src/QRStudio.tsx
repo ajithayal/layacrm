@@ -7,13 +7,10 @@ import './qr-studio.css'
 const fields: Record<string, string> = {
   tag: 'Asset ID',
   ...qrChoices,
-  stage: 'Status',
   custodian: 'Assigned employee',
   employeeId: 'Employee ID',
-  siteBranch: 'Branch',
   purchaseDate: 'Purchase date',
   price: 'Purchase cost',
-  warrantyStart: 'Warranty start',
   vendor: 'Vendor',
   invoice: 'Invoice number',
   amc: 'AMC details',
@@ -42,8 +39,9 @@ export function ScanFields({
     <fieldset className="qrChoices">
       <legend>QR scan information</legend>
       <p>
-        Only a reference is encoded. The server checks access before showing
-        these fields. Asset ID is required.
+        Anyone can read the asset ID and selected public details on new labels.
+        Fields marked “CRM only” require sign-in and permission. Empty values are omitted.
+        Reprint existing stickers to update them.
       </p>
       <div>
         {Object.entries(fields).map(([key, name]) => (
@@ -60,7 +58,7 @@ export function ScanFields({
                 )
               }
             />
-            {name}
+            {name}{key !== 'tag' && !Object.hasOwn(qrChoices, key) ? ' (CRM only)' : ''}
           </label>
         ))}
       </div>

@@ -16,6 +16,7 @@ import {
   designs,
   deviceLabel,
   forRow,
+  withDetails,
   output,
   preset,
   printLabels,
@@ -407,14 +408,15 @@ export function Designer({
               <ScanLine size={14} /> {valid}
             </span>
           </div>
-          {s.information ? (
+          {s.information && (
             <details>
               <summary>QR information</summary>
               <div style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
                 {s.information}
               </div>
             </details>
-          ) : (
+          )}
+          {(
             s.id > 0 &&
             s.key && (
               <a href={s.url} target="_blank" rel="noreferrer">
@@ -791,7 +793,7 @@ export function Designer({
                     target('qr')
                   }}
                 >
-                  <Preview s={{ ...s, label: design }} />
+                  <Preview s={withDetails({ ...s, label: design }, options)} />
                   <strong>{n}</strong>
                   <small>
                     {design.width} × {design.height} mm
@@ -957,7 +959,7 @@ export function Center({
   const [filter, update] = useState<Record<string, string>>({}),
     [labels, setLabels] = useState<Sticker[]>([]),
     [busy, lock] = useState(false),
-    [msg, say] = useState(''),
+    [feedback, setFeedback] = useState({ mode, text: '' }),
     [preview, confirm] = useState<any[]>([])
   const [loading, load] = useState(true)
   const filtered = rows.filter((r) =>
@@ -981,6 +983,11 @@ export function Center({
     ['generate', 'bulk', 'print', 'assign', 'design', 'templates'].includes(
       mode,
     )
+  const msg = feedback.mode === mode ? feedback.text : ''
+  const say = (text: string) => setFeedback({ mode, text })
+  useEffect(() => {
+    setFeedback({ mode, text: '' })
+  }, [mode])
   const ids = selected.map((r) => r.id).join(',')
   useEffect(() => {
     let active = true
@@ -1060,6 +1067,11 @@ export function Center({
       sticker,
       ...parts.map((part, index) => ({
         ...sticker,
+        // Keep the parent asset ID for authenticated scanner lookup.
+        information: withDetails({
+          ...sticker, serial: part.serial, category: part.kind,
+          values: { title: part.kind },
+        }, c.settings).information,
         tag: sticker.tag + '/' + part.kind[0] + (index + 1),
         category: [part.connection, part.kind, part.serial]
           .filter(Boolean)
@@ -1244,18 +1256,19 @@ export function Center({
           <div className="labelBatch">
             {Object.entries(opt.templates).map(([name, l]) => (
               <div key={name}>
-                {sample && <Preview s={{ ...sample, label: l }} />}
+                {sample && <Preview s={withDetails({ ...sample, label: l }, c.settings)} />}
                 <strong>
                   {name} · v{l.revision || 1}
                 </strong>
                 <small>
-                  {l.description} · {l.width} × {l.height} mm · {l.category} ·{' '}
-                  {l.archived ? 'Archived' : 'Active'}
+                  {[l.description, `${l.width} × ${l.height} mm`, l.category,
+                    l.archived ? 'Archived' : 'Active'].filter(Boolean).join(' · ')}
                 </small>
                 <small>
-                  {l.uid} · Created by #{l.createdBy}{' '}
-                  {l.createdAt?.slice(0, 10)} · Updated{' '}
-                  {l.updatedAt?.slice(0, 10)}
+                  {[l.uid, l.createdBy && `Created by #${l.createdBy}`,
+                    l.createdAt?.slice(0, 10),
+                    l.updatedAt && `Updated ${l.updatedAt.slice(0, 10)}`]
+                    .filter(Boolean).join(' · ')}
                 </small>
                 <small>
                   Default for{' '}
@@ -1350,7 +1363,7 @@ export function Center({
               </label>
               <Designer
                 key={sample.id}
-                s={{ ...sample, label: draft.label || sample.label }}
+                s={withDetails({ ...sample, label: draft.label || sample.label }, c.settings)}
                 c={c}
                 p={{
                   key: sample.key,
@@ -1892,7 +1905,8 @@ export function Center({
             onClick={() =>
               run(async () => {
                 for (const l of batch) await scan(l)
-                say(batch.length + ' QR codes verified against their contents.')
+                say(batch.length === 1 ? '1 QR code verified against its contents.'
+                  : batch.length + ' QR codes verified against their contents.')
               })
             }
           >
@@ -1940,7 +1954,7 @@ export function Center({
               </strong>
               <small>
                 {new Date(j.at).toLocaleString()} · {j.test ? 'Test · ' : ''}
-                {j.ids.length} labels × {j.copies}
+                {j.ids.length} {j.ids.length === 1 ? 'label' : 'labels'} × {j.copies}
               </small>
             </div>
             <div className="apButtons">

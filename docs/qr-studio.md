@@ -1,12 +1,12 @@
 # Laya CRM QR Studio local verification
 
-The current release on port 80 was left in place. This source change is local and has only run against disposable tenants. The QA labels and links point to a temporary local test database that has since been removed.
+The Laya Tech release runs locally on port 80. The original QA labels and links point to a temporary local test database that has since been removed.
 
 ## What changed
 
 The existing studio provided permanent device keys, presets, drag controls, label exports, print jobs and an information-only QR option. The updated studio adds ten horizontal views under the same navigation, a component toolbox, auto arrangement, a property label, redo, a versioned library, bulk assignment, camera and image scanning, keyboard lookup, activity history, background registration, protected field selection, A5 and custom sheet sizing and calibration.
 
-Printed text is public. Protected scan fields are separately authorized. New labels use a workspace sign-in URL with a scan fragment. Set CRM_ASSET_URL to the approved HTTPS origin before printing labels for phones. Loopback is for local tests. Existing paper labels cannot be rewritten remotely. The scanner understands legacy Asset ID text and asset fragments. The original authorized asset detail route remains in place. Revoke and rotate apply to the scanner token. Changing a saved template leaves assigned snapshots intact until explicitly reapplied.
+New QR images encode plain text starting with Asset ID. The label selection overrides the organization defaults. Missing values are skipped and public values longer than 80 characters are abbreviated. Anyone with a copy can read that snapshot, even after token rotation. Reprint after changing fields or data. The CRM scanner looks up the first line and checks permissions for protected details. Existing authenticated links remain available through Open. Revocation and rotation affect links only. Reapply edited templates to update assigned snapshots.
 
 ## Data and recovery
 

@@ -10,13 +10,16 @@ export const qrChoices = {
   location: 'Site',
   floor: 'Floor',
   department: 'Department',
+  stage: 'Status',
+  siteBranch: 'Branch',
+  warrantyStart: 'Warranty start',
 }
 export type QRField = keyof typeof qrChoices
 export const defaultQR: QRField[] = ['type', 'make', 'model', 'serial']
 
 // Only explicitly allowed fields can be copied to a public, offline label.
 export function assetText(
-  fields: QRField[] = defaultQR,
+  fields: readonly string[] = defaultQR,
   values: Record<string, unknown>,
 ) {
   const clean = (value: unknown) =>
@@ -28,11 +31,8 @@ export function assetText(
     const value = clean(values[key])
     if (fields.includes(key) && value) {
       const chars = Array.from(value)
-      lines.push(
-        qrChoices[key] +
-          ': ' +
-          (chars.length > 40 ? chars.slice(0, 39).join('') + '…' : value),
-      )
+      lines.push(qrChoices[key] + ': ' +
+        (chars.length > 80 ? chars.slice(0, 79).join('') + '…' : value))
     }
   }
   return lines.join('\n')

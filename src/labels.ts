@@ -1,4 +1,4 @@
-import { type QRField } from './assetQR'
+import { assetText, type QRField } from './assetQR'
 import QRCode from 'qrcode'
 import JsBarcode from 'jsbarcode'
 import { api } from './main'
@@ -283,6 +283,15 @@ export function deviceLabel(
   return label
 }
 
+// Keep the authenticated link for Open, but encode only public asset fields.
+export function withDetails(s: Sticker, settings: Settings): Sticker {
+  return {
+    ...s,
+    information: assetText(s.label.scanFields ?? settings.scanFields ?? settings.qrFields, {
+      ...s.values, tag: s.tag, org: s.org, type: s.category, serial: s.serial,
+    }),
+  }
+}
 export function forRow(
   r: AssetRow,
   data: Workspace,
@@ -292,18 +301,18 @@ export function forRow(
   const a = r.asset,
     category = String(a?.type || 'Other Equipment'),
     key = r.assetKey || ''
-  return {
+  return withDetails({
     id: r.id,
     key: r.qrToken ?? key,
     url: link(c.base, data.company!.slug, r.qrToken ?? key),
-    values: { ...a, ...profile?.facts, title: r.title },
+    values: { ...a, ...profile?.facts, title: r.title, stage: r.stage },
     tag: String(a?.tag || r.title),
     org: data.company!.display,
     serial: String(a?.serial || ''),
     category,
     support: profile?.facts?.support || '',
     label: profile?.label || deviceLabel(category, c.settings, !!r.sheet),
-  }
+  }, c.settings)
 }
 const esc = (t: string) =>
   String(t)

@@ -145,6 +145,9 @@ def current(request: Request, db=Depends(database)):
     if not enterprise.active(db,login.employee):
         raise HTTPException(401,"Account suspended.")
     person=db.get(Employee, login.employee)
+    if request.url.path.startswith("/api/v1/assets/qr/") or request.url.path == "/api/v1/me/asset-scan":
+        if not assets.qr_workspace(db):
+            raise HTTPException(404, "QR management unavailable.")
     if db.info.get("tenant") and request.url.path in ("/api/v1/me/password","/api/v1/me/asset-scan") and request.method == "POST":
         return person  # Self only. No target account is accepted.
     if request.method == "GET" and re.fullmatch(r"/api/v1/employee-photo/[0-9a-f-]{36}",request.url.path):

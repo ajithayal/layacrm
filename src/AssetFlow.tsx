@@ -1,6 +1,11 @@
 import { useEffect, useState, useRef } from 'react'
 import { api } from './main'
 import './assetFlow.css'
+import {
+  ServiceDashboard,
+  type DeskOptions,
+  type Repair,
+} from './ServiceDashboard'
 
 type Policy = {
   version: number
@@ -80,7 +85,24 @@ function usePanel<T>(path: string) {
       {!info && !error && <p>Loading…</p>}
     </>
   )
-  return { info, busy, save, alerts }
+  return {
+    info,
+    busy,
+    save,
+    alerts,
+    reload: async () => {
+      lock(true)
+      fail('')
+      say('')
+      try {
+        await load()
+      } catch (e) {
+        fail((e as Error).message)
+      } finally {
+        lock(false)
+      }
+    },
+  }
 }
 
 export function Governance({
@@ -581,79 +603,108 @@ export function TeamRequests() {
     </div>
   )
 }
-type Repair = {
-  id: string
-  name: string
-  tag: string
-  summary: string
-  details: {
-    version: number
-    state?: string
-    messages?: { message: string; actor: string }[]
-  }
-}
-export function Repairs() {
-  const { info, alerts, busy, save } = usePanel<Repair[]>('assets/repair-queue')
+export function Repairs({ dashboard }: { dashboard?: DeskOptions }) {
+  const { info, alerts, busy, save, reload } = usePanel<Repair[]>(
+    'assets/repair-queue',
+  )
+  if (dashboard)
+    return (
+      <>
+        {alerts}
+        {info && (
+          <ServiceDashboard
+            options={dashboard}
+            tickets={info}
+            reload={reload}
+            busy={busy}
+            render={(r) => (
+              <RepairRow
+                key={r.id}
+                r={r}
+                busy={busy}
+                save={save}
+                editable={dashboard.edit}
+              />
+            )}
+          />
+        )}
+      </>
+    )
   return (
     <section className="card flow">
       <h3>Internal repairs · {info?.length ?? '…'}</h3>
       {alerts}
       {info?.length === 0 && <p>No internal repairs.</p>}
-      {info?.map((r) => {
-        const status = r.details.state || 'New'
-        const next: Record<string, string> = {
-          New: 'Start',
-          Reopened: 'Start',
-          'In progress': 'Resolve',
-          Resolved: 'Close',
-          'Waiting for user': 'Start',
-        }
-        return (
-          <article key={r.id}>
-            <strong>
-              {r.tag} · {r.name} · {status}
-            </strong>
-            <p>{r.summary}</p>
-            {r.details.messages?.map((m, i) => (
-              <p key={i}>
-                {m.actor} · {m.message}
-              </p>
-            ))}
-            {status !== 'Closed' && (
-              <form
-                key={r.details.version}
-                onSubmit={(e) => {
-                  e.preventDefault()
-                  const f = new FormData(e.currentTarget)
-                  save({
-                    id: r.id,
-                    version: r.details.version,
-                    action: f.get('action'),
-                    message: f.get('message'),
-                  })
-                }}
-              >
-                <label>
-                  Ticket action
-                  <select name="action">
-                    {next[status] && <option>{next[status]}</option>}
-                    <option>Reply</option>
-                    {status === 'In progress' && <option>Wait for user</option>}
-                  </select>
-                </label>
-                <label>
-                  Public reply
-                  <input name="message" required maxLength={2000} />
-                </label>
-                <button className="primary" disabled={busy}>
-                  Update repair
-                </button>
-              </form>
-            )}
-          </article>
-        )
-      })}
+      {info?.map((r) => (
+        <RepairRow key={r.id} r={r} busy={busy} save={save} editable />
+      ))}
     </section>
+  )
+}
+function RepairRow({
+  r,
+  busy,
+  save,
+  editable,
+}: {
+  r: Repair
+  busy: boolean
+  save: (body: object) => Promise<void>
+  editable: boolean
+}) {
+  const status = r.details.state || 'New'
+  const next: Record<string, string> = {
+    New: 'Start',
+    Assigned: 'Start',
+    Approved: 'Start',
+    Reopened: 'Start',
+    'In progress': 'Resolve',
+    Resolved: 'Close',
+    'Waiting for user': 'Start',
+  }
+  return (
+    <article key={r.id}>
+      <strong>
+        {r.tag} · {r.name} · {status}
+      </strong>
+      <p>{r.summary}</p>
+      {r.details.messages?.map((m, i) => (
+        <p key={i}>
+          {m.actor} · {m.message}
+        </p>
+      ))}
+      {editable && !['Closed', 'Rejected'].includes(status) && (
+        <form
+          key={r.details.version}
+          onSubmit={(e) => {
+            e.preventDefault()
+            const f = new FormData(e.currentTarget)
+            save({
+              id: r.id,
+              version: r.details.version,
+              action: f.get('action'),
+              message: f.get('message'),
+            })
+          }}
+        >
+          <label>
+            Ticket action
+            <select name="action">
+              {next[status] && <option>{next[status]}</option>}
+              <option>Reply</option>
+              {status === 'In progress' && <option>Wait for user</option>}
+            </select>
+          </label>
+          <label>
+            Public reply
+            <input name="message" required maxLength={2000} />
+          </label>
+          <button className="primary" disabled={busy}>
+            Update repair
+          </button>
+        </form>
+      )}
+    </article>
   )
 }
 

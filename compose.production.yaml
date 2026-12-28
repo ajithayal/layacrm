@@ -1,0 +1,30 @@
+services:
+  database:
+    image: ${PG_IMAGE:?}
+    env_file: ["${BASE:?}/config/db.env"]
+    volumes:
+      - "${BASE}/data:/var/lib/postgresql/data:Z"
+    mem_limit: 512m
+    command: [postgres, -c, shared_buffers=96MB, -c, max_connections=32, -c, work_mem=2MB]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U postgres -d laya"]
+      interval: 3s
+      retries: 30
+      timeout: 3s
+    logging: &logs
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+  web:
+    image: ${LAYA_IMAGE:?}
+    depends_on:
+      database: {condition: service_healthy}
+    env_file: ["${BASE}/config/web.env"]
+    volumes:
+      - "${BASE}/uploads:/app/.local:Z"
+    ports: ["127.0.0.1:${APP_PORT:?}:8010"]
+    mem_limit: 768m
+    restart: unless-stopped
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    logging: *logs

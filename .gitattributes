@@ -1,0 +1,4 @@
+*.sh text eol=lf
+Jenkinsfile text eol=lf
+config/server.env.example text eol=lf
+Dockerfile.production* text eol=lf

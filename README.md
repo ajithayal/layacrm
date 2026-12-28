@@ -1,5 +1,7 @@
 # Laya CRM
 
+For the two-host AlmaLinux 9 setup, start with [Installation](docs/INSTALLATION.md), [Jenkins](docs/JENKINS.md), [Deployment](docs/DEPLOYMENT.md), [Backup and restore](docs/BACKUP-RESTORE.md) and [Troubleshooting](docs/TROUBLESHOOTING.md). Preview the installer with `bash setup.sh --role production --dry-run`. These scripts are separate from the Windows development launcher. See [local validation and release checks](docs/SERVER-VALIDATION.md).
+
 Run locally from D:/LayaCRM with Docker Desktop running. Use `./start.ps1` and open [LAYA CRM](http://localhost). To use the TLS development server run `./start.ps1 -Https` and open the local HTTPS origin on port 8443. The default PostgreSQL host port is 15432.
 
 The default HTTP launcher listens on loopback port 80. This laptop opens [Laya Tech Pvt Ltd](http://localhost/org/layatech/login) with the existing `layatech` tenant selected. A single configured workspace is read-only on the sign-in and password reset forms. A different installation can set CRM_SIGNIN_WORKSPACE and CRM_SIGNIN_WORKSPACE_LABEL before launching. Use `./start.ps1 -Port 8010` to run manually on the former port instead.

@@ -12,6 +12,10 @@ import {
   Tag,
   KeyRound,
   Warehouse,
+  Wrench,
+  MapPin,
+  ChartPie,
+  ArrowUpRight,
   PencilLine,
   Trash2,
 } from 'lucide-react'
@@ -19,6 +23,7 @@ import { api, type Workspace } from './main'
 import { AssetPager, Register } from './Register'
 import './assets.css'
 import './asset-reports.css'
+import './assetOverview.css'
 
 export type Detail = Record<string, string | number> & {
   mode: string
@@ -759,6 +764,29 @@ export function Assets({
       String(a[0].asset?.group).localeCompare(String(b[0].asset?.group)) ||
       sum(b)[0] - sum(a)[0],
   )
+  const overview = managed && view === 'Summary' && data.company?.slug === 'layatech'
+  const repairing = sum(hardware.filter(r => r.stage === 'Under repair'))[0]
+  const retired = sum(hardware.filter(r => r.stage === 'Retired'))[0]
+  const distribution = [
+    ['Live', live, 'live', '#069b70'],
+    ['Stock without faults', stock - faulty, 'good', '#f4a425'],
+    ['Faulty stock', faulty, 'faults', '#ef4953'],
+    ['Under repair', repairing, 'Under repair', '#3882ef'],
+    ['Retired', retired, 'Retired', '#98a5b6'],
+  ] as const
+  let offset = 0
+  const segments = distribution.map(([,n,,color]) => {
+    const start = offset
+    offset += total ? n * 100 / total : 0
+    return color + ' ' + start + '% ' + offset + '%'
+  })
+  const tileStatus: Record<string, string> = {
+    Equipment: '',
+    Live: 'live',
+    'In stock': 'stock',
+    'Stock faults': 'faults',
+    'Under repair': 'Under repair',
+  }
   const tiles = [
     {
       label: 'Equipment',
@@ -776,7 +804,7 @@ export function Assets({
       label: 'In stock',
       n: stock,
       icon: Warehouse,
-      sub: stock - faulty + ' without reported faults',
+      sub: overview ? stock - faulty + ' without faults' : stock - faulty + ' without reported faults',
     },
     {
       label: 'Stock faults',
@@ -784,6 +812,12 @@ export function Assets({
       icon: TriangleAlert,
       sub: 'Included in stock',
     },
+    ...(overview ? [{
+      label: 'Under repair',
+      n: repairing,
+      icon: Wrench,
+      sub: 'View repair inventory',
+    }] : []),
     {
       label: 'License seats',
       n: seats,
@@ -792,7 +826,7 @@ export function Assets({
     },
   ]
   return (
-    <section className="assetModule">
+    <section className={overview ? 'assetModule assetOverview' : 'assetModule'}>
       {batch && (
         <DeleteAsset
           item={batch[0]}
@@ -918,23 +952,21 @@ export function Assets({
               type="button"
               className="card"
               key={label}
+              aria-pressed={overview && label !== 'License seats' && label !== 'Under repair'
+                ? !type && (status || '') === tileStatus[label]
+                : undefined}
               onClick={() =>
                 switchTo(
-                  label === 'License seats' ? 'Licenses' : 'Summary',
+                  label === 'License seats' ? 'Licenses' : label === 'Under repair' ? 'Devices' : 'Summary',
                   '',
-                  label === 'Stock faults'
-                    ? 'faults'
-                    : label === 'Live'
-                      ? 'live'
-                      : label === 'In stock'
-                        ? 'stock'
-                        : '',
+                  tileStatus[label] || '',
                 )
               }
             >
               <div>
-                <Icon size={17} />
+                <Icon size={overview ? 20 : 17} />
                 {label}
+                {overview && <ArrowUpRight size={15} aria-hidden/>}
               </div>
               <strong>{n.toLocaleString('en-IN')}</strong>
               <small>{sub}</small>
@@ -986,7 +1018,34 @@ export function Assets({
           </>
         ) : (
           <>
-            {view === 'Summary' && !type && !status && total > 0 && (
+            {overview && !type && !status && total > 0 && (
+              <div className="aoCharts">
+                <section>
+                  <h3><ChartPie size={18}/>Equipment status</h3>
+                  <div className="aoSplit">
+                    <div className="aoRing" style={{background:'conic-gradient('+[...segments,'#98a5b6 '+offset+'% 100%'].join(',')+')'}}>
+                      <span><strong>{Math.round(live*100/total)}%</strong>In use</span>
+                    </div>
+                    <div>{distribution.map(([name,n,code,color])=>
+                      <button key={code} disabled={!n} onClick={()=>switchTo(code==='Retired'||code==='Under repair'?'Devices':'Summary','',code)}>
+                        <i style={{background:color}}/>{name}<b>{n.toLocaleString('en-IN')}</b>
+                      </button>)}</div>
+                  </div>
+                </section>
+                <section>
+                  <h3><MapPin size={18}/>Equipment by site</h3>
+                  <small>Branch is used when a site is missing.</small>
+                  <div className="aoSites">
+                    {[...bySite].sort((a,b)=>b[1]-a[1]).map(([name,n])=>
+                      <button key={name} disabled={!sites.includes(name)} onClick={()=>switchTo('All records','','',group,name)}>
+                        <span>{name}</span><b>{n.toLocaleString('en-IN')}</b><small>{Math.round(n*100/total)}%</small>
+                        <span className="aoTrack"><i style={{width:n*100/total+'%'}}/></span>
+                      </button>)}
+                  </div>
+                </section>
+              </div>
+            )}
+            {view === 'Summary' && !overview && !type && !status && total > 0 && (
               <div className="itCharts">
                 <section>
                   <h3>Equipment status</h3>

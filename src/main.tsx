@@ -1029,6 +1029,7 @@ function Home({
       })),
     })
   const itGroups = assetMenu(data, pages)
+  const directAssetHome = data.user.role === 'Asset Manager' && data.company?.slug === 'layatech' && itGroups.length > 0 && !pages.includes('Menu directory')
   const [printIds, setPrintIds] = useState<number[] | undefined>()
   const [personalKey, setPersonalKey] = useState(location.hash.slice(1))
   // Resolve project deep links before mounting a dashboard that would immediately unmount.
@@ -1269,6 +1270,7 @@ function Home({
     }
   }, [liveView, view])
   const inventoryView = assetMode && assetTab?.id.startsWith('it/inventory/')
+  const assetOverview = assetMode && (view === 'Summary' || view === 'stats') && data.company?.slug === 'layatech'
   const isExchange = assetTab?.id.startsWith('it/exchange/')
   const assetNav = (hash: string) => {
     location.hash = hash
@@ -1340,7 +1342,11 @@ function Home({
 
   useEffect(() => {
     function route() {
-      const key = location.hash.slice(1).split('?')[0]
+      let key = location.hash.slice(1).split('?')[0]
+      if (directAssetHome && (!key || key === 'Menu%20directory')) {
+        key = itGroups[0].items[0].id
+        history.replaceState(null, '', '#' + key)
+      }
       setPersonalKey(location.hash.slice(1))
       const shortcut = key.startsWith('it/')
         ? resolveAsset(itGroups, key)
@@ -1741,7 +1747,7 @@ function Home({
       )}
       <nav className={menu ? 'open' : ''}>
         <CompanyBrand profile={data.company} />
-        {assetMode && (
+        {assetMode && !directAssetHome && (
           <button
             className="workspaceSwitch"
             title="Return to workspace"
@@ -2058,7 +2064,7 @@ function Home({
             />
           ) : (
             <>
-              <div className={'row heading' + (dashboard ? '' : ' pageTitle')}>
+              <div className={'row heading' + (dashboard ? '' : ' pageTitle') + (assetOverview ? ' aoHeading' : '')}>
                 <div>
                   {!assetMode &&
                     !(data.employeePortalOnly && page === 'Employee app') &&
@@ -2076,7 +2082,7 @@ function Home({
                     )}
                   <h1>
                     {assetMode
-                      ? selectedModule?.name
+                      ? assetOverview ? 'Asset Dashboard' : view === 'serviceDashboard' ? 'Help Desk Dashboard' : selectedModule?.name
                       : activeMenu?.id === 'ess-assets-overview'
                         ? 'My Assets'
                         : activeMenu?.label ||
@@ -2092,6 +2098,7 @@ function Home({
                     <small className="demoFlag">Demo data</small>
                   )}
                 </div>
+                {assetOverview && pageActions}
                 {compactInventory && (
                   <div className="inventoryMenus">
                     {moduleLinks.length > 1 && (
@@ -2112,7 +2119,7 @@ function Home({
               {!compactInventory && selectedModule && moduleLinks.length > 1 && (
                 <ModuleNav label={selectedModule.name} links={moduleLinks} />
               )}
-              {!compactInventory && pageActions}
+              {!compactInventory && !assetOverview && view !== 'serviceDashboard' && pageActions}
               {companyAdmin && attendanceCard}
               {!(companyAdmin && page === 'Projects') && (
                 <Operations
@@ -2303,6 +2310,14 @@ function Home({
                   assetsOnly
                   revision={assetRevision}
                 />
+              ) : page === 'IT assets' && view === 'serviceDashboard' ? (
+                <Repairs key="service-dashboard" dashboard={{
+                  search,
+                  assets: records.filter(r=>r.kind==='IT assets' && (!branch || r.branch===branch)).map(r=>r.id),
+                  create: pages.includes('Tickets') && can('Tickets','Create') ? ()=>begin('Tickets') : undefined,
+                  assign: data.mobile==='manage' && pages.includes('Support queue') ? ()=>assetNav('it/service/support-queue') : undefined,
+                  edit: !!can('IT assets','Edit'),
+                }} />
               ) : page === 'IT assets' && view === 'directRepairs' ? (
                 <Repairs />
               ) : page === 'IT assets' &&

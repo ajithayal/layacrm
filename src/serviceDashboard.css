@@ -1,0 +1,180 @@
+.sdHome {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.sdHome .card {
+  margin: 0;
+  min-width: 0;
+}
+.sdHome .sdBar,
+.sdHome .sdActions,
+.sdHome .sdLegend,
+.sdHome .sdBar label,
+.sdHome .sdAxis {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.sdHome .sdBar,
+.sdHome .sdAxis {
+  justify-content: space-between;
+}
+.sdHome .sdBar h3 {
+  margin: 0;
+}
+.sdHome .sdBar select {
+  width: auto;
+  font: inherit;
+  max-width: 100%;
+}
+.sdHome .sdActions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+}
+.sdHome button.sdNew {
+  background: #fa601c;
+  color: white;
+}
+.sdHome button.sdClose {
+  background: #094f60;
+  color: white;
+}
+.sdCards {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: clamp(10px, 1.4vw, 24px);
+}
+.sdCards article {
+  border-bottom: 3px solid;
+  border-radius: 6px 6px 18px 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 15px;
+  padding: clamp(12px, 1.4vw, 20px);
+  color: #192d45;
+  font-size: 14px;
+}
+.sdCards article span {
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  color: white;
+  width: 44px;
+  height: 44px;
+}
+.sdCards strong {
+  font-size: 24px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.sdCards article small {
+  background: #ffffffcf;
+  border-radius: 22px;
+  padding: 6px 9px;
+  color: #263b50;
+  font-size: 12px;
+  margin-top: auto;
+}
+.sdHome .sdLegend {
+  gap: 16px;
+  font-size: 13px;
+  margin: 14px 0 26px;
+}
+.sdLegend span:before {
+  content: '';
+  display: inline-block;
+  background: #107389;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 6px;
+}
+.sdLegend span + span:before {
+  background: #fa712f;
+}
+.sdLegend small {
+  margin-left: auto;
+}
+.sdPlot {
+  height: 220px;
+  position: relative;
+  margin: 0 22px 10px 38px;
+}
+.sdGrid {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px dashed var(--border);
+}
+.sdGrid small {
+  position: absolute;
+  right: calc(100% + 9px);
+  transform: translateY(-50%);
+}
+.sdPlot svg {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.sdPoint {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  transform: translateX(-50%);
+}
+.sdPoint:hover,
+.sdPoint:focus-visible {
+  background: #10738910;
+}
+.sdPoint i {
+  position: absolute;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: #107389;
+  border-radius: 50%;
+  width: 8px;
+  height: 8px;
+  border: 1px solid white;
+}
+.sdEmpty {
+  position: absolute;
+  top: 45%;
+  left: 0;
+  right: 0;
+  text-align: center;
+  pointer-events: none;
+  font-size: 14px;
+}
+.sdAxis {
+  margin-left: 20px;
+}
+@media (max-width: 1160px) {
+  .sdCards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  .sdCards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sdCards article {
+    gap: 9px;
+  }
+  .sdPlot {
+    height: 160px;
+  }
+  .sdAxis small:nth-child(even) {
+    display: none;
+  }
+  .sdHome .sdLegend small {
+    margin: 0;
+    width: 100%;
+  }
+}

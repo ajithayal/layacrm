@@ -189,6 +189,7 @@ export function assetMenu(data: Workspace, pages: string[]): MenuGroup[] {
           add('Transfer & Return', 'transfer', !!has('Assign') && !!has('Edit'))
           break
         case 'service':
+          if (keepSidebar) add('Dashboard', 'serviceDashboard', caps.issue && caps.notes)
           if (!keepSidebar)
             add('Internal repairs', 'directRepairs', caps.issue && caps.notes)
           shared('Tickets', 'All Tickets')

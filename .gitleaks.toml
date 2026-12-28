@@ -1,0 +1,16 @@
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Two fixed synthetic credentials in the disposable tenant test only"
+condition = "AND"
+paths = ['''(^|/)backend/test_tenants\.py$''']
+regexTarget = "match"
+regexes = ['''^password="isolated-(md|pass)-123"$''']
+
+[[allowlists]]
+description = "The cookie max_age expression is source code"
+condition = "AND"
+paths = ['''(^|/)backend/tenancy\.py$''']
+regexTarget = "match"
+regexes = ['''^token,max_age=duration[ ]?$''']

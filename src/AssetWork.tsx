@@ -6,6 +6,7 @@ import { api, type Workspace, type Item } from './main'
 import type { Work } from './assetNavigation'
 import { Handover, AssetDecisions } from './Handover'
 import { PageActions } from './WorkspaceNavigation'
+import { Boxes, CircleCheck, Layers, ChartPie, ListFilter } from 'lucide-react'
 
 type Props = {
   data: Workspace
@@ -695,6 +696,116 @@ function ReturnStock({ rows, refresh }: Pick<Props, 'rows' | 'refresh'>) {
     </div>
   )
 }
+function AssetSummary({ rows, open }: Props) {
+  const [filter, choose] = useState('')
+  const units = (r: Item) =>
+    r.asset?.mode === 'Balance'
+      ? r.asset.live + r.asset.stock
+      : Number(r.asset?.quantity || 1)
+  const assets = rows.filter((r) => r.stage && r.asset?.mode !== 'License')
+  const totals = new Map<string, number>()
+  for (const r of assets)
+    totals.set(r.stage, (totals.get(r.stage) || 0) + units(r))
+  const states = [...totals].sort(
+    (a, b) => b[1] - a[1] || a[0].localeCompare(b[0]),
+  )
+  const total = states.reduce((sum, [, n]) => sum + n, 0)
+  const active = totals.has(filter) ? filter : ''
+  const percent = (n: number) =>
+    total ? Math.round((n * 1000) / total) / 10 : 0
+  const types = new Set(assets.map((r) => r.asset?.type).filter(Boolean))
+  const cards = [
+    { label: 'Total units', value: total, icon: Boxes },
+    {
+      label: 'Assigned',
+      value: totals.get('Assigned') || 0,
+      icon: CircleCheck,
+    },
+    { label: 'Asset types', value: types.size, icon: Layers },
+  ]
+  return (
+    <div className="unitSummary">
+      <div className="unitCards">
+        {cards.map(({ label, value, icon: Icon }) => (
+          <div key={label}>
+            <Icon size={18} aria-hidden="true" />
+            <span>{label}</span>
+            <strong>{value.toLocaleString()}</strong>
+          </div>
+        ))}
+      </div>
+      <section className="card">
+        <h3>
+          <ChartPie size={18} /> Status breakdown
+        </h3>
+        <p>
+          Includes individual devices and stock balances. Excludes software
+          licenses.
+        </p>
+        {states.length ? (
+          <table>
+            <thead>
+              <tr>
+                <th>Status</th>
+                <th>Units</th>
+                <th>Share of total</th>
+              </tr>
+            </thead>
+            <tbody>
+              {states.map(([state, n]) => (
+                <tr key={state}>
+                  <td>
+                    <button
+                      type="button"
+                      aria-pressed={active === state}
+                      onClick={() => choose(active === state ? '' : state)}
+                    >
+                      <ListFilter size={14} />
+                      {state}
+                    </button>
+                  </td>
+                  <td>{n.toLocaleString()}</td>
+                  <td>
+                    <div className="unitShare">
+                      <progress value={n} max={total || 1} aria-label={state} />
+                      {percent(n)}%
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        ) : (
+          <p role="status">No equipment matches the current filters.</p>
+        )}
+      </section>
+      {!!assets.length && (
+        <section className="card assetWork">
+          <div className="unitListHead">
+            <h3>
+              <Boxes size={18} />
+              {active || 'All equipment'}
+            </h3>
+            {active && <button onClick={() => choose('')}>Clear filter</button>}
+          </div>
+          <Table
+            key={active}
+            head={['Asset', 'Type', 'Status', 'Units']}
+            lines={assets
+              .filter((r) => !active || r.stage === active)
+              .map((r) => [
+                <button onClick={() => open(r)}>{title(r)}</button>,
+                r.asset?.type || 'Unspecified',
+                r.stage,
+                units(r),
+              ])}
+          />
+        </section>
+      )}
+    </div>
+  )
+}
+
 export function AssetWork(props: Props) {
   const { view, rows, open, refresh } = props
   const [group, set] = useState('')
@@ -806,6 +917,8 @@ export function AssetWork(props: Props) {
     ].includes(view)
   )
     return <AssetReports {...props} />
+  if (view === 'stats' && props.data.company?.slug === 'layatech')
+    return <AssetSummary {...props} />
   if (view === 'stats' || view === 'health') {
     const groups = new Map<string, number>()
     for (const r of rows) {

@@ -128,6 +128,8 @@ export function workspacePages(data: Workspace) {
     has('Tasks', 'View')
   )
     records.push('Team activity')
+  if (assetOnly && data.company?.slug === 'layatech' && data.assetWorkspace && records.includes('IT assets'))
+    return [...records, ...(data.personalAssets && !records.includes('My Assets') ? ['My Assets'] : [])]
   if (assetOnly) return [...records, 'Menu directory']
   if (data.employeePortalOnly)
     return [

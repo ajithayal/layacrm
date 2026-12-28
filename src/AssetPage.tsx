@@ -1,4 +1,4 @@
-import { assetText } from './assetQR'
+
 import {
   AssetFrame,
   AssetSummary,
@@ -469,19 +469,19 @@ function Form({
   ]
   const image = p.files.find((f) => f.kind === 'Asset photograph')
   const asset: Sticker = {
-    information: data.company?.slug === 'layatech' ? assetText(c.settings.qrFields, state) : undefined,
+    values:state,
     id: selected?.id || 0,
-    key: p.key,
+    key: item?.qrToken??p.key,
     tag: state.tag,
     org: state.org,
     category: state.type,
     serial: state.serial || '',
     support: state.support || '',
-    url: link(c.base, data.company!.slug, p.key),
+    url: link(c.base, data.company!.slug, item?.qrToken??p.key),
     label: p.label,
   }
   const unregistered = !!item && !item.assetKey
-  const controls = can('Export') && !unregistered
+  const controls = can('Export') && !unregistered && !!asset.key
   const printer = { ...c.settings, printer: p.printer }
   const upload = useRef<HTMLInputElement>(null)
   const photoInput = useRef<HTMLInputElement>(null)
@@ -1142,7 +1142,7 @@ function Form({
         editing={editing}
         state={state}
         photo={image?.data}
-        url={unregistered ? undefined : asset.information ?? asset.url}
+        url={unregistered || !asset.key ? undefined : asset.information ?? asset.url}
         status={
           item?.reserved ? 'Reserved' : states[state.stage] || state.stage
         }
@@ -1608,7 +1608,7 @@ function Form({
             'sticker',
             'QR code & asset sticker',
             QrCode,
-            unregistered ? (
+            item?.qrToken==='' ? <p>QR revoked. Rotate the scan token in QR Assignment to issue a replacement.</p> : unregistered ? (
               <div className="apButtons">
                 <p>This older record needs a permanent QR link.</p>
                 <button onClick={openCenter}>Preview registration</button>

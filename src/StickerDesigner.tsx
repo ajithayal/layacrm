@@ -8,6 +8,8 @@ import {
   Download,
   Layers3,
 } from 'lucide-react'
+import { QRScanner, ScanFields, QRHistory } from './QRStudio'
+import { arrange, categories, download } from './labels'
 import { api, type Workspace } from './main'
 import {
   config,
@@ -99,11 +101,13 @@ export function Designer({
     [message, say] = useState(''),
     [valid, setValid] = useState('Checking QR…')
   const options = c.settings
+  const [future, redo] = useState<Label[]>([])
   const [past, remember] = useState<Label[]>([])
   const lw = l.logoWidth || Math.min(8, l.width * 0.18),
     lh = l.logoHeight || Math.min(5, l.height * 0.2)
   const locked = (key: string) => !!l.locked?.includes(key)
   const update = (v: Partial<Label>) => {
+    redo([])
     if (!drag.current) remember((p) => [...p.slice(-24), l])
     const next = { ...l, ...v }
     if (next.positions.logo) {
@@ -175,10 +179,113 @@ export function Designer({
       say((e as Error).message)
     }
   }
-  const names = [...designs, ...Object.keys(options.templates)]
+  const names = [
+    ...designs,
+    ...Object.keys(options.templates).filter(
+      (k) => !options.templates[k].archived,
+    ),
+  ]
   const pos = l.positions[part] || [0, 0]
   return (
     <div className="labelDesigner">
+      {editable && (
+        <div className="qrTools">
+          <label>
+            Template
+            <select
+              value={names.includes(l.design) ? l.design : ''}
+              onChange={(e) => {
+                update(preset(s.category, options, e.target.value))
+                title(options.templates[e.target.value] ? e.target.value : '')
+                target('qr')
+              }}
+            >
+              <option value="" disabled>
+                Custom
+              </option>
+              {names.map((n) => (
+                <option key={n}>{n}</option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Label size (mm)
+            <select
+              value={l.width + ' × ' + l.height}
+              onChange={(e) => {
+                const [width, height] = e.target.value.split(' × ').map(Number)
+                if (width) update(arrange({ ...l, width, height }))
+              }}
+            >
+              <option value={l.width + ' × ' + l.height}>
+                {l.width} × {l.height} · Custom
+              </option>
+              {[
+                '25 × 25',
+                '30 × 20',
+                '40 × 25',
+                '50 × 25',
+                '50 × 30',
+                '50 × 50',
+                '75 × 50',
+                '100 × 50',
+              ].map((n) => (
+                <option key={n}>{n}</option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Alignment
+            <select
+              value={l.align || 'start'}
+              onChange={(e) =>
+                update({ align: e.target.value as Label['align'] })
+              }
+            >
+              <option value="start">Left</option>
+              <option value="middle">Center</option>
+              <option value="end">Right</option>
+            </select>
+          </label>
+          <button
+            type="button"
+            onClick={() => update({ italic: !l.italic })}
+            aria-pressed={!!l.italic}
+          >
+            Italic
+          </button>
+          <button type="button" onClick={() => update(arrange(l))}>
+            Auto arrange
+          </button>
+          <button
+            type="button"
+            onClick={() =>
+              update(
+                arrange({
+                  ...l,
+                  width: 50,
+                  height: 25,
+                  custom: 'Property of',
+                  align: 'middle',
+                  visible: ['custom', ...(l.logo ? ['logo'] : ['org']), 'tag'],
+                  border: 'none',
+                }),
+              )
+            }
+          >
+            Property label
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              patch({ label: preset(s.category, options) })
+              target('qr')
+            }}
+          >
+            Reset
+          </button>
+        </div>
+      )}
       <div className="stickerStage">
         <div>
           <div className="uiActions proofTools">
@@ -301,13 +408,19 @@ export function Designer({
             </span>
           </div>
           {s.information ? (
-            <details><summary>QR information</summary>
-              <div style={{whiteSpace:'pre-wrap', overflowWrap:'anywhere'}}>{s.information}</div>
+            <details>
+              <summary>QR information</summary>
+              <div style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
+                {s.information}
+              </div>
             </details>
-          ) : s.id > 0 && s.key && (
-            <a href={s.url} target="_blank" rel="noreferrer">
-              Open asset link ↗
-            </a>
+          ) : (
+            s.id > 0 &&
+            s.key && (
+              <a href={s.url} target="_blank" rel="noreferrer">
+                Open asset link ↗
+              </a>
+            )
           )}
           {exportable && s.key && (
             <div className="apButtons">
@@ -438,33 +551,75 @@ export function Designer({
       </div>
       {editable && (
         <>
-          <div className="labelParts">
-            {Object.entries({
-              tag: 'Asset ID',
-              org: 'Organization',
-              serial: 'Serial number',
-              category: 'Category',
-              barcode: 'Barcode',
-              support: 'Support contact',
-              logo: 'Logo',
-            }).map(([k, v]) => (
-              <label key={k}>
-                <input
-                  type="checkbox"
-                  checked={l.visible.includes(k)}
-                  onChange={(e) => {
-                    target(e.target.checked ? k : 'qr')
-                    update({
-                      visible: e.target.checked
-                        ? [...l.visible, k]
-                        : l.visible.filter((x) => x !== k),
-                    })
-                  }}
-                />
-                {v}
-              </label>
-            ))}
+          <div className="qrBox">
+            <h4>Printed label fields</h4>
+            <div className="labelParts">
+              {Object.entries({
+                tag: 'Asset ID',
+                org: 'Organization',
+                serial: 'Serial number',
+                category: 'Category',
+                barcode: 'Barcode',
+                support: 'Support contact',
+                logo: 'Logo',
+                title: 'Asset name',
+                model: 'Model',
+                custodian: 'Assigned employee',
+                department: 'Department',
+                siteBranch: 'Branch',
+                location: 'Location',
+                purchaseDate: 'Purchase date',
+                warrantyEnd: 'Warranty expiry',
+                custom: 'Custom text',
+                line: 'Divider',
+                icon: 'Diamond icon',
+              }).map(([k, v]) => (
+                <label key={k}>
+                  <input
+                    type="checkbox"
+                    checked={l.visible.includes(k)}
+                    onChange={(e) => {
+                      target(e.target.checked ? k : 'qr')
+                      update(
+                        arrange({
+                          ...l,
+                          visible: e.target.checked
+                            ? [...l.visible, k]
+                            : l.visible.filter((x) => x !== k),
+                        }),
+                      )
+                    }}
+                  />
+                  {v}
+                </label>
+              ))}
+            </div>
           </div>
+          {l.visible.includes('custom') && (
+            <label>
+              Custom text
+              <input
+                maxLength={80}
+                value={l.custom || ''}
+                onChange={(e) => update({ custom: e.target.value })}
+              />
+            </label>
+          )}
+          {c.admin && (
+            <>
+              <ScanFields
+                settings={options}
+                selection={l.scanFields}
+                change={(scanFields) => update({ scanFields })}
+              />
+              <button
+                type="button"
+                onClick={() => update({ scanFields: null })}
+              >
+                Use organization scan defaults
+              </button>
+            </>
+          )}
           <div className="labelCoords">
             <label>
               Position element
@@ -509,10 +664,13 @@ export function Designer({
                         throw Error('Select a PNG or JPEG logo up to 130 KB.')
                       const reader = new FileReader()
                       reader.onload = () =>
-                        update({
-                          logo: String(reader.result),
-                          visible: [...new Set([...l.visible, 'logo'])],
-                        })
+                        update(
+                          arrange({
+                            ...l,
+                            logo: String(reader.result),
+                            visible: [...new Set([...l.visible, 'logo'])],
+                          }),
+                        )
                       reader.readAsDataURL(file)
                     })
                 }}
@@ -524,11 +682,23 @@ export function Designer({
               type="button"
               disabled={!past.length}
               onClick={() => {
+                redo((p) => [l, ...p])
                 patch({ label: past[past.length - 1] })
                 remember((p) => p.slice(0, -1))
               }}
             >
               Undo layout
+            </button>
+            <button
+              type="button"
+              disabled={!future.length}
+              onClick={() => {
+                remember((p) => [...p, l])
+                patch({ label: future[0] })
+                redo(future.slice(1))
+              }}
+            >
+              Redo
             </button>
             <label>
               <input
@@ -616,7 +786,8 @@ export function Designer({
                   className={l.design === n ? 'selected' : ''}
                   key={n}
                   onClick={() => {
-                    patch({ label: design })
+                    update(design)
+                    title(options.templates[n] ? n : '')
                     target('qr')
                   }}
                 >
@@ -631,6 +802,13 @@ export function Designer({
           </div>
           {c.admin && (
             <div className="apButtons">
+              <input
+                aria-label="Description"
+                placeholder="Template description"
+                maxLength={240}
+                value={l.description || ''}
+                onChange={(e) => update({ description: e.target.value })}
+              />
               <input
                 aria-label="Template name"
                 maxLength={60}
@@ -653,7 +831,14 @@ export function Designer({
                         Object.hasOwn(Object.prototype, key)
                       )
                         throw Error('Enter a unique template name.')
-                      const v = { ...l, design: key }
+                      if (options.templates[key]?.archived)
+                        throw Error('Restore the archived template first.')
+                      if (
+                        options.templates[key] &&
+                        !window.confirm('Save a new version of ' + key + '?')
+                      )
+                        return
+                      const v = { ...l, design: key, category: s.category }
                       await saveSettings({
                         ...options,
                         templates: { ...options.templates, [key]: v },
@@ -714,6 +899,50 @@ export function Center({
       (!r.asset || r.asset.mode === 'Device') &&
       r.actions.includes('View'),
   )
+  const printId = Number(
+    new URLSearchParams(location.hash.split('?')[1]).get('device'),
+  )
+  const [lastScan, scanDates] = useState<Record<number, string>>({})
+  useEffect(() => {
+    if (mode !== 'assign' || !c.admin) return
+    api('assets/qr/events')
+      .then((list) => {
+        const dates: Record<number, string> = {}
+        for (const e of list)
+          if (e.action === 'Scan' && e.result === 'OK' && !dates[e.record])
+            dates[e.record] = new Date(e.at).toLocaleString()
+        scanDates(dates)
+      })
+      .catch((e) => say(e.message))
+  }, [mode, c.admin])
+  useEffect(() => {
+    if (mode === 'print' && printId) {
+      pick([printId])
+      update({})
+    }
+  }, [printId, mode])
+  const [template, pickTemplate] = useState(''),
+    [copyName, setCopy] = useState(''),
+    [category, setCategory] = useState('')
+  const [attempt, retry] = useState(0),
+    [progress, report] = useState(0)
+  const names = Object.keys(c.settings.templates).filter(
+    (n) => !c.settings.templates[n].archived,
+  )
+  const field = (r: AssetRow, k: string) =>
+    String(
+      k === 'stage'
+        ? r.stage
+        : k === 'design'
+          ? r.qrDesign || 'Default'
+          : k === 'warranty'
+            ? !r.qrDates?.warrantyEnd
+              ? 'Unknown'
+              : r.qrDates.warrantyEnd < new Date().toISOString().slice(0, 10)
+                ? 'Expired'
+                : 'Covered'
+            : r.qrDates?.[k] || r.asset?.[k] || '',
+    )
   const [designId, selectDesign] = useState(0)
   const [draft, customize] = useState<Partial<Profile>>({})
   const [opt, setOpt] = useState(c.settings),
@@ -741,18 +970,34 @@ export function Center({
             : v === 'Imported'
               ? r.imported
               : !r.assetKey
-          : r.asset?.[k] === v),
+          : field(r, k) === v),
     ),
   )
-  const selected = filtered.filter((r) => sel.includes(r.id))
+  const selected = filtered
+    .filter((r) => sel.includes(r.id))
+    .slice(0, mode === 'generate' ? 1 : 250)
+  const previewMode =
+    !mode ||
+    ['generate', 'bulk', 'print', 'assign', 'design', 'templates'].includes(
+      mode,
+    )
   const ids = selected.map((r) => r.id).join(',')
   useEffect(() => {
     let active = true
+    if (!previewMode) {
+      load(false)
+      return
+    }
+    report(0)
     load(true)
     setLabels([])
     async function read() {
       const result: Sticker[] = []
-      const queue = selected.filter((r) => r.assetKey)
+      const queue = (
+        mode === 'design' || mode === 'templates' ? rows : selected
+      )
+        .filter((r) => r.assetKey && r.qrToken !== '')
+        .slice(0, mode === 'templates' ? 1 : 250)
       for (let i = 0; i < queue.length && active; i += 5) {
         const batch = await Promise.all(
           queue
@@ -762,6 +1007,7 @@ export function Center({
             ),
         )
         result.push(...batch)
+        if (active) report(result.length)
       }
       if (active) {
         setLabels(result)
@@ -777,7 +1023,13 @@ export function Center({
     return () => {
       active = false
     }
-  }, [ids, rows.map((r) => r.assetKey).join(','), c.settings.version])
+  }, [
+    ids,
+    mode,
+    attempt,
+    rows.map((r) => r.assetKey + ':' + r.version).join(','),
+    c.settings.version,
+  ])
   async function run(task: () => Promise<void>) {
     if (busy) return
     lock(true)
@@ -829,7 +1081,7 @@ export function Center({
   let pages: Sheet[] = [],
     paperError = ''
   try {
-    pages = sheets(batch, opt.paper, copies, opt.margin, opt.gap)
+    pages = sheets(batch, opt.paper, copies, opt.margin, opt.gap, opt)
     if (batch.length > 250)
       paperError = 'Choose at most 250 labels per batch, including accessories.'
   } catch (e) {
@@ -837,16 +1089,92 @@ export function Center({
   }
   const change = (v: Partial<Settings>) => setOpt({ ...opt, ...v })
   const sample = labels.find((l) => l.id === designId) || labels[0]
+  async function persist(settings: Settings) {
+    const saved = await api('assets/config', settings, 'PUT')
+    setC({ ...c, settings: saved })
+    setOpt(saved)
+    say('Settings saved.')
+  }
+  function assign(action: string) {
+    if (
+      !window.confirm(
+        action +
+          ' for ' +
+          selected.length +
+          ' selected devices?' +
+          (action === 'Assign'
+            ? ''
+            : ' Existing scan links will stop resolving in the scanner.'),
+      )
+    )
+      return
+    run(async () => {
+      await api('assets/qr/assign', {
+        action,
+        template: action === 'Assign' ? template : '',
+        version: c.settings.version,
+        records: Object.fromEntries(selected.map((r) => [r.id, r.version])),
+      })
+      await refresh()
+      say(action + ' completed.')
+    })
+  }
+  const types = [
+    ...new Set([
+      ...rows.map((r) => field(r, 'type')),
+      ...Object.keys(categories),
+      ...Object.keys(c.settings.fields),
+      'Scanner',
+      'Biometric Device',
+      'PDU',
+      'NAS / SAN Storage',
+      'Docking Station',
+      'Headset',
+      'Mobile Phone',
+      'Tablet',
+      'Software Asset',
+      'Other IT Equipment',
+    ]),
+  ]
+    .filter(Boolean)
+    .sort()
+  const tools = (
+    <div className="qrTools">
+      <label>
+        Device category
+        <select value={category} onChange={(e) => setCategory(e.target.value)}>
+          <option value="">Choose category</option>
+          {types.map((k) => (
+            <option key={k}>{k}</option>
+          ))}
+        </select>
+      </label>
+      <label>
+        Save copy as
+        <input
+          value={copyName}
+          maxLength={60}
+          onChange={(e) => setCopy(e.target.value)}
+        />
+      </label>
+      <a href="#it/qr/qr-code-designer">Create or edit in designer</a>
+    </div>
+  )
+  const disabled =
+    busy ||
+    !selected.length ||
+    selected.some((r) => !r.assetKey || !r.actions.includes('Edit'))
   return (
     <div className="ap centerPage">
       <button className="apBack" onClick={close}>
         <ArrowLeft size={16} /> IT assets
       </button>
       {!mode && <h1>Sticker center</h1>}
-      <div className="labelCounts">
+      <div className="labelCounts" hidden={!!mode && mode !== 'dashboard'}>
         {Object.entries({
           'Registered devices': rows.length,
-          'QR links': rows.filter((r) => r.assetKey).length,
+          'Active QR links': rows.filter((r) => r.assetKey && r.qrToken !== '')
+            .length,
           'Confirmed prints': printed,
           Pending: jobs.filter((j) =>
             ['Pending', 'Dispatching', 'Dialog opened'].includes(j.status),
@@ -863,6 +1191,142 @@ export function Center({
           </div>
         ))}
       </div>
+      {mode === 'dashboard' && (
+        <section className="apCard">
+          <h2>QR coverage</h2>
+          {types.map((t) => {
+            const list = rows.filter((r) => field(r, 'type') === t),
+              n = list.filter((r) => r.assetKey && r.qrToken !== '').length
+            return (
+              !!list.length && (
+                <p key={t}>
+                  {t} · {n} / {list.length} active{' '}
+                  <progress value={n} max={list.length} /> ·{' '}
+                  {c.settings.defaults[t] || 'Automatic layout'}
+                </p>
+              )
+            )
+          })}
+          <a href="#it/qr/bulk-qr-generator">Review device registrations</a>
+        </section>
+      )}
+      {mode === 'scanner' && <QRScanner data={data} />}
+      {mode === 'history' && c.admin && <QRHistory rows={rows} />}
+      {mode === 'settings' && c.admin && (
+        <section className="apCard">
+          <h2>Default scan policy</h2>
+          <ScanFields
+            settings={opt}
+            change={(scanFields) => change({ scanFields })}
+          />
+          <button
+            className="primary"
+            disabled={busy}
+            onClick={() => run(() => persist(opt))}
+          >
+            Save scan defaults
+          </button>
+          <p>
+            Scan host · {c.base || location.origin}. Configure CRM_ASSET_URL
+            with your trusted HTTPS origin for phones.
+          </p>
+        </section>
+      )}
+      {mode === 'templates' && c.admin && (
+        <section className="apCard">
+          <h2>Saved templates</h2>
+          {tools}
+          {!Object.keys(opt.templates).length && (
+            <p>
+              Save a named design in QR Code Designer to start your library.
+            </p>
+          )}
+          <div className="labelBatch">
+            {Object.entries(opt.templates).map(([name, l]) => (
+              <div key={name}>
+                {sample && <Preview s={{ ...sample, label: l }} />}
+                <strong>
+                  {name} · v{l.revision || 1}
+                </strong>
+                <small>
+                  {l.description} · {l.width} × {l.height} mm · {l.category} ·{' '}
+                  {l.archived ? 'Archived' : 'Active'}
+                </small>
+                <small>
+                  {l.uid} · Created by #{l.createdBy}{' '}
+                  {l.createdAt?.slice(0, 10)} · Updated{' '}
+                  {l.updatedAt?.slice(0, 10)}
+                </small>
+                <small>
+                  Default for{' '}
+                  {Object.keys(opt.defaults)
+                    .filter((k) => opt.defaults[k] === name)
+                    .join(', ') || '—'}
+                </small>
+                <button
+                  disabled={busy}
+                  onClick={() => {
+                    if (
+                      window.confirm(
+                        (l.archived ? 'Restore ' : 'Archive ') + name + '?',
+                      )
+                    )
+                      run(() =>
+                        persist({
+                          ...opt,
+                          templates: {
+                            ...opt.templates,
+                            [name]: { ...l, archived: !l.archived },
+                          },
+                        }),
+                      )
+                  }}
+                >
+                  {l.archived ? 'Restore' : 'Archive'}
+                </button>
+                <button
+                  disabled={
+                    busy ||
+                    !copyName.trim() ||
+                    !!opt.templates[copyName.trim()] ||
+                    designs.includes(copyName.trim())
+                  }
+                  onClick={() =>
+                    run(() =>
+                      persist({
+                        ...opt,
+                        templates: {
+                          ...opt.templates,
+                          [copyName.trim()]: {
+                            ...l,
+                            design: copyName.trim(),
+                            archived: false,
+                          },
+                        },
+                      }),
+                    )
+                  }
+                >
+                  Duplicate
+                </button>
+                <button
+                  disabled={busy || l.archived || !category}
+                  onClick={() =>
+                    run(() =>
+                      persist({
+                        ...opt,
+                        defaults: { ...opt.defaults, [category]: name },
+                      }),
+                    )
+                  }
+                >
+                  Set category default
+                </button>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
       {mode === 'design' && c.admin && (
         <section className="apCard">
           <h2>Label Designer</h2>
@@ -917,13 +1381,18 @@ export function Center({
           ) : (
             <p>
               {loading
-                ? 'Loading devices�'
+                ? 'Loading devices…'
                 : 'Select a device with a registered QR link in Generate & bulk print.'}
             </p>
           )}
         </section>
       )}
-      <section className="apCard" hidden={mode === 'history'}>
+      <section
+        className="apCard"
+        hidden={
+          !!mode && !['print', 'settings', 'bulk', 'generate'].includes(mode)
+        }
+      >
         <h2>
           <Settings2 /> Asset settings
         </h2>
@@ -943,6 +1412,8 @@ export function Center({
             >
               <option value="Label">Roll or individual label</option>
               <option>A4</option>
+              <option>A5</option>
+              <option>Custom</option>
             </select>
           </label>
           <label>
@@ -957,7 +1428,7 @@ export function Center({
           </label>
           {(['gap', 'margin'] as const).map((k) => (
             <label key={k}>
-              A4 {k} (mm)
+              Sheet {k} (mm)
               <input
                 type="number"
                 max={k === 'gap' ? 20 : 30}
@@ -978,8 +1449,35 @@ export function Center({
             Auto print on registration
           </label>
         </div>
+        {opt.paper !== 'Label' && (
+          <div className="qrTools">
+            {(['columns', 'rows', 'sheetWidth', 'sheetHeight'] as const)
+              .filter((k) => !k.startsWith('sheet') || opt.paper === 'Custom')
+              .map((k) => (
+                <label key={k}>
+                  {
+                    {
+                      columns: 'Columns (0 auto)',
+                      rows: 'Rows (0 auto)',
+                      sheetWidth: 'Page width mm',
+                      sheetHeight: 'Page height mm',
+                    }[k]
+                  }
+                  <input
+                    type="number"
+                    min={k.startsWith('sheet') ? 12 : 0}
+                    value={
+                      opt[k] ??
+                      (k === 'sheetWidth' ? 210 : k === 'sheetHeight' ? 297 : 0)
+                    }
+                    onChange={(e) => change({ [k]: Number(e.target.value) })}
+                  />
+                </label>
+              ))}
+          </div>
+        )}
         <p>
-          {opt.printer === 'Browser' || opt.paper === 'A4'
+          {opt.printer === 'Browser' || opt.paper !== 'Label'
             ? 'Choose the printer in the browser dialog. Use 100% scale and no extra margins.'
             : 'Direct printing uses the local Windows queue.'}{' '}
           Use A4 for mixed dimensions.
@@ -1001,6 +1499,43 @@ export function Center({
             </button>
           )}
           <button
+            disabled={!canPrint || busy || !!paperError}
+            onClick={() =>
+              run(async () => {
+                const page = pages[0]
+                if (!page) throw Error('Choose a registered device.')
+                const size = Math.min(
+                  20,
+                  Math.floor(Math.min(page.width, page.height) - 4),
+                )
+                const markup =
+                  '<svg xmlns="http://www.w3.org/2000/svg" width="' +
+                  page.width +
+                  'mm" height="' +
+                  page.height +
+                  'mm" viewBox="0 0 ' +
+                  page.width +
+                  ' ' +
+                  page.height +
+                  '"><rect x="2" y="2" width="' +
+                  size +
+                  '" height="' +
+                  size +
+                  '" stroke="black" fill="none" stroke-width=".15"/><text x="3" y="7" font-size="2">' +
+                  size +
+                  ' mm</text></svg>'
+                await output([{ ...page, markup }], 'PDF', 'Calibration')
+                say(
+                  'Print at 100% and measure the ' +
+                    size +
+                    ' mm square. Disable fit to page.',
+                )
+              })
+            }
+          >
+            Calibration PDF
+          </button>
+          <button
             disabled={!canPrint || busy}
             onClick={() =>
               run(async () =>
@@ -1012,9 +1547,19 @@ export function Center({
           </button>
         </div>
       </section>
-      <section className="apCard" hidden={!!mode && mode !== 'generate'}>
+      <section
+        className="apCard qrBatch"
+        hidden={
+          !!mode && !['generate', 'bulk', 'assign', 'print'].includes(mode)
+        }
+      >
         <h2>
-          <Layers3 /> Bulk label preview
+          <Layers3 />{' '}
+          {mode === 'assign'
+            ? 'QR Assignment'
+            : mode === 'generate'
+              ? 'Single label'
+              : 'Bulk label preview'}
         </h2>
         <div className="apGrid">
           {Object.entries({
@@ -1022,6 +1567,12 @@ export function Center({
             department: 'Department',
             location: 'Location',
             group: 'Group',
+            siteBranch: 'Branch',
+            stage: 'Status',
+            custodian: 'Assigned employee',
+            purchaseDate: 'Purchase date',
+            warranty: 'Warranty status',
+            design: 'Assigned design',
             recent: 'Registration',
           }).map(([k, v]) => (
             <label key={k}>
@@ -1036,13 +1587,7 @@ export function Center({
                 <option value="">All</option>
                 {(k === 'recent'
                   ? ['Imported', 'Added', 'Missing QR']
-                  : [
-                      ...new Set(
-                        rows
-                          .map((r) => String(r.asset?.[k] || ''))
-                          .filter(Boolean),
-                      ),
-                    ]
+                  : [...new Set(rows.map((r) => field(r, k)).filter(Boolean))]
                 ).map((t) => (
                   <option key={t} value={t}>
                     {t === 'Added' && k === 'recent'
@@ -1057,11 +1602,20 @@ export function Center({
         <div className="apButtons">
           <button
             onClick={() => {
-              pick(filtered.map((r) => r.id))
+              pick(
+                filtered
+                  .slice(0, mode === 'generate' ? 1 : 250)
+                  .map((r) => r.id),
+              )
               confirm([])
             }}
           >
-            Select all {filtered.length}
+            {mode === 'generate'
+              ? 'Select first'
+              : 'Select ' +
+                (filtered.length > 250
+                  ? 'first 250'
+                  : 'all ' + filtered.length)}
           </button>
           <button
             onClick={() => {
@@ -1104,18 +1658,25 @@ export function Center({
             <label key={r.id}>
               <input
                 type="checkbox"
-                checked={sel.includes(r.id)}
+                checked={selected.some((v) => v.id === r.id)}
+                disabled={
+                  mode !== 'generate' &&
+                  selected.length >= 250 &&
+                  !sel.includes(r.id)
+                }
                 onChange={(e) => {
                   pick(
-                    e.target.checked
-                      ? [...sel, r.id]
-                      : sel.filter((i) => i !== r.id),
+                    mode === 'generate'
+                      ? [r.id]
+                      : e.target.checked
+                        ? [...sel, r.id]
+                        : sel.filter((i) => i !== r.id),
                   )
                   confirm([])
                 }}
               />
               {r.asset?.tag || r.title}
-              {!r.assetKey ? ' · No QR' : ''}
+              {!r.assetKey ? ' · No QR' : r.qrToken === '' ? ' · Revoked' : ''}
             </label>
           ))}
         </div>
@@ -1133,16 +1694,34 @@ export function Center({
               disabled={busy}
               onClick={() =>
                 run(async () => {
-                  await api('assets/identify', {
+                  let job = await api('assets/qr/generate', {
                     ids: preview.map((x) => x.id),
                     versions: Object.fromEntries(
                       preview.map((x) => [x.id, x.version]),
                     ),
                     confirm: true,
                   })
+                  for (
+                    let i = 0;
+                    i < 180 && ['Queued', 'Running'].includes(job.status);
+                    i++
+                  ) {
+                    say('Registering ' + job.done + ' / ' + job.total)
+                    await new Promise((resolve) => setTimeout(resolve, 750))
+                    job = await api('assets/qr/generate/' + job.id)
+                  }
                   await refresh()
                   confirm([])
-                  say('Permanent links registered.')
+                  say(
+                    job.status === 'Complete'
+                      ? 'Permanent links registered.'
+                      : job.status +
+                          ' · ' +
+                          job.done +
+                          ' / ' +
+                          job.total +
+                          '. Refresh and preview remaining devices before retrying.',
+                  )
                 })
               }
             >
@@ -1150,7 +1729,127 @@ export function Center({
             </button>
           </div>
         )}
-        {loading && <p>Generating previews…</p>}
+        {loading && (
+          <p>
+            Generating previews… {progress} / {selected.length}
+          </p>
+        )}
+        {!loading &&
+          labels.length <
+            selected.filter((r) => r.assetKey && r.qrToken !== '').length && (
+            <button onClick={() => retry(attempt + 1)}>Retry previews</button>
+          )}
+        {c.admin && (
+          <div className="qrTools">
+            <label>
+              Assigned template
+              <select
+                value={template}
+                onChange={(e) => pickTemplate(e.target.value)}
+              >
+                <option value="">Choose a template</option>
+                {names.map((n) => (
+                  <option key={n}>{n}</option>
+                ))}
+              </select>
+            </label>
+            <button
+              disabled={disabled || !template}
+              onClick={() => assign('Assign')}
+            >
+              Apply to selected
+            </button>
+            {mode === 'assign' && (
+              <>
+                <button disabled={disabled} onClick={() => assign('Rotate')}>
+                  Rotate scan token
+                </button>
+                <button disabled={disabled} onClick={() => assign('Revoke')}>
+                  Revoke scan token
+                </button>
+              </>
+            )}
+          </div>
+        )}
+        {mode === 'assign' && (
+          <div className="qrScroll">
+            <table>
+              <thead>
+                <tr>
+                  {[
+                    'Asset ID',
+                    'Device',
+                    'Category',
+                    'QR reference',
+                    'Design',
+                    'Employee',
+                    'Branch',
+                    'Location',
+                    'Status',
+                    'Registered',
+                    'Last print',
+                    'Last scan (recent log)',
+                  ].map((n) => (
+                    <th key={n}>{n}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {selected.map((r) => (
+                  <tr key={r.id}>
+                    {[
+                      field(r, 'tag'),
+                      r.title,
+                      field(r, 'type'),
+                      (r.qrToken ?? r.assetKey)?.slice(-8),
+                      field(r, 'design'),
+                      field(r, 'custodian'),
+                      field(r, 'siteBranch'),
+                      field(r, 'location'),
+                      !r.assetKey
+                        ? 'Missing'
+                        : r.qrToken === ''
+                          ? 'Revoked'
+                          : 'Active',
+                      r.created,
+                      jobs.find(
+                        (j) => j.status === 'Printed' && j.ids.includes(r.id),
+                      )?.at,
+                      lastScan[r.id],
+                    ].map((v, i) => (
+                      <td key={i}>{v || '—'}</td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+        <button
+          disabled={!canPrint}
+          onClick={() =>
+            download(
+              'qr-register.json',
+              new Blob(
+                [
+                  JSON.stringify(
+                    labels.map((l) => ({
+                      tag: l.tag,
+                      category: l.category,
+                      design: l.label.design,
+                      revision: l.label.revision,
+                    })),
+                    null,
+                    2,
+                  ),
+                ],
+                { type: 'application/json' },
+              ),
+            )
+          }
+        >
+          Export QR inventory
+        </button>
         <div className="labelBatch">
           {batch.map((l) => (
             <div key={l.key + l.tag}>
@@ -1179,7 +1878,7 @@ export function Center({
             </div>
           ))}
         </div>
-        {opt.paper === 'A4' && (
+        {opt.paper !== 'Label' && (
           <div className="a4preview">
             {pages.map((page, i) => (
               <img key={i} alt={'A4 page ' + (i + 1)} src={uri(page.markup)} />
@@ -1193,10 +1892,7 @@ export function Center({
             onClick={() =>
               run(async () => {
                 for (const l of batch) await scan(l)
-                say(
-                  batch.length +
-                    ' QR codes verified against their contents.',
-                )
+                say(batch.length + ' QR codes verified against their contents.')
               })
             }
           >
@@ -1307,7 +2003,7 @@ export function Center({
       </section>
       {(msg || busy) && (
         <div className="apNotice" role="status">
-          {busy ? 'Processing…' : msg}
+          {busy && !msg ? 'Processing…' : msg}
         </div>
       )}
     </div>

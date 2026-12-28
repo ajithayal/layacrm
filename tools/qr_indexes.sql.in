@@ -1,0 +1,8 @@
+-- Optional one-time upgrade for existing tenant-scoped asset stores.
+-- Caller supplies the transaction. No record values or old identifiers change.
+CREATE UNIQUE INDEX IF NOT EXISTS laya_qr_rotation_tokens
+ ON laya_shared.asset_store (tenant_id, (data->>'token'))
+ WHERE key LIKE 'qr/token/%' AND coalesce(data->>'token','') <> '';
+CREATE INDEX IF NOT EXISTS laya_qr_recent_events
+ ON laya_shared.asset_store (tenant_id, changed DESC)
+ WHERE key LIKE 'qr/event/%';

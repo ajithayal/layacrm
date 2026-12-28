@@ -207,6 +207,16 @@ def attach(db, visible):
                 for k, v in asset.items()
                 if k not in PRIVATE or "Notes" in row["actions"]
             }
+    for rid, token, label, facts in db.execute(text("""
+        select r.id,s.data->>'token',r.asset_profile->'label',r.asset_profile->'facts'
+        from records r left join asset_store s on s.key='qr/token/'||r.id
+        where r.kind='IT assets' and r.asset_key is not null""")):
+        row=visible.get(rid)
+        if row:
+            row["qrToken"]=token
+            row["qrDesign"]=(label or {}).get("design")
+            row["qrDates"]={k:(facts or {}).get(k) for k in ("siteBranch","purchaseDate","warrantyEnd")
+                             if k!="purchaseDate" or "Value" in row["actions"]}
     for key, source in db.execute(text(
         "select key,data from asset_store where key like 'equipment/%'"
     )):

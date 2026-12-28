@@ -1,4 +1,4 @@
-import { assetText, type QRField } from './assetQR'
+import { type QRField } from './assetQR'
 import QRCode from 'qrcode'
 import JsBarcode from 'jsbarcode'
 import { api } from './main'
@@ -77,6 +77,18 @@ export const designs = [
   'Custom',
 ]
 export type Label = {
+  description?: string
+  category?: string
+  revision?: number
+  uid?: string
+  archived?: boolean
+  createdBy?: number
+  createdAt?: string
+  updatedAt?: string
+  scanFields?: string[] | null
+  align?: 'start' | 'middle' | 'end'
+  italic?: boolean
+  custom?: string
   design: string
   width: number
   height: number
@@ -95,6 +107,11 @@ export type Label = {
   positions: Record<string, [number, number]>
 }
 export type Settings = {
+  scanFields?: string[] | null
+  columns?: number
+  rows?: number
+  sheetWidth?: number
+  sheetHeight?: number
   qrFields?: QRField[]
   version: number
   templates: Record<string, Label>
@@ -102,7 +119,7 @@ export type Settings = {
   fields: Record<string, string[]>
   auto: boolean
   printer: string
-  paper: 'A4' | 'Label'
+  paper: 'A4' | 'Label' | 'A5' | 'Custom'
   gap: number
   margin: number
 }
@@ -143,6 +160,7 @@ export async function config(): Promise<Config> {
 export type Sticker = {
   key: string
   url: string
+  values?: Record<string, string>
   information?: string
   tag: string
   serial: string
@@ -154,10 +172,10 @@ export type Sticker = {
 }
 export function link(base: string, slug: string, key: string) {
   return (
-    (base || location.origin) +
+    (/^https:\/\//i.test(base) ? base : location.origin) +
     '/org/' +
     encodeURIComponent(slug) +
-    '/login#asset/' +
+    '/login#scan/' +
     key
   )
 }
@@ -171,7 +189,8 @@ export function preset(
   const [w, h, builtin] = categories[family(type)]
   const name = design || s?.defaults[type] || builtin
   const saved = s?.templates[name]
-  if (saved && typeof saved === 'object') return structuredClone(saved)
+  if (saved && !saved.archived && typeof saved === 'object')
+    return structuredClone(saved)
   const vertical = name === 'Vertical'
   const W = width || (vertical ? Math.min(w, h) : w),
     H = height || (vertical ? Math.max(w, h) : h)
@@ -275,12 +294,9 @@ export function forRow(
     key = r.assetKey || ''
   return {
     id: r.id,
-    key,
-    url: link(c.base, data.company!.slug, key),
-    information: data.company?.slug === 'layatech' ? assetText(c.settings.qrFields, {
-      ...a, ...profile?.facts, title: r.title, org: data.company.display,
-      tag: a?.tag || r.title, type: category, serial: a?.serial,
-    }) : undefined,
+    key: r.qrToken ?? key,
+    url: link(c.base, data.company!.slug, r.qrToken ?? key),
+    values: { ...a, ...profile?.facts, title: r.title },
     tag: String(a?.tag || r.title),
     org: data.company!.display,
     serial: String(a?.serial || ''),
@@ -324,6 +340,7 @@ export function readable(s: Sticker) {
     l.size > 12
   )
     return 'Check dimensions and font size.'
+  if (s.url.endsWith('#scan/')) return 'This scan token is revoked.'
   if (l.qr / matrix(s.information ?? s.url).count < 0.25)
     return (
       'Increase QR size to at least ' +
@@ -346,9 +363,46 @@ const frame = (w: number, h: number, body: string) =>
   '">' +
   body +
   '</svg>'
+export function arrange(l: Label): Label {
+  const wide = l.width >= l.height * 1.35
+  const keys = [
+    'custom',
+    'logo',
+    'org',
+    'tag',
+    ...l.visible.filter(
+      (k) => !['logo', 'org', 'custom', 'tag', 'barcode'].includes(k),
+    ),
+    'barcode',
+  ].filter((k) => l.visible.includes(k))
+  const qr = Math.max(
+    10,
+    Math.min(
+      l.height - 2,
+      l.width - 2,
+      wide ? l.width * 0.47 : l.height * 0.58,
+    ),
+  )
+  const x = wide ? qr + 2 : 1,
+    top = wide ? 1 : qr + 1.5
+  const step = (l.height - top - 1) / Math.max(1, keys.length)
+  const positions: Label['positions'] = {
+    ...l.positions,
+    qr: [wide ? 1 : (l.width - qr) / 2, wide ? (l.height - qr) / 2 : 1],
+  }
+  keys.forEach((k, i) => (positions[k] = [x, top + i * step]))
+  return {
+    ...l,
+    positions,
+    qr,
+    size: Math.max(1, Math.min(step * 0.65, 3)),
+    logoWidth: Math.max(1, l.width - x - 1),
+    logoHeight: step * 0.9,
+  }
+}
 export function svg(s: Sticker) {
-  const l = s.label,
-    w = l.width,
+  const l = s.label
+  const w = l.width,
     h = l.height,
     q = matrix(s.information ?? s.url),
     [qx, qy] = l.positions.qr
@@ -367,6 +421,9 @@ export function svg(s: Sticker) {
       (l.border === 'dashed' ? 'stroke-dasharray="1 0.6"' : '') +
       '/>'
   const values: Record<string, string> = {
+    ...s.values,
+    custom: l.custom || '',
+    icon: '◆',
     tag: s.tag,
     serial: s.serial || '—',
     category: s.category,
@@ -378,7 +435,19 @@ export function svg(s: Sticker) {
     if (!position) continue
     const [x, y] = position
     const room = Math.max(1, (x < qx && y < qy + l.qr ? qx : w) - x - 0.8)
-    let el = ''
+    const below = l.visible
+      .map((k) => l.positions[k])
+      .filter((p) => p && p[1] > y && Math.abs(p[0] - x) < room)
+      .map((p) => p[1] - y)
+    const space = Math.max(0.1, Math.min(h - y - 0.4, ...below))
+    let el =
+      key === 'line'
+        ? '<path d="M0 0h' +
+          room +
+          '" stroke="' +
+          esc(l.ink) +
+          '" stroke-width=".2"/>'
+        : ''
     if (key === 'logo' && l.logo.startsWith('data:image/'))
       el =
         '<image href="' +
@@ -406,7 +475,7 @@ export function svg(s: Sticker) {
         ' 32" width="' +
         room +
         '" height="' +
-        Math.min(h * 0.2, h - y) +
+        Math.min(h * 0.2, space * 0.88) +
         '" preserveAspectRatio="none">' +
         bar.innerHTML +
         '</svg>'
@@ -414,10 +483,17 @@ export function svg(s: Sticker) {
     if (values[key]) {
       const size = Math.min(
         l.size * (key === 'tag' ? 1.12 : 0.88),
-        Math.max(0.7, room / (values[key].length * 0.68)),
+        space * 0.78,
+        room / (String(values[key]).length * 0.72),
       )
       el =
-        '<text y="' +
+        '<text font-style="' +
+        (l.italic ? 'italic' : 'normal') +
+        '" text-anchor="' +
+        (l.align || 'start') +
+        '" x="' +
+        (l.align === 'middle' ? room / 2 : l.align === 'end' ? room : 0) +
+        '" y="' +
         size +
         '" font-family="' +
         esc(l.font) +
@@ -428,7 +504,7 @@ export function svg(s: Sticker) {
         '" fill="' +
         esc(l.ink) +
         '">' +
-        esc(values[key]) +
+        esc(String(values[key])) +
         '</text>'
     }
     body +=
@@ -501,7 +577,13 @@ export function sheets(
   copies: number,
   margin: number,
   gap: number,
+  opt: Partial<Settings> = {},
 ): Sheet[] {
+  const W =
+      paper === 'A5' ? 148 : paper === 'Custom' ? opt.sheetWidth || 210 : 210,
+    H = paper === 'A5' ? 210 : paper === 'Custom' ? opt.sheetHeight || 297 : 297
+  let col = 0,
+    row = 0
   if (
     !Number.isInteger(copies) ||
     copies < 1 ||
@@ -518,9 +600,9 @@ export function sheets(
     line = 0,
     body = ''
   function finish() {
-    if (body)
-      pages.push({ width: 210, height: 297, markup: frame(210, 297, body) })
+    if (body) pages.push({ width: W, height: H, markup: frame(W, H, body) })
     body = ''
+    col = row = 0
     x = margin
     y = margin
     line = 0
@@ -529,18 +611,21 @@ export function sheets(
     const { width: w, height: h } = item.label,
       markup = svg(item)
     for (let i = 0; i < copies; i++) {
-      if (paper !== 'A4') {
+      if (paper === 'Label') {
         pages.push({ width: w, height: h, markup })
         continue
       }
-      if (w > 210 - 2 * margin || h > 297 - 2 * margin)
-        throw Error('Label exceeds A4 printable area.')
-      if (x + w > 210 - margin + 0.01) {
+      if (w > W - 2 * margin || h > H - 2 * margin)
+        throw Error('Label exceeds the printable area.')
+      if (x + w > W - margin + 0.01 || (opt.columns && col >= opt.columns)) {
         x = margin
+        col = 0
+        row++
         y += line + gap
         line = 0
       }
-      if (y + h > 297 - margin + 0.01) finish()
+      if (y + h > H - margin + 0.01 || (opt.rows && row >= opt.rows)) finish()
+      col++
       body += markup
         .replace('<svg ', '<svg x="' + x + '" y="' + y + '" ')
         .replaceAll('mm"', '"')
@@ -627,10 +712,20 @@ export async function printLabels(
   test = false,
 ) {
   if (!labels.length) throw Error('Select a device first.')
-  const pages = sheets(labels, opt.paper, copies, opt.margin, opt.gap)
+  if (
+    opt.paper === 'Label' &&
+    opt.printer === 'Browser' &&
+    labels.some(
+      (x) =>
+        x.label.width !== labels[0].label.width ||
+        x.label.height !== labels[0].label.height,
+    )
+  )
+    throw Error('Choose a sheet for mixed label sizes.')
+  const pages = sheets(labels, opt.paper, copies, opt.margin, opt.gap, opt)
   if (pages.length > 500) throw Error('Print up to 500 pages at once.')
   const id = crypto.randomUUID(),
-    printer = opt.paper === 'A4' ? 'Browser' : opt.printer
+    printer = opt.paper !== 'Label' ? 'Browser' : opt.printer
   const change = (status: string, images?: unknown[]) =>
     api('assets/jobs/' + id, { status, pages: images || [] })
   await api('assets/jobs/create', {

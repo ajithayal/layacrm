@@ -1,3 +1,4 @@
+import { QRScanner } from './QRStudio'
 import { MyProfile } from './MyProfile'
 import { InventoryActions } from './InventoryActions'
 import { employeeTabKey } from './employeeMenu'
@@ -146,6 +147,9 @@ export type Item = {
   hardwareList?: Record<string, string>
   inventoryFacts?: Record<string, string>
   inventorySubcategory?: string
+  qrToken?: string | null
+  qrDesign?: string
+  qrDates?: Record<string,string>
   assetKey?: string
   imported?: boolean
   labelParts?: { kind: string; connection: string; serial: string }[]
@@ -1398,7 +1402,7 @@ function Home({
         (key.startsWith('personal-assets/') && pages.includes('My Assets')
           ? 'My Assets'
           : pages.find((p) => encodeURIComponent(p) === key))
-      if (!target && key && !(data.company && key === 'my-profile'))
+      if (!target && key && !(data.company && (key === 'my-profile'||key.startsWith('scan/'))))
         history.replaceState(null, '', location.pathname + location.search)
       go(target || pages[0] || 'Dashboard')
       toggle(false)
@@ -1934,10 +1938,11 @@ function Home({
                     <strong>{user.name}</strong>
                     <p>{user.email}</p>
                     {data.company && (
-                      <button className="line" onClick={() => {
+                      <><button className="line" onClick={() => {
                         openPanel('')
                         location.hash = 'my-profile'
                       }}>My profile &amp; password</button>
+                    {(data.personalAssets||assetMode)&&<button onClick={()=>{openPanel('');location.hash='scan/'}}>QR Scanner</button>}</>
                     )}
                     {user.staffNumber && (
                       <p>Employee number · {user.staffNumber}</p>
@@ -2036,7 +2041,7 @@ function Home({
               )}
             </FlowDialog>
           )}
-          {personalKey === 'my-profile' && data.company ? (
+          {personalKey.startsWith('scan/') && data.company ? <QRScanner data={data} token={personalKey.slice(5)}/> : personalKey === 'my-profile' && data.company ? (
             <MyProfile user={user} company={data.company.display} />
           ) : fullAsset && editor ? (
             <AssetPage

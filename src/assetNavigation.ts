@@ -206,9 +206,16 @@ export function assetMenu(data: Workspace, pages: string[]): MenuGroup[] {
           add('Overdue', 'rentalOverdue', !!caps.work.rental)
           break
         case 'qr':
-          add('Generate & bulk print', 'qr:generate')
-          add('Label Designer', 'qr:design', caps.settings)
-          add('Print History', 'qr:history')
+          add('QR Dashboard','qr:dashboard')
+          add('QR Code Designer','qr:design',caps.settings)
+          add('QR Templates','qr:templates',caps.settings)
+          add('Generate QR Code','qr:generate')
+          add('Bulk QR Generator','qr:bulk')
+          add('QR Scanner','qr:scanner')
+          add('QR Print Center','qr:print')
+          add('QR Assignment','qr:assign',caps.settings)
+          add('QR History','qr:history')
+          add('QR Settings','qr:settings',caps.settings)
           break
         case 'warranty':
           add('Warranty', 'warranty')
@@ -365,6 +372,7 @@ export function resolveAsset(
   legacy?: MenuItem,
 ) {
   const routes = groups.flatMap((g) => g.items)
+  key=({'it/qr/generate-bulk-print':'it/qr/bulk-qr-generator','it/qr/label-designer':'it/qr/qr-code-designer','it/qr/print-history':'it/qr/qr-history'} as Record<string,string>)[key]||key
   if (key.startsWith('it/')) return routes.find((i) => i.id === key)
   const v = legacy?.route?.[0] === it ? legacy.route[1] : undefined
   const name =

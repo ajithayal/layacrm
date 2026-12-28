@@ -1,0 +1,168 @@
+.qrTools,
+.qrScanner form {
+  display: flex;
+  gap: 12px;
+  align-items: end;
+  flex-wrap: wrap;
+  margin-block: 16px;
+}
+.qrTools label,
+.qrScanner label {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  max-width: 100%;
+}
+.qrTools input,
+.qrScanner input,
+.qrTools select {
+  max-width: 100%;
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  background: var(--soft);
+  color: inherit;
+}
+.qrChoices {
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  margin: 18px 0;
+  padding: 16px;
+  min-width: 0;
+}
+.qrChoices legend {
+  font-weight: 700;
+  padding-inline: 6px;
+}
+.qrChoices > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(186px, 100%), 1fr));
+  gap: 10px;
+}
+.qrChoices > div label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.qrChoices input[type='checkbox'] {
+  width: auto;
+  margin: 0;
+}
+.qrScroll {
+  overflow: auto;
+  max-width: 100%;
+}
+.qrScroll table {
+  white-space: nowrap;
+}
+.qrScanner .apValue {
+  overflow-wrap: anywhere;
+}
+.qrScanner .apButtons a {
+  padding: 10px 0;
+}
+.ap .qrTools button[aria-pressed='true'] {
+  background: var(--soft);
+  font-style: italic;
+}
+.ap.centerPage .apCard[hidden] {
+  display: none;
+}
+.ap.centerPage .labelBatch > div {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+@media (max-width: 620px) {
+  .qrTools label,
+  .qrScanner label {
+    width: 100%;
+  }
+  .qrTools input,
+  .qrScanner input {
+    width: 100%;
+  }
+}
+
+.ap.centerPage .labelCounts[hidden] {
+  display: none;
+}
+.ap .qrChoices > div label {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+.ap .qrTools button {
+  border: 1px solid var(--edge);
+  background: var(--sheet);
+  padding: 10px;
+  border-radius: 6px;
+}
+.ap .qrTools button:hover {
+  background: var(--soft);
+}
+.ap .qrTools button:disabled {
+  opacity: 0.5;
+}
+.ap .qrBox {
+  padding: 12px;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+}
+.ap .qrBox h4 {
+  margin: 0 0 12px;
+}
+@media (min-width: 1250px) {
+  .ap .labelDesigner:has(.qrBox) {
+    display: grid;
+    grid-template-columns: 172px minmax(0, 1fr);
+    column-gap: 16px;
+  }
+  .ap .labelDesigner > * {
+    grid-column: 1/-1;
+    min-width: 0;
+  }
+  .ap .labelDesigner:has(.qrBox) > .stickerStage {
+    grid-column: 2;
+    grid-row: 2;
+    gap: 14px;
+  }
+  .ap .labelDesigner > .qrBox {
+    grid-column: 1;
+    grid-row: 2;
+    align-self: start;
+  }
+  .ap .labelDesigner .labelParts {
+    display: grid;
+    gap: 8px;
+  }
+  .ap .labelDesigner .labelParts label {
+    font-size: 12px;
+  }
+  .ap .labelDesigner .labelControls {
+    gap: 10px;
+  }
+}
+
+.ap .qrScanner .apButtons label,
+.qrScanner .apButtons label {
+  height: auto;
+  min-height: 0;
+  display: grid;
+  gap: 6px;
+  flex: 1 1 205px;
+  min-width: 0;
+}
+.qrScanner .apButtons label input {
+  height: 42px;
+  max-height: 42px;
+  min-height: 0;
+  min-width: 0;
+}
+.qrScanner video {
+  margin-top: 12px;
+  border-radius: 8px;
+}
+.qrScanner video[hidden] {
+  display: none;
+}

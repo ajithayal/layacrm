@@ -16,7 +16,37 @@ class Strict(BaseModel):
     )
 
 
+ScanField = Literal["title","type","make","model","serial","stage","custodian","employeeId",
+    "department","siteBranch","location","purchaseDate","price","warrantyStart","warrantyEnd",
+    "vendor","invoice","amc","repairs","issues","returns","accessories","software","licenses","tickets",
+    "updated","custom","condition","org","floor"]
+
+
+class Lookup(Strict):
+    value: str = Field(min_length=1, max_length=2048)
+    method: Literal["Camera","Keyboard / USB","Link","Image"]
+
+
+class AssignQR(Strict):
+    action: Literal["Assign","Rotate","Revoke"]
+    template: str = Field("",max_length=80)
+    version: int
+    records: dict[str,int] = Field(min_length=1,max_length=250)
+
+
 class Label(Strict):
+    scanFields: list[ScanField] | None = Field(None,max_length=30)
+    description: str = Field("",max_length=240)
+    category: str = Field("",max_length=100)
+    custom: str = Field("",max_length=80)
+    align: Literal["start","middle","end"]="start"
+    italic: bool=False
+    revision: int=0
+    archived: bool=False
+    createdBy: int=0
+    createdAt: str=""
+    updatedAt: str=""
+    uid: str = Field("",max_length=40)
     design: str = Field(max_length=80)
     width: float = Field(ge=12, le=200)
     height: float = Field(ge=12, le=280)
@@ -29,12 +59,12 @@ class Label(Strict):
     logoWidth: float = Field(0,ge=0,le=200)
     logoHeight: float = Field(0,ge=0,le=200)
     logoFit: Literal["meet","slice"]="meet"
-    locked: list[str]=Field(default_factory=list,max_length=8)
+    locked: list[str]=Field(default_factory=list,max_length=24)
     logo: str = Field("", max_length=180000)
     visible: list[
-        Literal["tag", "org", "serial", "category", "support", "barcode", "logo"]
-    ] = Field(max_length=7)
-    positions: dict[str, tuple[float, float]] = Field(max_length=8)
+        Literal["tag", "org", "serial", "category", "support", "barcode", "logo","title","model","custodian","department","siteBranch","location","purchaseDate","warrantyEnd","custom","line","icon"]
+    ] = Field(max_length=22)
+    positions: dict[str, tuple[float, float]] = Field(max_length=24)
 
     @model_validator(mode="after")
     def valid(self):
@@ -42,7 +72,9 @@ class Label(Strict):
             r"data:image/(?:png|jpeg);base64,[a-zA-Z0-9+/=]+", self.logo
         ):
             raise ValueError("Logo")
-        x, y = self.positions.get("qr", (0, 0))
+        if "qr" not in self.positions or len(set(self.visible))!=len(self.visible):
+            raise ValueError("Check QR placement and duplicate components")
+        x, y = self.positions["qr"]
         if (
             min(x, y) < 0
             or x + self.qr > self.width + 0.01
@@ -288,6 +320,22 @@ def connect():
         data.version += 1
         from .asset_flow import change
         prior = Settings.model_validate(last or {})
+        from datetime import datetime, timezone
+        stamp = datetime.now(timezone.utc).isoformat()
+        check(prior.templates.keys() <= data.templates.keys(), "Archive saved designs instead of deleting them.",422)
+        for name, label in data.templates.items():
+            check(name and len(name)<=80 and name not in ("__proto__","prototype","constructor"),"Invalid template name.",422)
+            old = prior.templates.get(name)
+            if old == label and label.uid:
+                continue
+            label.design = name
+            label.uid = (old and old.uid) or uuid.uuid4().hex
+            label.createdBy = (old and old.createdBy) or u.id
+            label.createdAt = (old and old.createdAt) or stamp
+            label.revision = (old.revision if old else 0)+1
+            label.updatedAt = stamp
+        for key in data.defaults.values():
+            check(key not in data.templates or not data.templates[key].archived,"Replace the category default before archiving.",422)
         if prior.fields != data.fields:
             change(db, u, "publish")
         label_options = data.model_dump(exclude={"fields", "version"})
@@ -299,6 +347,9 @@ def connect():
         log(db, u, "Updated asset fields and sticker settings")
         db.commit()
         return data
+
+    from .qr_studio import register
+    register(app,current,database,auth,device,stored,put,admin)
 
     @app.get("/api/v1/assets/draft")
     def resume(u=Depends(current), db=Depends(database)):
@@ -384,11 +435,15 @@ def connect():
                     k=uuid.uuid4(),
                 )
                 r.version += 1
+                put(db,u,"qr/event/"+uuid.uuid4().hex,dict(action="Generate",record=rid,revision=0,method="Register",result="OK"))
                 event(db, u, rid, "QR registered", tag)
                 log(db, u, f"Registered QR for IT assets #{rid}")
         if data.confirm:
             db.commit()
         return preview
+
+    from .qr_studio import generation_jobs
+    generation_jobs(app,current,database,auth,device,stored,put,identify)
 
     @app.get("/api/v1/assets/{rid}")
     def detail(rid: int, u=Depends(current), db=Depends(database)):
@@ -490,7 +545,8 @@ def connect():
         for rid in sorted(set(data.ids)):
             device(db, u, rid, "Export")
             check(
-                sql(db, "select asset_key from records where id=:r", r=rid).scalar(),
+                sql(db, """select asset_key from records where id=:r and not exists
+                    (select 1 from asset_store where key='qr/token/'||records.id and data->>'token'='')""", r=rid).scalar(),
                 "Generate QR links before printing.",
                 409,
             )
@@ -578,6 +634,11 @@ def connect():
 
 
 class Settings(Strict):
+    scanFields: list[ScanField] | None = Field(None,max_length=30)
+    columns: int=Field(0,ge=0,le=50)
+    rows: int=Field(0,ge=0,le=50)
+    sheetWidth: float=Field(210,ge=12,le=420)
+    sheetHeight: float=Field(297,ge=12,le=600)
     qrFields: list[Literal["title", "org", "type", "make", "model", "serial",
                            "condition", "warrantyEnd", "location", "floor", "department"]] = Field(
         default_factory=lambda: ["type", "make", "model", "serial"], max_length=11)
@@ -587,7 +648,7 @@ class Settings(Strict):
     fields: dict[str, list[str]] = Field(default_factory=dict, max_length=100)
     auto: bool = False
     printer: str = Field("Browser", max_length=150)
-    paper: Literal["Label", "A4"] = "Label"
+    paper: Literal["Label", "A4","A5","Custom"] = "Label"
     margin: float = Field(8, ge=0, le=30)
     gap: float = Field(3, ge=0, le=20)
 
@@ -634,7 +695,7 @@ class Job(Strict):
     ids: list[int] = Field(min_length=1, max_length=250)
     printer: str = Field(max_length=150)
     copies: int = Field(ge=1, le=50)
-    paper: Literal["Label", "A4"]
+    paper: Literal["Label", "A4","A5","Custom"]
     test: bool = False
 
 
@@ -704,6 +765,13 @@ def save(db, user, data, rid, new, old, notes, value, assign):
     facts = detail.get("facts", {})
     prior = previous.get("facts", {})
     if meta:
+        if user.role not in ("MD",ADMIN):
+            old_label=previous.get("label") or {}
+            for part in ("scanFields","uid","revision","createdAt","createdBy","updatedAt","archived"):
+                if part in old_label:
+                    detail["label"][part]=old_label[part]
+                else:
+                    detail["label"].pop(part,None)
         check(not key or str(key) == str(meta.key), "QR links cannot be changed.", 409)
         for k in [
             "purchaseDate",

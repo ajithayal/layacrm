@@ -162,6 +162,44 @@ class Tenants(unittest.TestCase):
         self.assertEqual(inventory["user"]["role"],"Asset Manager")
         device=next(r for r in inventory["records"] if r["id"]==asset["id"])
         self.assertTrue({"Delete","Restore"}.issubset(device["actions"]))
+        lookup=dict(method="Keyboard / USB",value="QA-BOUNDARY")
+        self.assertEqual(call(local,"me/asset-scan",lookup)["fields"]["tag"],lookup["value"])
+        call(other,"me/asset-scan",lookup,404)
+        label=dict(design="Proof",width=50,height=25,qr=20,ink="#000000",bg="#ffffff",font="Arial",size=2,
+            border="none",visible=["tag"],positions={"qr":[1,1],"tag":[23,5]},scanFields=["title"])
+        cfg=call(local,"assets/config",dict(saved,templates={"Proof":label}),200,"PUT")
+        self.assertEqual(cfg["templates"]["Proof"]["revision"],1)
+        if not device.get("assetKey"):
+            req=dict(ids=[device["id"]])
+            prepared=call(local,"assets/identify",req)
+            self.assertEqual(len(prepared),1)
+            req.update(confirm=True,versions={str(device["id"]):device["version"]})
+            call(local,"assets/identify",req)
+            device=next(r for r in call(local,"workspace")["records"] if r["id"]==asset["id"])
+        self.assertTrue(device["assetKey"])
+        queued=call(local,"assets/qr/generate",dict(ids=[device["id"]],confirm=True,
+                    versions={str(device["id"]):device["version"]}))
+        path_job="assets/qr/generate/"+queued["id"]
+        self.assertEqual(call(local,path_job)["status"],"Complete")
+        call(other,path_job,code=404)
+        self.assertEqual(call(local,"assets/identify",dict(ids=[device["id"]])),[])
+        with self.subTest("QR assignment and token lifecycle"):
+            job=dict(action="Assign",template="Proof",version=cfg["version"],records={str(device["id"]):device["version"]})
+            call(local,"assets/qr/assign",job)
+            call(local,"assets/qr/assign",job,409)
+            scan=dict(lookup,value="#scan/"+device["assetKey"])
+            self.assertEqual(set(call(local,"me/asset-scan",scan)["fields"]),{"tag","title"})
+            device["version"]+=1
+            call(local,"assets/qr/assign",dict(job,action="Rotate",records={str(device["id"]):device["version"]}))
+            call(local,"me/asset-scan",scan,404)
+            device["version"]+=1
+            rotated=next(r for r in call(local,"workspace")["records"] if r["id"]==asset["id"])
+            self.assertEqual(rotated["assetKey"],device["assetKey"])
+            scan["value"]="#scan/"+rotated["qrToken"]
+            call(local,"me/asset-scan",scan)
+            call(local,"assets/qr/assign",dict(job,action="Revoke",records={str(device["id"]):device["version"]}))
+            call(local,"me/asset-scan",scan,404)
+            device["version"]+=1
         item=f"records/{device['id']}/"
         task=f"records/{record['id']}/"
         version=device["version"]

@@ -83,6 +83,18 @@ try:
                 where id=:id""", id=device.id,
                 asset=json.dumps(dict(mode="Device",type="Monitor",custodian=employee.name,tag="QA-ITSM-01")),
                 profile=json.dumps(dict(facts=dict(employeeId=str(employee.id)))))
+            if os.getenv("QA_QR_STUDIO")=="1":
+                sql(db,"update records set asset_key=:k where id=:r",k=uuid.uuid4(),r=device.id)
+            if os.getenv("QA_QR_STUDIO")=="1":
+                with engine.begin() as migration:
+                    for _ in range(2):
+                        for statement in Path("tools/qr_indexes.sql.in").read_text().split(";"):
+                            if statement.strip():
+                                migration.execute(text(statement))
+                third=Record(kind="IT assets",owner=owner,title="QA portable",stage="In stock",created=now())
+                db.add(third)
+                db.flush()
+                sql(db,"update records set asset=cast(:a as jsonb) where id=:r",r=third.id,a=json.dumps(dict(mode="Device",type="QA New Category",tag="QA-MISSING")))
             second = Record(kind="IT assets",owner=owner,title="QA spare",stage="In stock",created=now())
             db.add(second)
             db.flush()
@@ -380,6 +392,11 @@ try:
                 f"Laya Tech demo at http://127.0.0.1:{server.config.port}/org/layatech-demo/login",
                 flush=True,
             )
+            if os.getenv("QA_QR_STUDIO") == "1":
+                assert os.getenv("QA_ITSM") == "1" and server.config.port == 18831
+                subprocess.run(["node", "tools/qr-studio.mjs"], check=True,
+                               env=dict(os.environ,TEST_PASS=laya_password))
+                return_code = 0
             if return_code is None:
                 result = subprocess.run(
                     ["node", "tools/fullscreen-browser.mjs" if os.getenv("QA_FULLSCREEN")=="1" else "tools/laya-portals.mjs"],

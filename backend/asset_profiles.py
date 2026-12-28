@@ -59,6 +59,7 @@ class Label(Strict):
     logoWidth: float = Field(0,ge=0,le=200)
     logoHeight: float = Field(0,ge=0,le=200)
     logoFit: Literal["meet","slice"]="meet"
+    centerLogo: bool = False
     locked: list[str]=Field(default_factory=list,max_length=24)
     logo: str = Field("", max_length=180000)
     visible: list[

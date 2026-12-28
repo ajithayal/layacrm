@@ -166,3 +166,14 @@
 .qrScanner video[hidden] {
   display: none;
 }
+.qrPrintProof {
+  width: min(720px, 94vw);
+  max-height: 92vh;
+  padding: 20px;
+  border: 1px solid #ccd5df;
+  border-radius: 10px;
+  background: white;
+  color: #18283a;
+}
+.qrPrintProof::backdrop { background: rgb(10 18 32 / 55%); }
+.qrPrintProof .stickerImg { display: block; width: 100%; height: auto; max-height: 58vh; object-fit: contain; margin: 16px 0; }

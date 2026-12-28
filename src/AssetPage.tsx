@@ -470,6 +470,7 @@ function Form({
   ]
   const image = p.files.find((f) => f.kind === 'Asset photograph')
   const asset: Sticker = withDetails({
+    companyLogo: data.company?.logo,
     values:{...state, stage: item?.stage || state.stage},
     id: selected?.id || 0,
     key: item?.qrToken??p.key,

@@ -16,6 +16,8 @@ import {
   designs,
   deviceLabel,
   forRow,
+  labelPDF,
+  stickerLogo,
   withDetails,
   output,
   preset,
@@ -102,6 +104,44 @@ export function Designer({
     [message, say] = useState(''),
     [valid, setValid] = useState('Checking QR…')
   const options = c.settings
+  const proof = useRef<HTMLDialogElement>(null)
+  const [pdf, setPDF] = useState<{ source: string; href: string }>()
+  const [pdfError, setPDFError] = useState('')
+  const source = exportable && s.key ? svg(s) : ''
+  const ready = pdf && pdf.source === source ? pdf.href : ''
+  const filename =
+    s.tag.replace(/[\\/:*?"<>|]/g, '-') +
+    '-' +
+    l.width +
+    'x' +
+    l.height +
+    'mm.pdf'
+  useEffect(() => {
+    setPDFError('')
+    setPDF(undefined)
+    if (!source) return
+    let active = true
+    let href = ''
+    const timer = setTimeout(async () => {
+      try {
+        await scan(s)
+        if (!active) return
+        const blob = await labelPDF([
+          { width: l.width, height: l.height, markup: source },
+        ])
+        if (!active) return
+        href = URL.createObjectURL(blob)
+        setPDF({ source, href })
+      } catch (e) {
+        if (active) setPDFError((e as Error).message)
+      }
+    }, 300)
+    return () => {
+      active = false
+      clearTimeout(timer)
+      if (href) URL.revokeObjectURL(href)
+    }
+  }, [source])
   const [future, redo] = useState<Label[]>([])
   const [past, remember] = useState<Label[]>([])
   const lw = l.logoWidth || Math.min(8, l.width * 0.18),
@@ -171,7 +211,17 @@ export function Designer({
       clearTimeout(timer)
       active = false
     }
-  }, [s.information, s.url, s.tag, s.serial, s.org, s.category, s.support, l])
+  }, [
+    s.information,
+    s.url,
+    s.tag,
+    s.serial,
+    s.org,
+    s.category,
+    s.support,
+    s.companyLogo,
+    l,
+  ])
   async function run(fn: () => Promise<void>) {
     say('')
     try {
@@ -416,17 +466,55 @@ export function Designer({
               </div>
             </details>
           )}
-          {(
-            s.id > 0 &&
-            s.key && (
-              <a href={s.url} target="_blank" rel="noreferrer">
-                Open asset link ↗
-              </a>
-            )
+          {s.id > 0 && s.key && (
+            <a href={s.url} target="_blank" rel="noreferrer">
+              Open asset link ↗
+            </a>
           )}
           {exportable && s.key && (
             <div className="apButtons">
-              {['PDF', 'PNG', 'SVG'].map((fmt) => (
+              {ready ? (
+                <a href={ready} download={filename}>
+                  <Download size={13} /> PDF
+                </a>
+              ) : (
+                <button type="button" disabled>
+                  {pdfError ? 'PDF unavailable' : 'Preparing PDF…'}
+                </button>
+              )}
+              {pdfError && pdfError !== valid && (
+                <span role="alert">{pdfError}</span>
+              )}
+              <button
+                type="button"
+                disabled={!ready}
+                onClick={() => proof.current?.showModal()}
+              >
+                Print preview
+              </button>
+              <dialog
+                ref={proof}
+                aria-label="Sticker print preview"
+                className="qrPrintProof"
+              >
+                <h3>Print preview · {s.tag}</h3>
+                <p>
+                  {l.width} × {l.height} mm · One label · Print at actual size
+                  (100%)
+                </p>
+                <Preview s={s} />
+                <div className="apButtons">
+                  {ready && (
+                    <a href={ready} download={filename}>
+                      Download PDF
+                    </a>
+                  )}
+                  <button type="button" onClick={() => proof.current?.close()}>
+                    Close
+                  </button>
+                </div>
+              </dialog>
+              {['PNG', 'SVG'].map((fmt) => (
                 <button
                   type="button"
                   key={fmt}
@@ -667,16 +755,30 @@ export function Designer({
                       const reader = new FileReader()
                       reader.onload = () =>
                         update(
-                          arrange({
-                            ...l,
-                            logo: String(reader.result),
-                            visible: [...new Set([...l.visible, 'logo'])],
-                          }),
+                          l.centerLogo
+                            ? { logo: String(reader.result) }
+                            : arrange({
+                                ...l,
+                                logo: String(reader.result),
+                                visible: [...new Set([...l.visible, 'logo'])],
+                              }),
                         )
                       reader.readAsDataURL(file)
                     })
                 }}
               />
+            </label>
+            <label>
+              <input
+                type="checkbox"
+                checked={!!l.centerLogo}
+                disabled={!editable}
+                onChange={(e) => update({ centerLogo: e.target.checked })}
+              />
+              Logo in QR center
+              {l.centerLogo && !stickerLogo(s) && (
+                <small>Select a PNG or JPEG logo.</small>
+              )}
             </label>
           </div>
           <div className="labelCoords">
@@ -1068,10 +1170,15 @@ export function Center({
       ...parts.map((part, index) => ({
         ...sticker,
         // Keep the parent asset ID for authenticated scanner lookup.
-        information: withDetails({
-          ...sticker, serial: part.serial, category: part.kind,
-          values: { title: part.kind },
-        }, c.settings).information,
+        information: withDetails(
+          {
+            ...sticker,
+            serial: part.serial,
+            category: part.kind,
+            values: { title: part.kind },
+          },
+          c.settings,
+        ).information,
         tag: sticker.tag + '/' + part.kind[0] + (index + 1),
         category: [part.connection, part.kind, part.serial]
           .filter(Boolean)
@@ -1256,19 +1363,33 @@ export function Center({
           <div className="labelBatch">
             {Object.entries(opt.templates).map(([name, l]) => (
               <div key={name}>
-                {sample && <Preview s={withDetails({ ...sample, label: l }, c.settings)} />}
+                {sample && (
+                  <Preview
+                    s={withDetails({ ...sample, label: l }, c.settings)}
+                  />
+                )}
                 <strong>
                   {name} · v{l.revision || 1}
                 </strong>
                 <small>
-                  {[l.description, `${l.width} × ${l.height} mm`, l.category,
-                    l.archived ? 'Archived' : 'Active'].filter(Boolean).join(' · ')}
+                  {[
+                    l.description,
+                    `${l.width} × ${l.height} mm`,
+                    l.category,
+                    l.archived ? 'Archived' : 'Active',
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
                 </small>
                 <small>
-                  {[l.uid, l.createdBy && `Created by #${l.createdBy}`,
+                  {[
+                    l.uid,
+                    l.createdBy && `Created by #${l.createdBy}`,
                     l.createdAt?.slice(0, 10),
-                    l.updatedAt && `Updated ${l.updatedAt.slice(0, 10)}`]
-                    .filter(Boolean).join(' · ')}
+                    l.updatedAt && `Updated ${l.updatedAt.slice(0, 10)}`,
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
                 </small>
                 <small>
                   Default for{' '}
@@ -1363,7 +1484,10 @@ export function Center({
               </label>
               <Designer
                 key={sample.id}
-                s={withDetails({ ...sample, label: draft.label || sample.label }, c.settings)}
+                s={withDetails(
+                  { ...sample, label: draft.label || sample.label },
+                  c.settings,
+                )}
                 c={c}
                 p={{
                   key: sample.key,
@@ -1905,8 +2029,12 @@ export function Center({
             onClick={() =>
               run(async () => {
                 for (const l of batch) await scan(l)
-                say(batch.length === 1 ? '1 QR code verified against its contents.'
-                  : batch.length + ' QR codes verified against their contents.')
+                say(
+                  batch.length === 1
+                    ? '1 QR code verified against its contents.'
+                    : batch.length +
+                        ' QR codes verified against their contents.',
+                )
               })
             }
           >
@@ -1954,7 +2082,8 @@ export function Center({
               </strong>
               <small>
                 {new Date(j.at).toLocaleString()} · {j.test ? 'Test · ' : ''}
-                {j.ids.length} {j.ids.length === 1 ? 'label' : 'labels'} × {j.copies}
+                {j.ids.length} {j.ids.length === 1 ? 'label' : 'labels'} ×{' '}
+                {j.copies}
               </small>
             </div>
             <div className="apButtons">

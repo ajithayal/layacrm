@@ -101,6 +101,7 @@ export type Label = {
   logoWidth?: number
   logoHeight?: number
   logoFit?: 'meet' | 'slice'
+  centerLogo?: boolean
   locked?: string[]
   logo: string
   visible: string[]
@@ -158,6 +159,7 @@ export async function config(): Promise<Config> {
   return { ...c, settings: { ...baseSettings, ...c.settings } }
 }
 export type Sticker = {
+  companyLogo?: string
   key: string
   url: string
   values?: Record<string, string>
@@ -287,9 +289,16 @@ export function deviceLabel(
 export function withDetails(s: Sticker, settings: Settings): Sticker {
   return {
     ...s,
-    information: assetText(s.label.scanFields ?? settings.scanFields ?? settings.qrFields, {
-      ...s.values, tag: s.tag, org: s.org, type: s.category, serial: s.serial,
-    }),
+    information: assetText(
+      s.label.scanFields ?? settings.scanFields ?? settings.qrFields,
+      {
+        ...s.values,
+        tag: s.tag,
+        org: s.org,
+        type: s.category,
+        serial: s.serial,
+      },
+    ),
   }
 }
 export function forRow(
@@ -301,18 +310,22 @@ export function forRow(
   const a = r.asset,
     category = String(a?.type || 'Other Equipment'),
     key = r.assetKey || ''
-  return withDetails({
-    id: r.id,
-    key: r.qrToken ?? key,
-    url: link(c.base, data.company!.slug, r.qrToken ?? key),
-    values: { ...a, ...profile?.facts, title: r.title, stage: r.stage },
-    tag: String(a?.tag || r.title),
-    org: data.company!.display,
-    serial: String(a?.serial || ''),
-    category,
-    support: profile?.facts?.support || '',
-    label: profile?.label || deviceLabel(category, c.settings, !!r.sheet),
-  }, c.settings)
+  return withDetails(
+    {
+      id: r.id,
+      companyLogo: data.company?.logo,
+      key: r.qrToken ?? key,
+      url: link(c.base, data.company!.slug, r.qrToken ?? key),
+      values: { ...a, ...profile?.facts, title: r.title, stage: r.stage },
+      tag: String(a?.tag || r.title),
+      org: data.company!.display,
+      serial: String(a?.serial || ''),
+      category,
+      support: profile?.facts?.support || '',
+      label: profile?.label || deviceLabel(category, c.settings, !!r.sheet),
+    },
+    c.settings,
+  )
 }
 const esc = (t: string) =>
   String(t)
@@ -322,19 +335,27 @@ const esc = (t: string) =>
     .replaceAll('"', '&quot;')
     .replaceAll("'", '&apos;')
 const cache = new Map<string, { path: string; count: number }>()
-export function matrix(url: string) {
-  let value = cache.get(url)
+export function matrix(url: string, branded = false) {
+  const level = branded ? 'H' : 'M'
+  const key = level + url
+  let value = cache.get(key)
   if (!value) {
-    const m = QRCode.create(url, { errorCorrectionLevel: 'M' }).modules
+    const m = QRCode.create(url, { errorCorrectionLevel: level }).modules
     let path = ''
     for (let y = 0; y < m.size; y++)
       for (let x = 0; x < m.size; x++)
         if (m.get(y, x)) path += 'M' + (x + 4) + ' ' + (y + 4) + 'h1v1h-1z'
     value = { path, count: m.size + 8 }
     if (cache.size > 500) cache.clear()
-    cache.set(url, value)
+    cache.set(key, value)
   }
   return value
+}
+export function stickerLogo(s: Sticker) {
+  const image = s.label.logo || s.companyLogo || ''
+  return /^data:image\/(png|jpeg|webp);base64,[a-zA-Z0-9+/=]+$/.test(image)
+    ? image
+    : ''
 }
 export function readable(s: Sticker) {
   const l = s.label,
@@ -350,12 +371,11 @@ export function readable(s: Sticker) {
   )
     return 'Check dimensions and font size.'
   if (s.url.endsWith('#scan/')) return 'This scan token is revoked.'
-  if (l.qr / matrix(s.information ?? s.url).count < 0.25)
-    return (
-      'Increase QR size to at least ' +
-      Math.ceil(matrix(s.information ?? s.url).count * 0.25) +
-      ' mm.'
-    )
+  if (l.centerLogo && !stickerLogo(s))
+    return 'Upload an organization logo or disable the center logo.'
+  const modules = matrix(s.information ?? s.url, l.centerLogo).count
+  if (l.qr / modules < 0.25)
+    return 'Increase QR size to at least ' + Math.ceil(modules * 0.25) + ' mm.'
   if (x < 0 || y < 0 || x + l.qr > l.width + 0.01 || y + l.qr > l.height + 0.01)
     return 'Move or resize the QR code to fit the label.'
   return ''
@@ -413,7 +433,7 @@ export function svg(s: Sticker) {
   const l = s.label
   const w = l.width,
     h = l.height,
-    q = matrix(s.information ?? s.url),
+    q = matrix(s.information ?? s.url, l.centerLogo),
     [qx, qy] = l.positions.qr
   let body = '<rect width="100%" height="100%" fill="' + esc(l.bg) + '"/>'
   if (l.border !== 'none')
@@ -541,7 +561,18 @@ export function svg(s: Sticker) {
     q.count +
     '" fill="white"/><path d="' +
     q.path +
-    '" fill="black" shape-rendering="crispEdges"/></g>'
+    '" fill="black" shape-rendering="crispEdges"/>'
+  const logo = l.centerLogo && stickerLogo(s)
+  if (logo) {
+    // Bound the knockout to the center of the symbol, excluding its quiet zone.
+    const span = (q.count - 8) * 0.23
+    const mid = q.count / 2
+    body += `<g transform="translate(${mid} ${mid}) scale(${span})">
+      <rect x="-.5" y="-.36" width="1" height=".72" fill="white"/>
+      <image x="-.46" y="-.32" width=".92" height=".64" preserveAspectRatio="xMidYMid meet" href="${logo}"/>
+    </g>`
+  }
+  body += '</g>'
   return frame(w, h, body)
 }
 export function uri(markup: string) {
@@ -652,6 +683,32 @@ export function download(file: string, data: Blob) {
   a.click()
   setTimeout(() => URL.revokeObjectURL(a.href), 30000)
 }
+export async function labelPDF(pages: Sheet[]) {
+  if (!pages.length) throw Error('Select a device first.')
+  const { jsPDF } = await import('jspdf')
+  const opt = (p: Sheet) => ({
+    unit: 'mm' as const,
+    orientation:
+      p.width > p.height ? ('landscape' as const) : ('portrait' as const),
+    format: [p.width, p.height],
+  })
+  const pdf = new jsPDF(opt(pages[0]))
+  for (const [i, p] of pages.entries()) {
+    if (i) pdf.addPage(opt(p).format, opt(p).orientation)
+    const c = await raster(p.markup, p.width, p.height)
+    pdf.addImage(
+      c.toDataURL('image/png'),
+      'PNG',
+      0,
+      0,
+      p.width,
+      p.height,
+      undefined,
+      'FAST',
+    )
+  }
+  return pdf.output('blob')
+}
 export async function output(
   pages: Sheet[],
   format: string,
@@ -659,29 +716,7 @@ export async function output(
 ) {
   if (!pages.length) throw Error('Select a device first.')
   if (format === 'PDF') {
-    const { jsPDF } = await import('jspdf')
-    const opt = (p: Sheet) => ({
-      unit: 'mm' as const,
-      orientation:
-        p.width > p.height ? ('landscape' as const) : ('portrait' as const),
-      format: [p.width, p.height],
-    })
-    const pdf = new jsPDF(opt(pages[0]))
-    for (const [i, p] of pages.entries()) {
-      if (i) pdf.addPage(opt(p).format, opt(p).orientation)
-      const c = await raster(p.markup, p.width, p.height)
-      pdf.addImage(
-        c.toDataURL('image/png'),
-        'PNG',
-        0,
-        0,
-        p.width,
-        p.height,
-        undefined,
-        'FAST',
-      )
-    }
-    pdf.save(name + '.pdf')
+    download(name + '.pdf', await labelPDF(pages))
     return
   }
   const blobs: Blob[] = []

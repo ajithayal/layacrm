@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="408" viewBox="0 0 960 408" role="img" aria-labelledby="title desc">
+<title id="title">Laya CRM deployment architecture</title>
+<desc id="desc">Jenkins polls GitHub main and sends verified images to production over SSH. Authorized users reach Nginx over HTTPS. The CRM connects to PostgreSQL on an internal network.</desc>
+<rect width="960" height="408" rx="18" fill="#132343"/>
+<g font-family="Segoe UI,Arial,sans-serif" fill="white">
+<path d="M32 23h10v27h21v10H32z"/><circle cx="57" cy="30" r="8" fill="#ff6438"/>
+<text x="82" y="49" font-size="27" font-weight="700">Laya CRM</text>
+<text x="926" y="45" text-anchor="end" font-size="15" letter-spacing="2" fill="#cbdaf5">ALMALINUX 9  /  TWO SERVERS</text>
+<path stroke="#36496a" d="M32 80H928"/>
+<g font-size="14" font-weight="700" letter-spacing="2">
+<text x="32" y="112" fill="#ffab83">01   RELEASE PIPELINE</text>
+<text x="32" y="265" fill="#59e1c4">02   APPLICATION TRAFFIC</text></g>
+<g transform="translate(32 130)">
+<rect width="222" height="90" rx="10" fill="#203657" stroke="#435a7e"/>
+<rect x="0" y="19" width="4" height="52" rx="2" fill="#ff8056"/>
+<text x="17" y="37" font-size="20" font-weight="700">GitHub</text>
+<text x="17" y="65" font-size="16" fill="#d1def4">Reviewed main branch</text></g>
+<g transform="translate(369 130)">
+<rect width="222" height="90" rx="10" fill="#203657" stroke="#435a7e"/>
+<rect x="0" y="19" width="4" height="52" rx="2" fill="#ff8056"/>
+<text x="17" y="37" font-size="20" font-weight="700">Jenkins</text>
+<text x="17" y="65" font-size="16" fill="#d1def4">Test, scan and build</text></g>
+<g transform="translate(706 130)">
+<rect width="222" height="90" rx="10" fill="#203657" stroke="#435a7e"/>
+<rect x="0" y="19" width="4" height="52" rx="2" fill="#ff8056"/>
+<text x="17" y="37" font-size="20" font-weight="700">Production</text>
+<text x="17" y="65" font-size="16" fill="#d1def4">Deploy verified image</text></g>
+<g transform="translate(32 283)">
+<rect width="222" height="90" rx="10" fill="#203657" stroke="#435a7e"/>
+<rect x="0" y="19" width="4" height="52" rx="2" fill="#48dcc1"/>
+<text x="17" y="37" font-size="20" font-weight="700">Authorized users</text>
+<text x="17" y="65" font-size="16" fill="#d1def4">lyacrm.com</text></g>
+<g transform="translate(369 283)">
+<rect width="222" height="90" rx="10" fill="#203657" stroke="#435a7e"/>
+<rect x="0" y="19" width="4" height="52" rx="2" fill="#48dcc1"/>
+<text x="17" y="37" font-size="20" font-weight="700">Nginx + Laya CRM</text>
+<text x="17" y="65" font-size="16" fill="#d1def4">TLS and web service</text></g>
+<g transform="translate(706 283)">
+<rect width="222" height="90" rx="10" fill="#203657" stroke="#435a7e"/>
+<rect x="0" y="19" width="4" height="52" rx="2" fill="#48dcc1"/>
+<text x="17" y="37" font-size="20" font-weight="700">PostgreSQL 16</text>
+<text x="17" y="65" font-size="16" fill="#d1def4">Private database</text></g>
+<g transform="translate(266 182)" fill="#ffad87"><text x="45" y="-11" text-anchor="middle" font-size="14">Poll main</text><path d="M0 0h90m-7 -6 7 6-7 6" fill="none" stroke="currentColor" color="#ffad87" stroke-width="2"/></g>
+<g transform="translate(603 182)" fill="#ffad87"><text x="45" y="-11" text-anchor="middle" font-size="14">SSH · 22</text><path d="M0 0h90m-7 -6 7 6-7 6" fill="none" stroke="currentColor" color="#ffad87" stroke-width="2"/></g>
+<g transform="translate(266 335)" fill="#6ce4cb"><text x="45" y="-11" text-anchor="middle" font-size="14">HTTPS · 443</text><path d="M0 0h90m-7 -6 7 6-7 6" fill="none" stroke="currentColor" color="#6ce4cb" stroke-width="2"/></g>
+<g transform="translate(603 335)" fill="#6ce4cb"><text x="45" y="-11" text-anchor="middle" font-size="14">Internal</text><path d="M0 0h90m-7 -6 7 6-7 6" fill="none" stroke="currentColor" color="#6ce4cb" stroke-width="2"/></g>
+</g></svg>

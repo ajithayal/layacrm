@@ -19,6 +19,8 @@ pipeline {
           def revision = checkout scm
           env.REVISION = revision.GIT_COMMIT
           env.IMAGE = "${env.LAYA_APP}:${env.REVISION}"
+          // A verification-only revision still runs all build and security checks.
+          env.VERIFY_ONLY = sh(script: 'git log -1 --format=%s', returnStdout: true).trim().startsWith('[verify-only]') ? 'true' : 'false'
         }
       }
     }
@@ -75,6 +77,7 @@ pipeline {
       steps { sh 'trivy image --image-src docker --exit-code 1 --severity HIGH,CRITICAL --scanners vuln "$IMAGE"' }
     }
     stage('Publish and verify') {
+      when { expression { env.VERIFY_ONLY != 'true' } }
       steps {
         script {
           if (env.LAYA_REGISTRY == 'ghcr') {
@@ -94,12 +97,15 @@ pipeline {
       }
     }
     stage('Production preflight') {
+      when { expression { env.VERIFY_ONLY != 'true' } }
       steps { sshagent(credentials: ['laya-deploy']) { sh 'bash scripts/ci-transfer.sh preflight' } }
     }
     stage('Backup, migrate, deploy and verify with compatible rollback') {
+      when { expression { env.VERIFY_ONLY != 'true' } }
       steps { sshagent(credentials: ['laya-deploy']) { sh 'bash scripts/ci-transfer.sh deploy' } }
     }
     stage('HTTPS smoke test') {
+      when { expression { env.VERIFY_ONLY != 'true' } }
       steps { sshagent(credentials: ['laya-deploy']) { sh 'bash scripts/ci-transfer.sh healthcheck' } }
     }
   }

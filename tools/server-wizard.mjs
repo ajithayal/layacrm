@@ -17,13 +17,19 @@ try {
   await page.locator(".mainLinks").waitFor();
   await page.goto(url + "#it/servers/server-manager");
   const w = page.locator(".serverManager");
+  const sections = w.locator("select.smSection");
   const visit = async (count) => {
-    const links = w.locator(".smNav button");
+    const links = sections.locator("option");
     await w.locator(".smMetrics").waitFor();
     assert.equal(await links.count(), count);
     for (let i = 0; i < count; i++) {
-      await links.nth(i).click();
-      assert.equal(await links.nth(i).getAttribute("aria-pressed"), "true");
+      await sections.selectOption(String(i));
+      assert.equal(await sections.inputValue(), String(i));
+      if (i)
+        assert.equal(
+          await w.locator("h2").innerText(),
+          await links.nth(i).innerText(),
+        );
       assert(
         await page.evaluate(
           () => document.documentElement.scrollWidth <= innerWidth + 1,
@@ -31,8 +37,13 @@ try {
         "page overflow " + i,
       );
     }
-    await links.first().click();
+    await sections.selectOption("0");
   };
+  await page.setViewportSize({ width: 639, height: 536 });
+  await visit(10);
+  await sections.selectOption({ label: "Live Monitoring" });
+  await page.screenshot({ path: ".local/compact-monitoring.png" });
+  await sections.selectOption("0");
   await page.setViewportSize({ width: 1366, height: 768 });
   await visit(10);
   await page.evaluate(() => window.scrollTo(0, 0));
@@ -43,11 +54,11 @@ try {
   await page.screenshot({ path: ".local/sm-dark.png", fullPage: true });
   await page.evaluate(() => (document.documentElement.dataset.mode = "light"));
   await page.setViewportSize({ width: 1366, height: 768 });
-  await w.locator(".smNav button").nth(1).click();
+  await sections.selectOption("1");
   await w.getByPlaceholder("Find a server").fill("QA-SERVER");
   await w.getByText("Save filters", { exact: true }).click();
-  await w.locator(".smNav button").first().click();
-  await w.locator(".smNav button").nth(1).click();
+  await sections.selectOption("0");
+  await sections.selectOption("1");
   assert.equal(
     await w.getByPlaceholder("Find a server").inputValue(),
     "QA-SERVER",
@@ -66,9 +77,9 @@ try {
   await w.locator("tbody button.smLink").first().click();
   for (let i = 0; i < 12; i++)
     await w.locator(".card .row button[aria-pressed]").nth(i).click();
-  await w.locator(".smNav button").first().click();
+  await sections.selectOption("0");
   await w.getByText("Infrastructure overview").waitFor();
-  await w.locator(".smNav").getByText("Configuration", { exact: true }).click();
+  await sections.selectOption({ label: "Configuration" });
   await w
     .locator(".smLine")
     .filter({ hasText: "QA-SERVER" })
@@ -82,7 +93,7 @@ try {
   await w.getByText("Draft saved.").waitFor();
   await page.reload();
   await w.getByText("Infrastructure overview").waitFor();
-  await w.locator(".smNav").getByText("Configuration", { exact: true }).click();
+  await sections.selectOption({ label: "Configuration" });
   await w
     .locator(".smLine")
     .filter({ hasText: "QA-SERVER" })
@@ -168,7 +179,7 @@ try {
   await visit(12);
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.screenshot({ path: ".local/sm-power.png", fullPage: true });
-  await w.locator(".smNav button").nth(9).click();
+  await sections.selectOption("9");
   await w.getByLabel("Simulation target").selectOption({ label: "QA-SERVER" });
   for (const [key, val] of Object.entries({
     charge: 10,
@@ -181,7 +192,7 @@ try {
     await w.locator("input[name=" + key + "]").fill(String(val));
   await btn("Simulate outage").click();
   await w.getByText(/Outage: critical.*power restored.*240 s/).waitFor();
-  await w.locator(".smNav").getByText("Scheduler", { exact: true }).click();
+  await sections.selectOption({ label: "Scheduler" });
   await w.getByLabel("Server asset").selectOption({ label: "QA-SERVER" });
   const stamp = (days) =>
     new Date(Date.now() + 86400000 * days).toISOString().slice(0, 16);

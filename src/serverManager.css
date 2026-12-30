@@ -63,7 +63,6 @@
   padding: 22px;
 }
 .serverManager .smHead,
-.serverManager .smNav,
 .serverManager .smLine {
   display: flex;
   align-items: center;
@@ -78,14 +77,16 @@
   font-size: 22px;
   margin: 3px 0;
 }
-.serverManager .smNav {
-  background: var(--sheet);
-  border: 1px solid var(--border);
-  padding: 7px;
-  gap: 4px;
-  border-radius: 10px;
+.serverManager .smControls select.smSection {
+  border-color: var(--border);
+  font-weight: 600;
+  color: var(--ink);
+  background-color: var(--sheet);
 }
-.serverManager .smNav button,
+.serverManager .smControls select.smSection:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 2px;
+}
 .serverManager button.smLink {
   border: none;
   box-shadow: none;
@@ -105,8 +106,7 @@
 .serverManager button.smLink:hover {
   text-decoration: underline;
 }
-.serverManager button[aria-pressed="true"],
-.serverManager .smNav button:hover {
+.serverManager button[aria-pressed="true"] {
   background: var(--wash);
   color: var(--red);
 }
@@ -290,9 +290,8 @@
   .serverManager .smMetrics {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .serverManager .smNav button {
-    font-size: 12px;
-    padding: 5px;
+  .serverManager .smControls select.smSection {
+    flex: 1 0 100%;
   }
   .serverManager .smHead h2 {
     font-size: 18px;

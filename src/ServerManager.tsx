@@ -17,7 +17,6 @@ import {
   CalendarDays,
   RefreshCw,
   Maximize,
-  PanelLeft,
   ArrowRight,
   Plus,
   Upload,
@@ -862,8 +861,7 @@ export default function ServerManager({
     [interval, poll] = useState(60),
     [updated, stampAt] = useState(""),
     [filter, narrow] = useState(""),
-    [start, setStart] = useState(0),
-    [collapsed, collapse] = useState(false);
+    [start, setStart] = useState(0);
   const panel = useRef<HTMLDivElement>(null);
   function go(i: number, n?: NodeRow, f = "", step = 0) {
     if (
@@ -1428,12 +1426,25 @@ export default function ServerManager({
         </div>
         <div className="row smControls">
           {!start && (
-            <button
-              title="Toggle section navigation"
-              onClick={() => collapse(!collapsed)}
+            <select
+              className="smSection"
+              aria-label={
+                power ? "Power Automation section" : "Server Manager section"
+              }
+              value={page}
+              onChange={(event) => go(Number(event.target.value))}
             >
-              <PanelLeft size={16} />
-            </button>
+              {page === -1 && (
+                <option value={-1} disabled>
+                  Server details
+                </option>
+              )}
+              {nav.map((label, index) => (
+                <option key={label} value={index}>
+                  {label}
+                </option>
+              ))}
+            </select>
           )}
           <button
             title="Full screen"
@@ -1472,23 +1483,6 @@ export default function ServerManager({
           )}
         </div>
       </div>
-      {!collapsed && !start && (
-        <div
-          role="navigation"
-          className="smNav"
-          aria-label="Section navigation"
-        >
-          {nav.map((x, i) => (
-            <button
-              key={x}
-              aria-pressed={page === i && !start}
-              onClick={() => go(i)}
-            >
-              {x}
-            </button>
-          ))}
-        </div>
-      )}
       {!start && (
         <div className="smHead">
           <small>

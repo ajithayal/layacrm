@@ -11,8 +11,11 @@ FROM python:3.11-alpine
 WORKDIR /app
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 COPY backend/requirements.txt backend/requirements.txt
+COPY backend/requirements-server.txt backend/requirements-server.txt
+ARG SERVER_ADAPTERS=0
 RUN apk upgrade --no-cache && apk add --no-cache postgresql-client libffi && \
     pip install --no-cache-dir -r backend/requirements.txt && \
+    if [ "$SERVER_ADAPTERS" = 1 ]; then pip install --no-cache-dir -r backend/requirements-server.txt; fi && \
     pip uninstall -y setuptools wheel pip && \
     adduser -D -u 10001 crm && mkdir .local && chown crm .local
 COPY backend/ ./backend/

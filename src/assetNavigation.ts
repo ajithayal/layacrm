@@ -35,6 +35,7 @@ import {
 } from 'lucide-react'
 
 export type AssetCapabilities = {
+  servers?: boolean
   columns?: string[]
   listingFields?: Record<string, string>
   customColumns?: string[]
@@ -86,6 +87,7 @@ export const assetMain = [
   ['network', 'Network Topology', Network],
   ['floor', 'Floor Plans', Map],
   ['rack', 'Rack Designer', Server],
+  ['servers', 'Server Manager & Power Automation', Server],
   ['ipam', 'IPAM', Cable],
   ['reports', 'Reports', Receipt],
   ['alerts', 'Alerts & Notifications', Bell],
@@ -141,6 +143,10 @@ export function assetMenu(data: Workspace, pages: string[]): MenuGroup[] {
       const work = (label: string, k: string) =>
         add(label, 'work:' + k, !!caps.work[k])
       switch (id) {
+        case 'servers':
+          add('Server Manager', 'serverConfig', !!caps.servers)
+          add('Power Automation', 'serverPower', !!caps.servers)
+          break
         case 'dashboard':
           add('Overview', 'Summary')
           add('Asset Summary', 'stats')
@@ -344,6 +350,7 @@ export function assetMenu(data: Workspace, pages: string[]): MenuGroup[] {
       'exchange',
       'consumables',
     ],
+    ['Server Manager & Power Automation', 'servers'],
     ['Categories & Forms', 'settings'],
     ['Requests & Approvals', 'requests', 'approvals', 'mine'],
     ['Repairs', 'service', 'rma', 'knowledge'],

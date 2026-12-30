@@ -1,0 +1,18 @@
+# Optional overlay for compose.production.yaml. No host ports or power dispatch.
+services:
+  monitor:
+    profiles: ["monitor"]
+    image: ${LAYA_IMAGE:?}
+    command: ["python", "-m", "backend.server_monitor"]
+    depends_on:
+      database: {condition: service_healthy}
+    env_file:
+      - "${BASE:?}/config/web.env"
+      - "${BASE:?}/config/monitor.env"
+    restart: "on-failure:3"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 384m
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "2"}

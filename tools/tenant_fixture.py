@@ -100,6 +100,18 @@ try:
             db.flush()
             sql(db,"update records set asset=cast(:a as jsonb),asset_key=:key where id=:id",
                 id=second.id,key=uuid.uuid4(),a=json.dumps(dict(mode="Device",type="Monitor",tag="QA-STOCK")))
+            if os.getenv("QA_SERVER_MANAGER")=="1":
+                from backend import server_manager as sm
+                from contextlib import nullcontext
+                original_validation = sm.validate_server
+                def synthetic_validation(cfg,mode,policy,password,**kwargs):
+                    return original_validation(cfg,mode,lambda *args:{},password,
+                        probe=lambda *args:dict(serial="QA32",serviceTag="QA32",actions=["On"],power="On"),
+                        controller=lambda *args:nullcontext(),tcp=lambda *args,**kwargs:nullcontext(),
+                        os_probe=lambda *args:dict(serial="QA32",shutdown=True,missing=[]))
+                sm.validate_server=synthetic_validation
+                sql(db,"update records set title='QA simulation server',asset=cast(:a as jsonb) where id=:r",r=second.id,
+                    a=json.dumps(dict(mode="Device",type="Server",tag="QA-SERVER",serial="QA32")))
             db.commit()
     if os.getenv("QA_TEAM_ACTIVITY") == "1" and "laya-demo" in sys.argv:
         from .enterprise_fixture import guard
@@ -257,7 +269,24 @@ try:
             if not thread.is_alive():
                 raise RuntimeError("Test server unavailable")
             time.sleep(0.1)
-        if os.getenv("QA_NAV_TEAM")=="1" and "laya-demo" in sys.argv:
+        if os.getenv("QA_SERVER_MANAGER")=="1" and "laya-demo" in sys.argv:
+            subprocess.run(["node","tools/server-wizard.mjs"],check=True,
+                env=dict(os.environ,TEST_PASS=laya_password))
+            from backend.server_monitor import collect
+            with Session(engine) as db:
+                tenant=sql(db,"select id from laya_control.tenants where code='layatech-demo'").scalar_one()
+                enter(db,tenant)
+                actor=sql(db,"select id from employees where login_alias='assetmanager'").scalar_one()
+                server_id=sql(db,"select id from records where asset->>'tag'='QA-SERVER'").scalar_one()
+            with Session(engine) as db:
+                assert collect(db,tenant,server_id,actor)
+            with Session(engine) as db:
+                assert not collect(db,tenant,server_id,actor)
+            print("PASS synthetic monitoring worker and duplicate poll suppression")
+            if os.getenv("DASHBOARD_SHOW")=="1":
+                print("QA server demonstration ready",flush=True)
+                thread.join()
+        elif os.getenv("QA_NAV_TEAM")=="1" and "laya-demo" in sys.argv:
             assert os.getenv("QA_TEAM_ACTIVITY")=="1" and server.config.port==18812
             test_env=dict(os.environ, LAYA_DEMO_PASSWORD=laya_password, CHECK_WIDTHS="1")
             subprocess.run(["node","tools/navigation-browser.mjs","servicemanager"],env=test_env,check=True)

@@ -54,6 +54,7 @@ pipeline {
       steps {
         sh '''docker run --rm -e HOME=/tmp -u "$(id -u):$(id -g)" -v "$PWD:/ci:Z" -w /ci node:22-alpine sh -ec 'node --test tools/*test.mjs'
           docker run --rm --network none "laya-ci:$BUILD_NUMBER" python -m unittest backend.test_crm
+          docker run --rm --network none "laya-ci:$BUILD_NUMBER" python -m unittest backend.test_server_manager
         '''
       }
     }

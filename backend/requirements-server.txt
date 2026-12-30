@@ -1,0 +1,5 @@
+paramiko>=4,<6
+pywinrm>=0.5,<1
+pyvmomi>=8,<10
+pysnmp>=7.1,<8
+croniter>=6,<7

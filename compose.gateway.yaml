@@ -1,0 +1,16 @@
+services:
+  gateway:
+    build:
+      context: .
+      dockerfile: Dockerfile.gateway
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      LAYA_SERVER_TARGETS: "${LAYA_SERVER_TARGETS:-}"
+    volumes:
+      - state:/var/lib/laya-gateway
+      - /etc/laya-gateway/key:/etc/laya-gateway/key:ro,Z
+volumes:
+  state:

@@ -60,6 +60,7 @@ def capabilities(db, user, actions):
         issue=manage and mobile.allowed(db) and {"Assign", "Edit", "View"} <= actions,
         approve=mobile.allowed(db) and "Approve" in actions,
         settings=manage and "Edit" in actions,
+        servers=writable and "Value" in actions,
         work=STATES if writable else {},
         notes="Notes" in actions,
     )

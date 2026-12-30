@@ -1,5 +1,7 @@
 
 import { HardwareHub } from './HardwareHub'
+import { lazy, Suspense } from 'react'
+const ServerManager = lazy(() => import('./ServerManager'))
 import { AssetReports } from './AssetReports'
 import { useEffect, useState } from 'react'
 import { api, type Workspace, type Item } from './main'
@@ -9,6 +11,9 @@ import { PageActions } from './WorkspaceNavigation'
 import { Boxes, CircleCheck, Layers, ChartPie, ListFilter } from 'lucide-react'
 
 type Props = {
+  createAsset?: () => void
+  importAssets?: () => void
+  exportAllowed?: boolean
   data: Workspace
   view: string
   rows: Item[]
@@ -815,6 +820,7 @@ export function AssetWork(props: Props) {
   const button = (r: Item) => (
     <button onClick={() => open(r)}>{title(r)}</button>
   )
+  if (view === 'serverConfig' || view === 'serverPower') return <Suspense fallback={<p role="status">Loading server tools...</p>}><ServerManager {...props} power={view === 'serverPower'} /></Suspense>
   if (view.startsWith('part')) return <HardwareHub key={view} {...props} />
   if (view.endsWith('History')) {
     const events = d

@@ -9,6 +9,8 @@
 !public/**
 !backend/
 !backend/requirements.txt
+!backend/requirements-server.txt
+!backend/server_*.py
 !backend/access.py
 !backend/asset_flow.py
 !backend/asset_navigation.py

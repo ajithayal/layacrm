@@ -537,6 +537,7 @@ if tenancy.ENABLED:
     asset_profiles.migrate(engine)
     from . import hardware, hardware_books, asset_flow, business_mail
     asset_profiles.connect()
+    from . import server_manager
     from . import handover
 from . import record_import, menu_shortcuts, people_settings, employee_leave, employee_space, team_activity
 from . import user_accounts

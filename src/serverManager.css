@@ -1,0 +1,374 @@
+.serverManager fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.serverManager .smSteps {
+  display: flex;
+  gap: 6px;
+  overflow: auto;
+  padding: 16px 0;
+}
+.serverManager .smSteps button {
+  white-space: nowrap;
+}
+.serverManager [aria-current="step"] {
+  color: #c02b10;
+  background: #ffede8;
+  border-color: #ef785c;
+}
+.serverManager .smFields,
+.serverManager .smFacts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(235px, 100%), 1fr));
+  gap: 16px;
+  margin: 16px 0;
+}
+.serverManager label,
+.serverManager .smFacts div {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  overflow-wrap: anywhere;
+}
+.serverManager input:not([type="checkbox"]),
+.serverManager select {
+  width: 100%;
+  min-width: 0;
+}
+.serverManager .smFacts div {
+  padding: 12px;
+  background: #8192b216;
+  border-radius: 8px;
+}
+.serverManager [role="alert"] {
+  color: #d44027;
+}
+.serverManager .row {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.serverManager .smResults {
+  overflow: auto;
+}
+.serverManager {
+  container-type: inline-size;
+  color: var(--ink);
+  min-width: 0;
+}
+.serverManager:fullscreen {
+  background: var(--base);
+  overflow: auto;
+  padding: 22px;
+}
+.serverManager .smHead,
+.serverManager .smNav,
+.serverManager .smLine {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.serverManager .smHead {
+  justify-content: space-between;
+  margin: 14px 0;
+}
+.serverManager h2 {
+  font-size: 22px;
+  margin: 3px 0;
+}
+.serverManager .smNav {
+  background: var(--sheet);
+  border: 1px solid var(--border);
+  padding: 7px;
+  gap: 4px;
+  border-radius: 10px;
+}
+.serverManager .smNav button,
+.serverManager button.smLink {
+  border: none;
+  box-shadow: none;
+  background: transparent;
+  min-height: 32px;
+  font-size: 13px;
+  padding: 6px 10px;
+  color: var(--ink);
+}
+.serverManager button.smLink {
+  color: var(--ink);
+  font-weight: 600;
+  padding: 0;
+  white-space: normal;
+  text-align: left;
+}
+.serverManager button.smLink:hover {
+  text-decoration: underline;
+}
+.serverManager button[aria-pressed="true"],
+.serverManager .smNav button:hover {
+  background: var(--wash);
+  color: var(--red);
+}
+.serverManager .smMetrics,
+.serverManager .smSplit,
+.serverManager .smWizard {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.serverManager .smSplit {
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+}
+.serverManager .smSplit > .card,
+.serverManager .smWizard > .card {
+  margin: 0;
+  min-width: 0;
+}
+.serverManager .smMetrics button {
+  --accent: #2874d9;
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 6px;
+  min-height: 115px;
+  height: auto;
+  white-space: normal;
+  text-align: left;
+  border-radius: 10px;
+  background: linear-gradient(
+    140deg,
+    color-mix(in srgb, var(--accent) 8%, var(--sheet)),
+    var(--sheet)
+  );
+  border: 1px solid var(--border);
+  border-bottom: 3px solid var(--accent);
+  padding: 14px;
+  color: var(--ink);
+  transition: transform 0.15s;
+}
+.serverManager .smMetrics button:hover {
+  transform: translateY(-2px);
+}
+.serverManager .smMetrics button:nth-child(3n + 2) {
+  --accent: #00977e;
+}
+.serverManager .smMetrics button:nth-child(3n) {
+  --accent: #9162cc;
+}
+.serverManager .smMetrics button:nth-child(9),
+.serverManager .smMetrics button:nth-child(3) {
+  --accent: #e54832;
+}
+.serverManager .smMetrics button:nth-child(10),
+.serverManager .smMetrics button:nth-child(4) {
+  --accent: #dc8b13;
+}
+.serverManager .smMetrics svg {
+  color: var(--accent);
+}
+.serverManager .smMetrics strong {
+  font-size: 24px;
+  line-height: 1.2;
+}
+.serverManager .smMetrics span {
+  font-size: 13px;
+}
+.serverManager .smLine {
+  padding: 12px 0;
+  border-top: 1px solid var(--border);
+  justify-content: space-between;
+  overflow-wrap: anywhere;
+}
+.serverManager .smLine > div {
+  flex: 1;
+  min-width: 130px;
+}
+.serverManager progress {
+  max-width: 100%;
+  accent-color: #198472;
+}
+.serverManager .smBars {
+  display: flex;
+  align-items: end;
+  gap: 2px;
+  height: 50px;
+}
+.serverManager .smBars i {
+  background: #2587ca;
+  flex: 1;
+  max-width: 16px;
+  border-radius: 3px;
+}
+.serverManager .smWizard {
+  grid-template-columns: minmax(215px, 26%) minmax(0, 1fr);
+  align-items: start;
+}
+.serverManager .smSteps {
+  display: grid;
+  grid-template-columns: 1fr;
+  overflow: visible;
+  padding: 10px;
+  background: var(--sheet);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.serverManager .smSteps button {
+  white-space: normal;
+  text-align: left;
+  display: grid;
+  justify-content: start;
+  height: auto;
+  min-height: 44px;
+  gap: 1px;
+  box-shadow: none;
+  padding: 9px;
+}
+.serverManager .smSteps button[aria-current] {
+  background: var(--wash);
+  border-color: var(--red);
+  color: var(--ink);
+}
+.serverManager .smFooter {
+  position: sticky;
+  bottom: 0;
+  padding: 10px 0;
+  background: var(--sheet);
+  border-top: 1px solid var(--border);
+  z-index: 1;
+}
+.serverManager .smFooter p:empty {
+  display: none;
+}
+.serverManager details {
+  margin: 12px 0;
+}
+.serverManager summary {
+  cursor: pointer;
+  color: var(--muted);
+}
+.serverManager .smResults {
+  max-width: 100%;
+  margin: 10px 0;
+}
+.serverManager .smResults table {
+  width: 100%;
+}
+.serverManager .row > * {
+  max-width: 100%;
+}
+.serverManager .smLoading {
+  padding: 28px;
+  background: linear-gradient(95deg, var(--sheet), var(--base), var(--sheet));
+}
+.serverManager fieldset.card {
+  padding: 18px;
+}
+@container (max-width:940px) {
+  .serverManager .smMetrics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@container (max-width:720px) {
+  .serverManager .smWizard,
+  .serverManager .smSplit {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .serverManager .smSteps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .serverManager .smSteps button {
+    font-size: 12px;
+    padding: 5px;
+  }
+  .serverManager .smFooter {
+    position: static;
+  }
+}
+@container (max-width:470px) {
+  .serverManager .smMetrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .serverManager .smNav button {
+    font-size: 12px;
+    padding: 5px;
+  }
+  .serverManager .smHead h2 {
+    font-size: 18px;
+  }
+}
+
+.serverManager .smControls select,
+.serverManager .row select:not([multiple]) {
+  width: auto;
+  max-width: 100%;
+}
+.serverManager .smHead .row {
+  justify-content: flex-start;
+}
+.serverManager .smHead button:not(.primary),
+.serverManager .smLine button:not(.smLink) {
+  background: var(--sheet);
+  border: 1px solid var(--border);
+  padding: 7px 10px;
+  border-radius: 6px;
+}
+.serverManager .smHead button:not(.primary):hover,
+.serverManager .smLine button:not(.smLink):hover {
+  background: var(--wash);
+}
+.serverManager .smSplit progress {
+  flex: 1;
+  min-width: 70px;
+}
+.serverManager .smSplit .smLine {
+  padding: 8px 0;
+}
+
+.serverManager .smWizard .smFacts {
+  grid-template-columns: repeat(auto-fit, minmax(min(145px, 100%), 1fr));
+}
+.serverManager .smWizard .smFooter {
+  margin-top: 14px;
+}
+.serverManager .smMetrics button[data-metric="Dry runs passed"] {
+  --accent: #00886b;
+}
+.serverManager .smMetrics button[data-metric="Failed checks"] {
+  --accent: #cc3929;
+}
+@media (max-height: 800px) {
+  .serverManager .smWizard .smFooter {
+    position: static;
+  }
+}
+.serverManager .smWizard input,
+.serverManager .smWizard select {
+  scroll-margin-block: 110px;
+}
+.serverManager .smFields input:not([type="checkbox"]),
+.serverManager .row input:not([type="checkbox"]),
+.serverManager .smFields select {
+  background: var(--sheet);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  box-sizing: border-box;
+  min-height: 40px;
+  padding: 8px 10px;
+}
+.serverManager .smFields input:focus-visible,
+.serverManager .smFields select:focus-visible {
+  outline: 2px solid #2874d9;
+  outline-offset: 1px;
+}
+.serverManager .smFields label:has([role="alert"]) input {
+  border-color: var(--red);
+}
+.serverManager .smFields input[type="checkbox"] {
+  justify-self: start;
+}
+.serverManager .smSteps button[aria-current="step"] {
+  box-shadow: inset 3px 0 var(--red);
+}

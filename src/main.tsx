@@ -2119,7 +2119,7 @@ function Home({
               {!compactInventory && selectedModule && moduleLinks.length > 1 && (
                 <ModuleNav label={selectedModule.name} links={moduleLinks} />
               )}
-              {!compactInventory && !assetOverview && view !== 'serviceDashboard' && pageActions}
+              {!compactInventory && !assetOverview && view !== 'serviceDashboard' && view !== 'serverConfig' && view !== 'serverPower' && pageActions}
               {companyAdmin && attendanceCard}
               {!(companyAdmin && page === 'Projects') && (
                 <Operations
@@ -2348,6 +2348,9 @@ function Home({
                   'Asset approvals',
                 ].includes(view || '') ? (
                 <AssetWork
+                  createAsset={can('IT assets','Create') ? () => begin('IT assets') : undefined}
+                  importAssets={can('IT assets','Create') ? () => setImportKind('IT assets') : undefined}
+                  exportAllowed={can('IT assets','Export')}
                   key={assetTab?.id}
                   view={view || ''}
                   data={data}
